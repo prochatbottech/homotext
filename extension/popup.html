@@ -151,6 +151,22 @@
     .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
     .hint { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 
+    .styles {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+    }
+    .style-btn {
+      padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); font-size: 12px; font-weight: 600;
+      cursor: pointer; color: var(--muted); transition: all .15s;
+    }
+    .style-btn:hover { background: var(--surface-2); }
+    .style-btn.active {
+      border-color: var(--accent); background: var(--avatar-bg); color: var(--avatar-fg);
+    }
+    .instruction {
+      height: 48px; margin-top: 8px; resize: none; font-size: 13px;
+    }
+
     textarea {
       width: 100%; height: 120px; padding: 12px;
       border: 1px solid var(--border); border-radius: 12px;
@@ -238,6 +254,16 @@
       </div>
 
       <textarea id="input" placeholder="Вставь AI-текст..."></textarea>
+
+      <div class="styles" id="styles">
+        <button class="style-btn" data-style="youth">🛹 Молодёжный</button>
+        <button class="style-btn" data-style="school">🎒 Ученический</button>
+        <button class="style-btn active" data-style="student">🎓 Студенческий</button>
+        <button class="style-btn" data-style="academic">📜 Академический</button>
+      </div>
+
+      <textarea id="instruction" class="instruction" placeholder="Своя инструкция (необязательно)"></textarea>
+
       <button id="humanizeBtn" class="btn">🔄 Очеловечить</button>
 
       <div id="error" class="error hidden"></div>

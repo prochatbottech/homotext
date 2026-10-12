@@ -1,0 +1,13 @@
+[Unit]
+Description=HomoText Telegram Bot
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/homotext
+ExecStart=/opt/homotext/venv/bin/python /opt/homotext/bot.py
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

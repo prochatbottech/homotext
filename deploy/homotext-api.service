@@ -1,0 +1,13 @@
+[Unit]
+Description=HomoText API (FastAPI)
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/homotext
+ExecStart=/opt/homotext/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

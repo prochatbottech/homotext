@@ -57,14 +57,25 @@ const accountBalance = document.getElementById("accountBalance")
 const logoutBtn = document.getElementById("logoutBtn")
 
 const input = document.getElementById("input")
+const instruction = document.getElementById("instruction")
 const btn = document.getElementById("humanizeBtn")
 const errorEl = document.getElementById("error")
 const resultBlock = document.getElementById("resultBlock")
 const resultEl = document.getElementById("result")
 const statsEl = document.getElementById("stats")
 const copyBtn = document.getElementById("copyBtn")
+const styleButtons = Array.from(document.querySelectorAll(".style-btn"))
 
 let mode = "login"
+let style = "student"
+
+// ---------- style picker ----------
+styleButtons.forEach((el) => {
+  el.addEventListener("click", () => {
+    style = el.dataset.style || "student"
+    styleButtons.forEach((b) => b.classList.toggle("active", b === el))
+  })
+})
 
 // ---------- theme ----------
 // Палитра живёт в CSS (:root + data-theme="dark"). Здесь только решаем, какой
@@ -268,7 +279,11 @@ btn.addEventListener("click", async () => {
   try {
     const res = await api("/api/humanize", {
       method: "POST",
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({
+        text,
+        style,
+        extra_instruction: instruction.value.trim() || undefined,
+      }),
     })
     resultEl.textContent = res.humanized
 
