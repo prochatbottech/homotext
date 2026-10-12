@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomoText</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* Светлая палитра — по умолчанию. Тёмная задаётся двумя способами:
+       явным data-theme="dark" (пользователь выбрал) и media-query ОС.
+       Второй вариант нужен, чтобы первый кадр не мигал светлым: applyTheme()
+       в popup.js ставит атрибут асинхронно, а media-query работает сразу. */
+    :root {
+      color-scheme: light;
+      --bg: #fafafa;
+      --fg: #18181b;
+      --muted: #71717a;
+      --faint: #a1a1aa;
+      --border: #e4e4e7;
+      --surface: #ffffff;
+      --surface-2: #f4f4f5;
+      --surface-hover: #e4e4e7;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --avatar-bg: #dbeafe;
+      --avatar-fg: #2563eb;
+      --result-bg: #ecfdf5;
+      --result-border: #a7f3d0;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-fg: #dc2626;
+      --msg-bg: #eff6ff;
+      --msg-border: #bfdbfe;
+      --msg-fg: #1d4ed8;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #18181b;
+      --fg: #fafafa;
+      --muted: #a1a1aa;
+      --faint: #71717a;
+      --border: #3f3f46;
+      --surface: #27272a;
+      --surface-2: #3f3f46;
+      --surface-hover: #52525b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --avatar-bg: #172554;
+      --avatar-fg: #bfdbfe;
+      --result-bg: #052e21;
+      --result-border: #065f46;
+      --error-bg: #450a0a;
+      --error-border: #7f1d1d;
+      --error-fg: #fca5a5;
+      --msg-bg: #172554;
+      --msg-border: #1e40af;
+      --msg-fg: #93c5fd;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #18181b;
+        --fg: #fafafa;
+        --muted: #a1a1aa;
+        --faint: #71717a;
+        --border: #3f3f46;
+        --surface: #27272a;
+        --surface-2: #3f3f46;
+        --surface-hover: #52525b;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --avatar-bg: #172554;
+        --avatar-fg: #bfdbfe;
+        --result-bg: #052e21;
+        --result-border: #065f46;
+        --error-bg: #450a0a;
+        --error-border: #7f1d1d;
+        --error-fg: #fca5a5;
+        --msg-bg: #172554;
+        --msg-border: #1e40af;
+        --msg-fg: #93c5fd;
+      }
+    }
+
+    body {
+      width: 360px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .container { padding: 16px; }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .header h1 { font-size: 18px; font-weight: 700; flex: 1; }
+    .header .emoji { font-size: 22px; }
+    .account-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .account-bar .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      object-fit: cover; background: var(--avatar-bg); color: var(--avatar-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; flex-shrink: 0; overflow: hidden;
+    }
+    .account-bar .info { flex: 1; min-width: 0; }
+    .account-bar .info .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .account-bar .info .balance { color: var(--muted); font-size: 11px; }
+    .account-bar button {
+      border: none; background: var(--surface-2); border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; cursor: pointer; color: var(--muted);
+    }
+    .account-bar button:hover { background: var(--surface-hover); }
+
+    /* Auth screen */
+    .auth-tabs { display: flex; background: var(--surface-2); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+    .auth-tabs button {
+      flex: 1; border: none; background: transparent; padding: 8px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted);
+    }
+    .auth-tabs button.active { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .field {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none; margin-bottom: 8px;
+      background: var(--surface); color: var(--fg);
+      transition: border-color .15s;
+    }
+    .field::placeholder { color: var(--faint); }
+    .field:focus { border-color: var(--accent); }
+    .link-btn {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface); font-size: 13px; cursor: pointer; color: var(--muted); margin-top: 4px;
+    }
+    .link-btn:hover { background: var(--surface-2); }
+    .divider {
+      display: flex; align-items: center; gap: 10px; color: var(--faint);
+      font-size: 11px; margin: 12px 0;
+    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .hint { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+
+    textarea {
+      width: 100%; height: 120px; padding: 12px;
+      border: 1px solid var(--border); border-radius: 12px;
+      font-size: 14px; resize: none; outline: none; transition: border-color 0.15s;
+      background: var(--surface); color: var(--fg);
+      font-family: inherit;
+    }
+    textarea:focus { border-color: var(--accent); }
+    textarea::placeholder { color: var(--faint); }
+    .btn {
+      width: 100%; padding: 10px; margin-top: 12px; border: none;
+      border-radius: 10px; background: var(--accent); color: white;
+      font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.tg { background: #1c93e3; }
+    .btn.tg:hover { background: #1a83c9; }
+    .result {
+      margin-top: 12px; padding: 12px; background: var(--result-bg);
+      border: 1px solid var(--result-border); border-radius: 10px; font-size: 14px;
+      line-height: 1.5; white-space: pre-wrap; max-height: 200px; overflow-y: auto;
+    }
+    .error {
+      margin-top: 12px; padding: 10px; background: var(--error-bg);
+      border: 1px solid var(--error-border); border-radius: 10px; color: var(--error-fg); font-size: 13px;
+    }
+    .msg { margin-top: 12px; padding: 10px; background: var(--msg-bg); border: 1px solid var(--msg-border); border-radius: 10px; color: var(--msg-fg); font-size: 13px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .copy-btn {
+      width: 100%; padding: 8px; margin-top: 8px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--surface); font-size: 13px; cursor: pointer; color: var(--muted);
+    }
+    .copy-btn:hover { background: var(--surface-2); }
+    .small { font-size: 11px; color: var(--faint); text-align: center; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <span class="emoji">🧠</span>
+      <h1>HomoText</h1>
+    </div>
+
+    <!-- Экран аккаунта (вход/регистрация) -->
+    <div id="authScreen">
+      <div class="auth-tabs">
+        <button id="tabLogin" class="active">Вход</button>
+        <button id="tabRegister">Регистрация</button>
+      </div>
+
+      <div id="emailForm">
+        <input id="email" class="field" type="email" placeholder="Email" autocomplete="email">
+        <input id="password" class="field" type="password" placeholder="Пароль" autocomplete="current-password">
+        <button id="authBtn" class="btn">Войти</button>
+      </div>
+
+      <div id="codeForm" class="hidden">
+        <p class="hint">
+          Введи код из письма, отправленного на <b id="codeEmail"></b>
+        </p>
+        <input id="code" class="field" inputmode="numeric" placeholder="••••••" style="text-align:center; letter-spacing:.4em; font-weight:700;">
+        <button id="verifyBtn" class="btn">Подтвердить</button>
+        <button id="resendBtn" class="link-btn">Отправить код ещё раз</button>
+      </div>
+
+      <div class="divider">или</div>
+      <button id="telegramBtn" class="btn tg">Войти через Telegram</button>
+
+      <div id="authError" class="error hidden"></div>
+      <div id="authMsg" class="msg hidden"></div>
+      <p class="small">Аккаунт общий с сайтом homotext.ru — токены и баланс синхронизированы.</p>
+    </div>
+
+    <!-- Экран очеловечивания -->
+    <div id="mainScreen" class="hidden">
+      <div class="account-bar">
+        <div class="avatar" id="avatar">?</div>
+        <div class="info">
+          <div class="name" id="accountName">Пользователь</div>
+          <div class="balance" id="accountBalance"></div>
+        </div>
+        <button id="logoutBtn">Выйти</button>
+      </div>
+
+      <textarea id="input" placeholder="Вставь AI-текст..."></textarea>
+      <button id="humanizeBtn" class="btn">🔄 Очеловечить</button>
+
+      <div id="error" class="error hidden"></div>
+
+      <div id="resultBlock" class="hidden">
+        <div id="result" class="result"></div>
+        <div id="stats" class="stats"></div>
+        <button id="copyBtn" class="copy-btn">📋 Копировать</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

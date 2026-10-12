@@ -1,0 +1,104 @@
+import { getToken } from "./auth"
+
+// Прод: пустая строка → запросы на тот же домен (Nginx проксирует /api)
+// Локально: NEXT_PUBLIC_API_URL=http://localhost:8000
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || ""
+
+export type HumanizeResponse = {
+  humanized: string
+  changes_made: number
+  tokens_used: number
+  free_remaining: number | null
+  tokens_balance: number | null
+}
+
+export type HumanizeError = {
+  detail: string
+}
+
+export type TokenPack = {
+  name: string
+  tokens: number
+  price: number
+}
+
+function authHeaders(): Record<string, string> {
+  const token = getToken()
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+/**
+ * Ключи стилей очеловечивания. Подписи берутся из i18n по ключу
+ * `demo.style.<key>` — в самом API никакого текста быть не должно.
+ * Порядок здесь задаёт порядок кнопок в интерфейсе.
+ */
+export const HUMANIZE_STYLES = ["youth", "school", "student", "academic"] as const
+export type HumanizeStyle = (typeof HUMANIZE_STYLES)[number]
+
+export async function humanizeText(
+  text: string,
+  userId?: string,
+  style: string = "student",
+  extraInstruction?: string
+): Promise<HumanizeResponse> {
+  const res = await fetch(`${API_BASE}/api/humanize`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({
+      text,
+      user_id: userId || undefined,
+      style,
+      extra_instruction: extraInstruction || undefined,
+    }),
+  })
+
+  if (!res.ok) {
+    const err = (await res.json()) as HumanizeError
+    throw new Error(err.detail || "Something went wrong")
+  }
+
+  return res.json()
+}
+
+export async function fetchPacks(): Promise<Record<string, TokenPack>> {
+  const res = await fetch(`${API_BASE}/api/packs`)
+  return res.json()
+}
+
+export type SubscriptionStatus = {
+  status: string
+  tokens_balance: number
+  expires_at: string | null
+  has_card: boolean
+}
+
+export async function createPayment(packId: string): Promise<string> {
+  // Возвращаемся на отдельную страницу /pay, а не на текущий URL: так после
+  // оплаты пользователь видит результат, а не просто перезагруженный лендинг.
+  const returnUrl = `${window.location.origin}/pay?pack=${encodeURIComponent(packId)}`
+
+  const res = await fetch(`${API_BASE}/api/create-payment`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({
+      pack: packId,
+      return_url: returnUrl,
+    }),
+  })
+
+  if (!res.ok) {
+    const err = (await res.json()) as HumanizeError
+    throw new Error(err.detail || "Payment failed")
+  }
+
+  const data = await res.json()
+  return data.payment_url
+}
+
+export async function fetchSubscriptionStatus(): Promise<SubscriptionStatus> {
+  const res = await fetch(`${API_BASE}/api/subscription-status`, {
+    headers: authHeaders(),
+  })
+  if (!res.ok) throw new Error("Не удалось получить статус подписки")
+  return res.json()
+}

@@ -1,0 +1,38 @@
+__pycache__/
+*.db
+.env
+venv/
+.venv/
+frontend/.next/
+frontend/node_modules/
+
+# Отладочные дампы и логи
+*.log
+
+# Бэкапы и временные каталоги
+_backup_*/
+.playwright-cli/
+
+# Архивы развёртывания
+*.tar.gz
+
+# Операционные/маркетинговые артефакты (вне исходников приложения)
+deploy/
+marketing/
+corpus/
+store/
+
+# Разовые admin/test скрипты с захардкоженными данными
+grant_admin.py
+grant_pro.py
+test_remote.sh
+
+# Корневые отладочные дампы
+admin_result.txt
+api_logs.txt
+debug.txt
+grant_result.txt
+nginx_test.txt
+ssh_output.txt
+status.txt
+test_output.txt

@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+httpx
+python-dotenv
+aiosqlite
+python-telegram-bot==22.8
+yookassa==3.11.0
+python-multipart

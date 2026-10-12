@@ -1,0 +1,222 @@
+import type { Dictionary } from "../index"
+
+/** English. Типизирован по русскому словарю — пропущенный ключ ломает сборку. */
+const en: Dictionary = {
+  // ─── Page metadata ──────────────────────────────────────────────────────
+  "meta.title": "HomoText — AI Text Humanizer",
+  "meta.description":
+    "Turn ChatGPT text into natural human writing. Strip out the AI patterns in seconds.",
+
+  // ─── Common / header ────────────────────────────────────────────────────
+  "header.partners": "Partners",
+  "header.admin": "Admin",
+  "header.themeToggle": "Toggle theme",
+  "header.avatarAlt": "Avatar",
+  "header.login": "Sign in",
+  "header.account": "Account",
+  "header.close": "Close",
+  "header.language": "Interface language",
+
+  // ─── Landing ────────────────────────────────────────────────────────────
+  "landing.badge": "AI Text Humanizer",
+  "landing.title1": "ChatGPT wrote it.",
+  "landing.title2": "You fixed it.",
+  "landing.title3": "{brand} does it for you.",
+  "landing.subtitle":
+    "Strip the AI patterns out of your text. No more “in today's landscape” or “unlock your potential” — just natural human writing, free of clichés and repetitive phrasing.",
+  "landing.pricingLine1": "5 free goes.",
+  "landing.pricingPrice": "490 ₽/month",
+  "landing.pricingTail": " — 100,000 tokens, and unused tokens carry over.",
+  "landing.tokenNote":
+    "1 token ≈ 3 characters. 100,000 tokens is roughly 40–50 runs on a 3,000-character text.",
+
+  // ─── Footer ─────────────────────────────────────────────────────────────
+  "footer.partners": "Partners",
+  "footer.requisites": "Legal details",
+  "footer.oferta": "Terms",
+  "footer.privacy": "Privacy",
+
+  // ─── Cookie ─────────────────────────────────────────────────────────────
+  "cookie.aria": "Cookie consent",
+  "cookie.text":
+    "We use cookies to keep the site working properly. You can accept them or decline.",
+  "cookie.accept": "Accept",
+  "cookie.decline": "Decline",
+
+  // ─── Before / after examples ────────────────────────────────────────────
+  "examples.title": "Before and after",
+  "examples.subtitle": "On the left — what the model writes. On the right — how a person reads it.",
+  "examples.aiLabel": "AI text",
+  "examples.humanLabel": "Human text",
+  "examples.note":
+    "The first example comes from the product docs; the others are typical rewrites. You can try your own text in the demo below.",
+  "examples.1.label": "Business email",
+  "examples.1.before":
+    "In today's fast-paced business landscape, leveraging innovative AI solutions is a game-changer for organizations seeking to unlock their full potential.",
+  "examples.1.after":
+    "AI moves fast. Most people can't keep up. Here's what actually works... been there, done that.",
+  "examples.2.label": "Client email",
+  "examples.2.before":
+    "Dear customer, in today's rapidly evolving business world it is essential to adopt innovative solutions in order to optimise your processes and achieve maximum efficiency.",
+  "examples.2.after":
+    "Hi! Your processes can move faster — but not with just any tool. I looked at how your funnel is built. There are a couple of spots where you lose time every single day.",
+  "examples.3.label": "Academic text",
+  "examples.3.before":
+    "Within the framework of this study it is necessary to note that digital transformation constitutes a key factor exerting a substantial influence on the development of modern organisations.",
+  "examples.3.after":
+    "Digital transformation really does change companies. But it only pays off where the processes are already in order — otherwise you get expensive automation of chaos. I'll explain why below.",
+
+  // ─── Humanize demo ──────────────────────────────────────────────────────
+  "demo.aiLabel": "AI text",
+  "demo.placeholder": "In today's fast-paced business landscape, leveraging AI...",
+  "demo.styleLabel": "Style",
+  "demo.style.youth": "Gen Z",
+  "demo.style.school": "School",
+  "demo.style.student": "Student",
+  "demo.style.academic": "Academic",
+  "demo.instructionLabel": "Custom instruction",
+  "demo.instructionPlaceholder":
+    "E.g. make it drier, cut the corporate jargon, keep my tone…",
+  "demo.submit": "Humanize",
+  "demo.submitting": "Humanizing…",
+  "demo.stage1": "Analysing the text…",
+  "demo.stage2": "Rewriting…",
+  "demo.stage3": "Checking it sounds natural…",
+  "demo.elapsed": "{n}s elapsed",
+  "demo.error": "Could not process the text",
+  "demo.tokensUsed": "{n} tokens used",
+  "demo.balance": "balance {n}",
+  "demo.freeLeft": "free runs left: {n}",
+  "demo.humanLabel": "Human text",
+  "demo.preview": "Formatted",
+  "demo.raw": "Markdown",
+  "demo.hintPreview": "copies with formatting",
+  "demo.hintRaw": "editable",
+  "demo.copy": "Copy the result",
+  "demo.copied": "Copied",
+
+  // ─── Pricing ────────────────────────────────────────────────────────────
+  "pricing.badge": "Subscription",
+  "pricing.period": "month",
+  "pricing.pack.pro": "Pro subscription",
+  "pricing.pack.s": "Top-up S",
+  "pricing.pack.m": "Top-up M",
+  "pricing.pack.l": "Top-up L",
+  "pricing.tokensPerMonth": "{n} tokens per month",
+  "pricing.whatIsToken": "What is a token?",
+  "pricing.tokenExplainer":
+    "A token is the unit of text volume we bill by: roughly 1 token per 3 characters. {n} tokens ≈ 300,000 characters, or about 40–50 runs on a 3,000-character text. Both the source text and the result are charged.",
+  "pricing.feature1": "{n} tokens/month — unused tokens carry over",
+  "pricing.feature2": "Powered by DeepSeek V4 Pro",
+  "pricing.feature3":
+    "Browser extension (Chrome and Yandex Browser) — shared account with the site",
+  "pricing.feature4": "Telegram bot @homotext_ai_bot — same token balance",
+  "pricing.feature5": "Cancel any time",
+  "pricing.subscribe": "Subscribe — {price}/{period}",
+  "pricing.more": "Need more tokens? Add a top-up pack:",
+  "pricing.refDiscount": "−20% on top-up packs via your referral link",
+  "pricing.tokens": "{n} tokens",
+  "pricing.loginToPay": "Sign in to your account to pay",
+  "pricing.paymentNote":
+    "Payment via YooKassa. We accept MIR, Visa, Mastercard and SBP. The subscription renews monthly. Cancel any time.",
+
+  // ─── Subscription management ────────────────────────────────────────────
+  "sub.title": "Subscription",
+  "sub.status": "Status",
+  "sub.statusPro": "Pro",
+  "sub.statusFree": "Free",
+  "sub.tokens": "Tokens",
+  "sub.expires": "Valid until",
+  "sub.card": "Card",
+  "sub.cardLinked": "Linked",
+  "sub.unsubscribe": "Cancel subscription",
+  "sub.unsubscribing": "Cancelling…",
+  "sub.confirm":
+    "Cancel the subscription and unlink the card? Your tokens stay until the period ends.",
+  "sub.cancelled": "Subscription cancelled. Card unlinked.",
+  "sub.cancelFailed": "Could not cancel the subscription",
+
+  // ─── Payment modal ──────────────────────────────────────────────────────
+  "pay.title": "Confirm payment",
+  "pay.subtitle": "Payment will open on a secure YooKassa page.",
+  "pay.tokens": "Tokens",
+  "pay.method": "Payment method",
+  "pay.methodValue": "Card, SBP",
+  "pay.recurringNote":
+    "The subscription renews monthly and you can cancel any time. Unused tokens carry over.",
+  "pay.onceNote":
+    "One-off payment. Tokens are credited right after payment and never expire.",
+  "pay.tokenRate": "1 token ≈ 3 characters of text.",
+  "pay.cancel": "Cancel",
+  "pay.creating": "Creating payment…",
+  "pay.goToPay": "Go to payment · {price}₽",
+  "pay.createFailed": "Could not create the payment",
+
+  // ─── Account and sign-in ────────────────────────────────────────────────
+  "account.tab.login": "Sign in",
+  "account.tab.register": "Sign up",
+  "account.tab.profile": "Profile",
+  "account.emailPlaceholder": "Email",
+  "account.passwordPlaceholder": "Password (min. 6 characters)",
+  "account.signIn": "Sign in",
+  "account.signUp": "Create account",
+  "account.or": "or",
+  "account.confirm": "Confirm",
+  "account.resend": "Send the code again",
+  "account.codePrompt": "Enter the 6-digit code we sent to {email}",
+  "account.codeSent": "A confirmation code has been emailed to you",
+  "account.codeResent": "The code has been sent again",
+  "account.enterCode": "Enter the code from the email or request a new one",
+  "account.notFound": "No account found — please sign up",
+  "account.popupBlocked":
+    "Your browser blocked the sign-in window. Allow pop-ups for this site.",
+  "account.error": "Something went wrong",
+  "account.defaultName": "User",
+  "account.balance": "Balance: {n} tokens",
+  "account.uploading": "Uploading…",
+  "account.uploadAvatar": "Upload avatar",
+  "account.avatarFailed": "Could not upload the avatar",
+  "account.tgLinked": "✓ Telegram linked — balance shared with the bot",
+  "account.tgPrompt": "Link Telegram to share your balance with @{bot}:",
+  "account.tgLink": "Link Telegram",
+  "account.yandex": "Yandex",
+  "account.yandexLinked": "✓ Yandex linked",
+  "account.yandexPrompt": "Link Yandex to sign in with one click:",
+  "account.yandexLink": "Link Yandex",
+  "account.affiliate": "Partner programme",
+  "account.copy": "Copy",
+  "account.referrals": "Referrals: {l1} (+ {l2} in tier 2)",
+  "account.earned": "Earned: {earned}₽ · payable: {unpaid}₽",
+  "account.affiliateNote":
+    "Share your link — earn 20% of a referral's purchases and 10% of their referrals' purchases.",
+  "account.openPartner": "Open the partner dashboard →",
+  "account.logout": "Sign out",
+
+  // ─── Yandex sign-in (popup page) ────────────────────────────────────────
+  "auth.preparing": "Preparing…",
+  "auth.statusLogin": "Signing you in…",
+  "auth.statusRegister": "Creating your account…",
+  "auth.statusLink": "Linking Yandex…",
+  "auth.title": "Yandex sign-in — confirm in the window that just opened",
+  "auth.stateFailed": "The state check failed. Please try signing in again.",
+  "auth.loginFirst": "Please sign in first",
+  "auth.yandexFailed": "Could not sign in with Yandex",
+  "auth.done": "Done! Taking you back…",
+  "auth.error": "Sign-in error",
+  "auth.backHome": "← Back to home",
+
+  // ─── Telegram: sign-in and linking ──────────────────────────────────────
+  "tg.badData": "Invalid authorisation data",
+  "tg.signingIn": "Signing you in…",
+  "tg.error": "Sign-in error",
+  "tg.doneClose": "Done! You can close this window.",
+  "tg.done": "Done! Taking you back…",
+  "tg.title": "Telegram sign-in — confirm in the window that just opened",
+  "tg.button": "Sign in with Telegram",
+  "tg.linkTitle": "Link Telegram so your balance is shared with the bot",
+  "tg.linking": "Linking…",
+  "tg.linkFailed": "Linking failed",
+  "tg.linked": "Telegram linked! Taking you back…",
+}
+
+export default en

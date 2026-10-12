@@ -1,0 +1,1094 @@
+import asyncio
+import glob
+import ipaddress
+import os
+import random
+import re
+import sqlite3
+import time
+import uuid
+from contextlib import asynccontextmanager
+from typing import Literal
+from fastapi import FastAPI, HTTPException, Request, Header, UploadFile, File
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
+from pydantic import BaseModel, Field
+from lib.yandexgpt import STYLES, DEFAULT_STYLE
+from lib.core import get_usage, get_balance, humanize_for_user, LimitExceeded
+from lib.database import get_db, init_db
+from lib.config import (
+    FREE_LIMIT,
+    ALL_PACKS,
+    TOKEN_PACKS,
+    BOT_TOKEN,
+    ADMIN_KEY,
+    AFFILIATE_BUYER_DISCOUNT,
+)
+from lib.yookassa_client import create_payment, handle_webhook
+from lib.orders import reserve_order, mark_order_created
+from lib.auth import hash_password, verify_password, new_session_token, verify_telegram_auth, verify_telegram_init_data
+from lib.users import (
+    get_user_id_from_token,
+    get_user,
+    get_or_create_user_by_telegram,
+    attach_yandex,
+    register_by_yandex,
+    login_by_yandex,
+    apply_referral,
+    get_referred_by,
+    generate_referral_code,
+    merge_users,
+)
+from lib.yandex_oauth import build_authorize_url, fetch_yandex_profile, yandex_configured
+from lib.email import send_verification_code
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    yield
+
+app = FastAPI(title="HomoText API", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+async def resolve_user_id(request: Request, body_user_id: str | None, db):
+    """Определить user_id: сначала по сессии (Authorization), затем по client_id из тела."""
+    auth = request.headers.get("authorization", "")
+    if auth.startswith("Bearer "):
+        uid = await get_user_id_from_token(db, auth[7:].strip())
+        if uid:
+            return uid
+    return body_user_id
+
+
+class HumanizeRequest(BaseModel):
+    text: str = Field(..., min_length=10, max_length=5000)
+    user_id: str | None = None
+    style: str = DEFAULT_STYLE
+    extra_instruction: str | None = Field(None, max_length=500)
+
+
+class HumanizeResponse(BaseModel):
+    humanized: str
+    changes_made: int
+    tokens_used: int
+    free_remaining: int | None = None
+    tokens_balance: int | None = None
+
+
+class RegisterRequest(BaseModel):
+    email: str
+    password: str = Field(..., min_length=6, max_length=128)
+    ref: str | None = None
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+class LinkTelegramRequest(BaseModel):
+    auth_data: dict
+
+
+class TelegramAuthRequest(BaseModel):
+    auth_data: dict
+    ref: str | None = None
+
+
+class MiniAppAuthRequest(BaseModel):
+    init_data: str = Field(..., min_length=10)
+
+
+class MiniAppLinkRequest(BaseModel):
+    init_data: str = Field(..., min_length=10)
+    email: str
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class MiniAppRegisterRequest(MiniAppLinkRequest):
+    pass
+
+
+class VerifyEmailRequest(BaseModel):
+    email: str
+    code: str
+
+
+class ResendCodeRequest(BaseModel):
+    email: str
+
+
+class YandexAuthRequest(BaseModel):
+    code: str
+    mode: Literal["login", "register"] = "login"
+    ref: str | None = None
+
+
+class LinkYandexRequest(BaseModel):
+    code: str
+
+
+class CreatePaymentRequest(BaseModel):
+    pack: str = "pro"
+    return_url: str = "https://homotext.ru"
+
+
+class CreatePaymentResponse(BaseModel):
+    payment_url: str
+
+
+class PayoutRequest(BaseModel):
+    user_id: str
+
+
+class SetAdminRequest(BaseModel):
+    user_id: str
+    is_admin: bool
+
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+AVATAR_DIR = "/opt/homotext/uploads/avatars"
+AVATAR_ALLOWED_EXTS = {"jpg", "jpeg", "png", "webp"}
+AVATAR_MAX_SIZE = 2 * 1024 * 1024
+
+
+def user_payload(row, balance: int) -> dict:
+    return {
+        "user_id": row["id"],
+        "email": row["email"],
+        "telegram_id": row["telegram_id"],
+        "username": row["username"],
+        "first_name": row["first_name"],
+        "tokens_balance": balance,
+        "referred": bool(row["referred_by"]),
+        "avatar_url": row["avatar_url"] or "",
+        "yandex_id": row["yandex_id"] or "",
+        "is_admin": bool(row["is_admin"]),
+    }
+
+
+def require_admin(admin_key: str | None):
+    if not ADMIN_KEY:
+        raise HTTPException(status_code=503, detail="Админ-ключ не настроен")
+    if not admin_key or admin_key != ADMIN_KEY:
+        raise HTTPException(status_code=401, detail="Нет доступа")
+
+
+async def require_admin_session(db, authorization: str | None) -> str:
+    """Проверить, что запрос от администратора (по сессии). Возвращает user_id админа."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    user_id = await get_user_id_from_token(db, authorization[7:].strip())
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Сессия недействительна")
+    row = await get_user(db, user_id)
+    if not row or not row["is_admin"]:
+        raise HTTPException(status_code=403, detail="Нет прав администратора")
+    return user_id
+
+
+@app.get("/")
+def root():
+    return {"service": "HomoText API", "status": "ok"}
+
+
+@app.get("/api/packs")
+def api_packs():
+    return ALL_PACKS
+
+
+@app.post("/api/register")
+async def api_register(req: RegisterRequest):
+    email = req.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Некорректный email")
+    db = await get_db()
+    try:
+        cursor = await db.execute("SELECT id, email_verified FROM users WHERE email = ?", (email,))
+        existing = await cursor.fetchone()
+        if existing and existing["email_verified"]:
+            raise HTTPException(status_code=409, detail="Такой email уже зарегистрирован")
+
+        if existing:
+            user_id = existing["id"]
+            await db.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (hash_password(req.password), user_id),
+            )
+        else:
+            user_id = str(uuid.uuid4())
+            await db.execute(
+                "INSERT INTO users (id, email, password_hash, referral_code) VALUES (?, ?, ?, ?)",
+                (user_id, email, hash_password(req.password), generate_referral_code()),
+            )
+            await db.execute(
+                "INSERT OR IGNORE INTO subscriptions (user_id) VALUES (?)", (user_id,)
+            )
+            await apply_referral(db, user_id, req.ref)
+
+        code = f"{random.randrange(0, 1000000):06d}"
+        await db.execute(
+            "INSERT OR REPLACE INTO verification_codes (email, code, expires_at) VALUES (?, ?, datetime('now', '+10 minutes'))",
+            (email, code),
+        )
+        await db.commit()
+
+        await asyncio.to_thread(send_verification_code, email, code)
+        return {"ok": True, "message": "Код подтверждения отправлен на email"}
+    finally:
+        await db.close()
+
+
+@app.post("/api/resend-code")
+async def api_resend_code(req: ResendCodeRequest):
+    email = req.email.strip().lower()
+    db = await get_db()
+    try:
+        cursor = await db.execute("SELECT id, email_verified FROM users WHERE email = ?", (email,))
+        row = await cursor.fetchone()
+        if not row:
+            raise HTTPException(status_code=404, detail="Пользователь не найден")
+        if row["email_verified"]:
+            raise HTTPException(status_code=400, detail="Email уже подтверждён")
+
+        code = f"{random.randrange(0, 1000000):06d}"
+        await db.execute(
+            "INSERT OR REPLACE INTO verification_codes (email, code, expires_at) VALUES (?, ?, datetime('now', '+10 minutes'))",
+            (email, code),
+        )
+        await db.commit()
+        await asyncio.to_thread(send_verification_code, email, code)
+        return {"ok": True, "message": "Код отправлен повторно"}
+    finally:
+        await db.close()
+
+
+@app.post("/api/verify-email")
+async def api_verify_email(req: VerifyEmailRequest):
+    email = req.email.strip().lower()
+    code = req.code.strip()
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT code FROM verification_codes WHERE email = ? AND expires_at > CURRENT_TIMESTAMP",
+            (email,),
+        )
+        row = await cursor.fetchone()
+        if not row or row["code"] != code:
+            raise HTTPException(status_code=400, detail="Неверный или просроченный код")
+
+        cursor = await db.execute("SELECT id FROM users WHERE email = ?", (email,))
+        user_row = await cursor.fetchone()
+        if not user_row:
+            raise HTTPException(status_code=404, detail="Пользователь не найден")
+
+        await db.execute("UPDATE users SET email_verified = 1 WHERE id = ?", (user_row["id"],))
+        await db.execute("DELETE FROM verification_codes WHERE email = ?", (email,))
+
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, user_row["id"]),
+        )
+        await db.commit()
+
+        user = await get_user(db, user_row["id"])
+        balance = await get_balance(db, user_row["id"])
+        return {"token": token, "user": user_payload(user, balance)}
+    finally:
+        await db.close()
+
+
+@app.post("/api/telegram-auth")
+async def api_telegram_auth(req: TelegramAuthRequest):
+    telegram_id = str(req.auth_data.get("id", "")).strip()
+    if not telegram_id:
+        raise HTTPException(status_code=400, detail="Нет telegram id в данных авторизации")
+    if not verify_telegram_auth(req.auth_data, BOT_TOKEN):
+        raise HTTPException(status_code=400, detail="Подпись Telegram не прошла проверку")
+
+    db = await get_db()
+    try:
+        user_id = await get_or_create_user_by_telegram(
+            db,
+            telegram_id,
+            req.auth_data.get("username", "") or "",
+            req.auth_data.get("first_name", "") or "",
+            req.ref,
+        )
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, user_id),
+        )
+        await db.commit()
+
+        user = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return {"token": token, "user": user_payload(user, balance)}
+    finally:
+        await db.close()
+
+
+@app.get("/api/yandex-auth/start")
+def api_yandex_auth_start(state: str = ""):
+    """Редирект на страницу согласия Яндекса (используется попапом входа)."""
+    if not yandex_configured():
+        raise HTTPException(status_code=503, detail="Вход через Яндекс не настроен")
+    return RedirectResponse(build_authorize_url(state))
+
+
+async def _yandex_profile(code: str) -> tuple[str, str, str]:
+    """Обменять код на профиль. Возвращает (yandex_id, email, first_name)."""
+    try:
+        profile = await fetch_yandex_profile(code.strip())
+    except Exception:
+        raise HTTPException(status_code=400, detail="Яндекс не подтвердил вход")
+
+    yandex_id = str(profile.get("id", "")).strip()
+    if not yandex_id:
+        raise HTTPException(status_code=400, detail="В профиле Яндекса нет id")
+
+    email = (profile.get("default_email") or "").strip()
+    first_name = (profile.get("first_name") or profile.get("real_name") or "").strip()
+    return yandex_id, email, first_name
+
+
+@app.post("/api/yandex-auth")
+async def api_yandex_auth(req: YandexAuthRequest):
+    """Вход (mode=login) или регистрация (mode=register) через Яндекс.
+
+    login никогда не создаёт аккаунт: нет совпадения по yandex_id или email → 404.
+    register при совпадении email привязывает Яндекс к существующему аккаунту.
+    """
+    if not yandex_configured():
+        raise HTTPException(status_code=503, detail="Вход через Яндекс не настроен")
+
+    yandex_id, email, first_name = await _yandex_profile(req.code)
+
+    db = await get_db()
+    try:
+        user_id = await login_by_yandex(db, yandex_id, email, first_name)
+
+        if user_id is None:
+            if req.mode == "login":
+                raise HTTPException(
+                    status_code=404, detail="Аккаунт не найден — зарегистрируйтесь"
+                )
+            # Реферальный код учитываем только при регистрации.
+            user_id = await register_by_yandex(db, yandex_id, email, first_name, req.ref)
+
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, user_id),
+        )
+        await db.commit()
+
+        user = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return {"token": token, "user": user_payload(user, balance)}
+    except sqlite3.IntegrityError:
+        # Гонка: параллельный запрос успел привязать этот yandex_id или email.
+        await db.rollback()
+        if req.mode == "register":
+            user_id = await login_by_yandex(db, yandex_id, email, first_name)
+            if user_id:
+                token = new_session_token()
+                await db.execute(
+                    "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+                    (token, user_id),
+                )
+                await db.commit()
+                user = await get_user(db, user_id)
+                balance = await get_balance(db, user_id)
+                return {"token": token, "user": user_payload(user, balance)}
+        raise HTTPException(
+            status_code=409, detail="Этот Яндекс уже привязан к другому аккаунту"
+        )
+    finally:
+        await db.close()
+
+
+def _tg_user_fields(user: dict) -> tuple[str, str, str]:
+    return (
+        str(user.get("id", "")).strip(),
+        user.get("username", "") or "",
+        user.get("first_name", "") or "",
+    )
+
+
+@app.post("/api/miniapp-auth")
+async def api_miniapp_auth(req: MiniAppAuthRequest):
+    """Авто-вход из Telegram Mini App по подписанному initData."""
+    user = verify_telegram_init_data(req.init_data, BOT_TOKEN)
+    if not user:
+        raise HTTPException(status_code=401, detail="Подпись Telegram не прошла проверку")
+    telegram_id, username, first_name = _tg_user_fields(user)
+
+    db = await get_db()
+    try:
+        user_id = await get_or_create_user_by_telegram(db, telegram_id, username, first_name)
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, user_id),
+        )
+        await db.commit()
+
+        u = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return {"token": token, "user": user_payload(u, balance)}
+    finally:
+        await db.close()
+
+
+@app.post("/api/miniapp-link")
+async def api_miniapp_link(req: MiniAppLinkRequest):
+    """Связать аккаунт сайта (email+пароль) с Telegram-аккаунтом из Mini App."""
+    user = verify_telegram_init_data(req.init_data, BOT_TOKEN)
+    if not user:
+        raise HTTPException(status_code=401, detail="Подпись Telegram не прошла проверку")
+    telegram_id, username, first_name = _tg_user_fields(user)
+
+    email = req.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Некорректный email")
+
+    db = await get_db()
+    try:
+        cursor = await db.execute("SELECT * FROM users WHERE email = ?", (email,))
+        row = await cursor.fetchone()
+        if not row or not row["password_hash"] or not verify_password(req.password, row["password_hash"]):
+            raise HTTPException(status_code=401, detail="Неверный email или пароль")
+        # email_verified не проверяем: знание пароля доказывает владение аккаунтом
+
+        # telegram_id занят другим аккаунтом? -> слить его В email-аккаунт (email выживает)
+        cursor = await db.execute("SELECT id FROM users WHERE telegram_id = ?", (telegram_id,))
+        tg_row = await cursor.fetchone()
+        if tg_row and tg_row["id"] != row["id"]:
+            await merge_users(db, row["id"], tg_row["id"])
+
+        await db.execute(
+            "UPDATE users SET telegram_id = ?, username = ?, first_name = ? WHERE id = ?",
+            (telegram_id, username, first_name, row["id"]),
+        )
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, row["id"]),
+        )
+        await db.commit()
+
+        u = await get_user(db, row["id"])
+        balance = await get_balance(db, row["id"])
+        return {"token": token, "user": user_payload(u, balance)}
+    finally:
+        await db.close()
+
+
+@app.post("/api/miniapp-register")
+async def api_miniapp_register(req: MiniAppRegisterRequest):
+    """Создать аккаунт сайта из Mini App и сразу привязать Telegram (email_verified=0, верификация позже)."""
+    user = verify_telegram_init_data(req.init_data, BOT_TOKEN)
+    if not user:
+        raise HTTPException(status_code=401, detail="Подпись Telegram не прошла проверку")
+    telegram_id, username, first_name = _tg_user_fields(user)
+
+    email = req.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Некорректный email")
+
+    db = await get_db()
+    try:
+        cursor = await db.execute("SELECT id, email_verified FROM users WHERE email = ?", (email,))
+        existing = await cursor.fetchone()
+        if existing and existing["email_verified"]:
+            raise HTTPException(status_code=409, detail="Такой email уже зарегистрирован")
+
+        if existing:
+            # незавершённая регистрация: забираем аккаунт (как в /api/register)
+            user_id = existing["id"]
+            await db.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (hash_password(req.password), user_id),
+            )
+        else:
+            user_id = str(uuid.uuid4())
+            # telegram_id здесь НЕ пишем: он может быть занят tg-only аккаунтом
+            # (юзер раньше писал боту) — запишем после merge ниже (UNIQUE constraint)
+            await db.execute(
+                "INSERT INTO users (id, email, password_hash, email_verified, referral_code) VALUES (?, ?, ?, 0, ?)",
+                (user_id, email, hash_password(req.password), generate_referral_code()),
+            )
+            await db.execute("INSERT OR IGNORE INTO subscriptions (user_id) VALUES (?)", (user_id,))
+
+        # telegram_id мог быть занят tg-only аккаунтом (юзер раньше писал боту) -> слить в email-аккаунт
+        cursor = await db.execute("SELECT id FROM users WHERE telegram_id = ?", (telegram_id,))
+        tg_row = await cursor.fetchone()
+        if tg_row and tg_row["id"] != user_id:
+            await merge_users(db, user_id, tg_row["id"])
+            await db.execute(
+                "UPDATE users SET telegram_id = ?, username = ?, first_name = ? WHERE id = ?",
+                (telegram_id, username, first_name, user_id),
+            )
+
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, user_id),
+        )
+        await db.commit()
+
+        u = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return {"token": token, "user": user_payload(u, balance)}
+    finally:
+        await db.close()
+
+
+@app.post("/api/login")
+async def api_login(req: LoginRequest):
+    email = req.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Некорректный email")
+    db = await get_db()
+    try:
+        cursor = await db.execute("SELECT * FROM users WHERE email = ?", (email,))
+        row = await cursor.fetchone()
+        if not row or not row["password_hash"] or not verify_password(req.password, row["password_hash"]):
+            raise HTTPException(status_code=401, detail="Неверный email или пароль")
+        if not row["email_verified"]:
+            raise HTTPException(status_code=403, detail="Email не подтверждён. Введите код из письма.")
+
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, row["id"]),
+        )
+        await db.commit()
+
+        balance = await get_balance(db, row["id"])
+        return {"token": token, "user": user_payload(row, balance)}
+    finally:
+        await db.close()
+
+
+@app.get("/api/me")
+async def api_me(authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+        row = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return user_payload(row, balance)
+    finally:
+        await db.close()
+
+
+@app.post("/api/avatar")
+async def api_upload_avatar(file: UploadFile = File(...), authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+
+    filename = file.filename or ""
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    if ext not in AVATAR_ALLOWED_EXTS:
+        raise HTTPException(status_code=400, detail="Допустимы JPG, PNG, WebP")
+
+    data = await file.read()
+    if len(data) > AVATAR_MAX_SIZE:
+        raise HTTPException(status_code=400, detail="Файл больше 2 МБ")
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+    finally:
+        await db.close()
+
+    os.makedirs(AVATAR_DIR, exist_ok=True)
+    for old in glob.glob(os.path.join(AVATAR_DIR, f"{user_id}.*")):
+        os.remove(old)
+    new_name = f"{user_id}-{int(time.time())}.{ext}"
+    with open(os.path.join(AVATAR_DIR, new_name), "wb") as f:
+        f.write(data)
+
+    avatar_url = f"/uploads/avatars/{new_name}"
+    db = await get_db()
+    try:
+        await db.execute("UPDATE users SET avatar_url = ? WHERE id = ?", (avatar_url, user_id))
+        await db.commit()
+    finally:
+        await db.close()
+
+    return {"avatar_url": avatar_url}
+
+
+@app.post("/api/logout")
+async def api_logout(authorization: str | None = Header(default=None)):
+    if authorization and authorization.startswith("Bearer "):
+        db = await get_db()
+        try:
+            await db.execute("DELETE FROM sessions WHERE token = ?", (authorization[7:].strip(),))
+            await db.commit()
+        finally:
+            await db.close()
+    return {"ok": True}
+
+
+@app.post("/api/link-telegram")
+async def api_link_telegram(req: LinkTelegramRequest, authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+
+    telegram_id = str(req.auth_data.get("id", "")).strip()
+    if not telegram_id:
+        raise HTTPException(status_code=400, detail="Нет telegram id в данных авторизации")
+
+    if not verify_telegram_auth(req.auth_data, BOT_TOKEN):
+        raise HTTPException(status_code=400, detail="Подпись Telegram не прошла проверку")
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+
+        # если telegram уже привязан к другому аккаунту — сливаем его в текущий
+        cursor = await db.execute("SELECT id FROM users WHERE telegram_id = ?", (telegram_id,))
+        row = await cursor.fetchone()
+        if row and row["id"] != user_id:
+            await merge_users(db, user_id, row["id"])
+
+        first_name = req.auth_data.get("first_name", "") or ""
+        username = req.auth_data.get("username", "") or ""
+        await db.execute(
+            "UPDATE users SET telegram_id = ?, first_name = ?, username = ? WHERE id = ?",
+            (telegram_id, first_name, username, user_id),
+        )
+        await db.commit()
+
+        user = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return user_payload(user, balance)
+    finally:
+        await db.close()
+
+
+@app.post("/api/link-yandex")
+async def api_link_yandex(req: LinkYandexRequest, authorization: str | None = Header(default=None)):
+    """Привязать Яндекс к текущему аккаунту. Новый токен не выдаётся."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    if not yandex_configured():
+        raise HTTPException(status_code=503, detail="Вход через Яндекс не настроен")
+
+    yandex_id, _email, first_name = await _yandex_profile(req.code)
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+
+        # если yandex уже привязан к другому аккаунту — сливаем его в текущий
+        cursor = await db.execute("SELECT id FROM users WHERE yandex_id = ?", (yandex_id,))
+        row = await cursor.fetchone()
+        if row and row["id"] != user_id:
+            await merge_users(db, user_id, row["id"])
+
+        await attach_yandex(db, user_id, yandex_id, first_name=first_name, overwrite=True)
+        await db.commit()
+
+        user = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return user_payload(user, balance)
+    finally:
+        await db.close()
+
+
+@app.post("/api/humanize", response_model=HumanizeResponse)
+async def api_humanize(req: HumanizeRequest, request: Request):
+    if req.style not in STYLES:
+        raise HTTPException(status_code=400, detail="Неизвестный стиль")
+
+    db = await get_db()
+    try:
+        user_id = await resolve_user_id(request, req.user_id, db)
+
+        try:
+            result = await humanize_for_user(
+                db, user_id, req.text, req.style, req.extra_instruction
+            )
+        except LimitExceeded:
+            raise HTTPException(
+                status_code=402,
+                detail="Лимит исчерпан. Купите пакет токенов.",
+            )
+
+        if user_id:
+            await db.commit()
+
+        return HumanizeResponse(
+            humanized=result["humanized"],
+            changes_made=result["changes_made"],
+            tokens_used=result["tokens_used"],
+            free_remaining=result["free_remaining"],
+            tokens_balance=result["tokens_balance"],
+        )
+    finally:
+        await db.close()
+
+
+@app.get("/api/usage/{user_id}")
+async def api_usage(user_id: str):
+    db = await get_db()
+    try:
+        used = await get_usage(db, user_id)
+        balance = await get_balance(db, user_id)
+        return {
+            "user_id": user_id,
+            "used": used,
+            "free_limit": FREE_LIMIT,
+            "free_remaining": max(0, FREE_LIMIT - used),
+            "tokens_balance": balance,
+        }
+    finally:
+        await db.close()
+
+
+@app.post("/api/create-payment", response_model=CreatePaymentResponse)
+async def api_create_payment(req: CreatePaymentRequest, authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Войдите, чтобы оплатить")
+
+    if req.pack not in ALL_PACKS:
+        raise HTTPException(status_code=400, detail="Неизвестный пакет")
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+        referred_by = await get_referred_by(db, user_id)
+        discounted = bool(referred_by) and req.pack != "pro"
+
+        price = ALL_PACKS[req.pack]["price"]
+        if discounted:
+            price = round(price * (1 - AFFILIATE_BUYER_DISCOUNT))
+        order_id, state, _, existing_url = await reserve_order(
+            db, user_id, req.pack, price, discounted, req.return_url
+        )
+    finally:
+        await db.close()
+
+    # Платёж уже создан (двойной клик, второй таб, ретрай) — отдаём ту же
+    # ссылку и не создаём второе списание.
+    if state == "reuse" and existing_url:
+        return CreatePaymentResponse(payment_url=existing_url)
+
+    result = await asyncio.to_thread(
+        create_payment,
+        user_id,
+        req.return_url,
+        req.pack,
+        discounted,
+        None,
+        order_id,
+    )
+    if not result.get("payment_url"):
+        raise HTTPException(status_code=502, detail="ЮKassa не вернула ссылку на оплату")
+
+    db = await get_db()
+    try:
+        await mark_order_created(
+            db, order_id, result["payment_id"], result["payment_url"]
+        )
+    finally:
+        await db.close()
+
+    return CreatePaymentResponse(payment_url=result["payment_url"])
+
+
+# Официальные IP ЮKassa для HTTP-уведомлений
+# (https://yookassa.ru/developers/using-api/webhooks — «IP-адреса серверов ЮKassa»)
+YOOKASSA_WEBHOOK_NETWORKS = [
+    ipaddress.ip_network(n)
+    for n in (
+        "185.71.76.0/27",
+        "185.71.77.0/27",
+        "77.75.153.0/25",
+        "77.75.156.11/32",
+        "77.75.156.35/32",
+        "77.75.154.128/25",
+        "2a02:5180::/32",
+    )
+]
+
+
+def _is_yookassa_ip(ip: str) -> bool:
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr in net for net in YOOKASSA_WEBHOOK_NETWORKS)
+
+
+@app.post("/api/yookassa-webhook")
+async def api_yookassa_webhook(request: Request):
+    # nginx проксирует реальный IP в X-Real-IP (перезаписывает клиентское значение),
+    # поэтому подделать заголовок извне нельзя.
+    client_ip = request.headers.get("X-Real-IP") or (request.client.host if request.client else "")
+    if not _is_yookassa_ip(client_ip):
+        raise HTTPException(status_code=403, detail="Forbidden")
+    body = await request.json()
+    success = await handle_webhook(body)
+    return {"ok": success}
+
+
+@app.post("/api/unsubscribe")
+async def api_unsubscribe(authorization: str | None = Header(default=None)):
+    """Отвязать карту и отменить подписку."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+
+        # Удаляем payment_method_id и ставим статус free
+        await db.execute(
+            """UPDATE subscriptions
+               SET status = 'free',
+                   payment_method_id = NULL,
+                   expires_at = NULL
+               WHERE user_id = ?""",
+            (user_id,),
+        )
+        await db.commit()
+        return {"ok": True, "message": "Подписка отменена. Карта отвязана."}
+    finally:
+        await db.close()
+
+
+@app.get("/api/subscription-status")
+async def api_subscription_status(authorization: str | None = Header(default=None)):
+    """Получить статус подписки текущего пользователя."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+
+        cursor = await db.execute(
+            "SELECT status, tokens_balance, expires_at, payment_method_id FROM subscriptions WHERE user_id = ?",
+            (user_id,),
+        )
+        sub = await cursor.fetchone()
+
+        if not sub:
+            return {"status": "free", "tokens_balance": 0, "expires_at": None, "has_card": False}
+
+        return {
+            "status": sub["status"],
+            "tokens_balance": sub["tokens_balance"],
+            "expires_at": sub["expires_at"],
+            "has_card": sub["payment_method_id"] is not None,
+        }
+    finally:
+        await db.close()
+
+
+@app.get("/api/affiliate")
+async def api_affiliate(authorization: str | None = Header(default=None)):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+        user = await get_user(db, user_id)
+
+        l1 = await db.execute("SELECT COUNT(*) FROM users WHERE referred_by = ?", (user_id,))
+        referrals_l1 = (await l1.fetchone())[0]
+
+        l2 = await db.execute(
+            "SELECT COUNT(*) FROM users WHERE referred_by IN (SELECT id FROM users WHERE referred_by = ?)",
+            (user_id,),
+        )
+        referrals_l2 = (await l2.fetchone())[0]
+
+        earned = await db.execute(
+            "SELECT COALESCE(SUM(amount_rub), 0) FROM affiliate_commissions WHERE parent_user_id = ?",
+            (user_id,),
+        )
+        earned_total = (await earned.fetchone())[0]
+
+        unpaid = await db.execute(
+            "SELECT COALESCE(SUM(amount_rub), 0) FROM affiliate_commissions WHERE parent_user_id = ? AND paid = 0",
+            (user_id,),
+        )
+        balance_unpaid = (await unpaid.fetchone())[0]
+
+        hist = await db.execute(
+            """SELECT level, pack_id, amount_rub, paid, created_at
+               FROM affiliate_commissions
+               WHERE parent_user_id = ?
+               ORDER BY created_at DESC, id DESC
+               LIMIT 50""",
+            (user_id,),
+        )
+        history = [
+            {
+                "level": r["level"],
+                "pack_name": ALL_PACKS.get(r["pack_id"], {}).get("name", r["pack_id"]),
+                "amount_rub": r["amount_rub"],
+                "paid": bool(r["paid"]),
+                "created_at": r["created_at"],
+            }
+            for r in await hist.fetchall()
+        ]
+
+        code = user["referral_code"] or ""
+        if not code:
+            code = generate_referral_code()
+            await db.execute("UPDATE users SET referral_code = ? WHERE id = ?", (code, user_id))
+            await db.commit()
+        return {
+            "referral_code": code,
+            "referral_link": f"https://homotext.ru/?ref={code}",
+            "referrals_l1": referrals_l1,
+            "referrals_l2": referrals_l2,
+            "earned_total": earned_total,
+            "balance_unpaid": balance_unpaid,
+            "history": history,
+        }
+    finally:
+        await db.close()
+
+
+@app.get("/api/admin/affiliate")
+async def api_admin_affiliate(x_admin_key: str | None = Header(default=None)):
+    require_admin(x_admin_key)
+    db = await get_db()
+    try:
+        rows = await db.execute("""
+            SELECT u.id, u.email, u.username, u.first_name, u.referral_code,
+                   (SELECT COUNT(*) FROM users r1 WHERE r1.referred_by = u.id) AS l1,
+                   (SELECT COUNT(*) FROM users r2 WHERE r2.referred_by IN
+                       (SELECT id FROM users WHERE referred_by = u.id)) AS l2,
+                   COALESCE((SELECT SUM(amount_rub) FROM affiliate_commissions c
+                       WHERE c.parent_user_id = u.id), 0) AS earned,
+                   COALESCE((SELECT SUM(amount_rub) FROM affiliate_commissions c
+                       WHERE c.parent_user_id = u.id AND c.paid = 0), 0) AS unpaid
+            FROM users u
+            WHERE u.referral_code IS NOT NULL
+            ORDER BY unpaid DESC
+        """)
+        return [dict(r) for r in await rows.fetchall()]
+    finally:
+        await db.close()
+
+
+@app.post("/api/admin/affiliate/payout")
+async def api_admin_payout(req: PayoutRequest, x_admin_key: str | None = Header(default=None)):
+    require_admin(x_admin_key)
+    db = await get_db()
+    try:
+        await db.execute(
+            "UPDATE affiliate_commissions SET paid = 1 WHERE parent_user_id = ? AND paid = 0",
+            (req.user_id,),
+        )
+        await db.commit()
+        return {"ok": True}
+    finally:
+        await db.close()
+
+
+@app.get("/api/admin/users")
+async def api_admin_users(authorization: str | None = Header(default=None)):
+    db = await get_db()
+    try:
+        await require_admin_session(db, authorization)
+        rows = await db.execute("""
+            SELECT u.id, u.email, u.username, u.first_name, u.telegram_id,
+                   u.is_admin, u.referred_by, u.referral_code, u.created_at,
+                   (SELECT COUNT(*) FROM users r WHERE r.referred_by = u.id) AS referrals_l1,
+                   (SELECT COUNT(*) FROM users r2 WHERE r2.referred_by IN
+                       (SELECT id FROM users WHERE referred_by = u.id)) AS referrals_l2,
+                   COALESCE((SELECT tokens_balance FROM subscriptions s WHERE s.user_id = u.id), 0) AS tokens_balance
+            FROM users u
+            ORDER BY u.created_at DESC
+        """)
+        result = []
+        for r in await rows.fetchall():
+            d = dict(r)
+            d["is_admin"] = bool(d["is_admin"])
+            d["referred_by_email"] = None
+            if d["referred_by"]:
+                ref = await get_user(db, d["referred_by"])
+                if ref:
+                    d["referred_by_email"] = (
+                        ref["email"] or ref["username"] or ref["first_name"] or ref["telegram_id"]
+                    )
+            result.append(d)
+        return result
+    finally:
+        await db.close()
+
+
+@app.get("/api/admin/users/{user_id}/referrals")
+async def api_admin_user_referrals(user_id: str, authorization: str | None = Header(default=None)):
+    db = await get_db()
+    try:
+        await require_admin_session(db, authorization)
+        rows = await db.execute("""
+            SELECT id, email, username, first_name, telegram_id, created_at,
+                   COALESCE((SELECT tokens_balance FROM subscriptions s WHERE s.user_id = users.id), 0) AS tokens_balance
+            FROM users
+            WHERE referred_by = ?
+            ORDER BY created_at DESC
+        """, (user_id,))
+        return [dict(r) for r in await rows.fetchall()]
+    finally:
+        await db.close()
+
+
+@app.post("/api/admin/users/set-admin")
+async def api_admin_set_admin(req: SetAdminRequest, authorization: str | None = Header(default=None)):
+    db = await get_db()
+    try:
+        admin_id = await require_admin_session(db, authorization)
+        if req.user_id == admin_id and not req.is_admin:
+            raise HTTPException(status_code=400, detail="Нельзя снять права администратора с самого себя")
+        cursor = await db.execute("SELECT id FROM users WHERE id = ?", (req.user_id,))
+        if not await cursor.fetchone():
+            raise HTTPException(status_code=404, detail="Пользователь не найден")
+        await db.execute(
+            "UPDATE users SET is_admin = ? WHERE id = ?",
+            (1 if req.is_admin else 0, req.user_id),
+        )
+        await db.commit()
+        return {"ok": True}
+    finally:
+        await db.close()

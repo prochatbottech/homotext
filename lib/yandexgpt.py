@@ -1,0 +1,265 @@
+import os
+import random
+import re
+import httpx
+from dotenv import load_dotenv
+
+load_dotenv()
+
+DEEPSEEK_KEY = os.getenv("DEEPSEEK_API_KEY")
+DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
+DEEPSEEK_MODEL = "deepseek-v4-pro"
+
+# --- Общий анти-AI каркас (дублируется в каждом стиле) ---
+_COMMON_RULES = """
+- Разная длина предложений: короткие, рваные, иногда одно длинное. Никакой монотонности.
+- ЗАПРЕЩЕНЫ AI-штампы: «в современном мире», «играет важную роль», «стоит отметить, что» (в начале), «unlock your potential», «delve», «landscape» (в переносном смысле).
+- Сохрани смысл исходника ПОЛНОСТЬЮ: все факты, цифры, имена, названия.
+- Термины и аббревиатуры (ChatGPT, Claude, Meta-Learning и т.п.) можно оставить как есть.
+- Output ONLY the rewritten text, strictly in the input's language (Russian input → Russian output, English input → English output). Never switch languages.
+"""
+
+STYLES: dict[str, dict] = {
+    "youth": {
+        "label": "Молодёжный",
+        "emoji": "🛹",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "СТИЛЬ: молодёжная переписка в Telegram/VK. Живой, разговорный, слегка дерзкий тон.\n"
+            "- Молодёжный сленг и разговорные словечки: «типа», «короче», «имба», «кринж», «рофл», "
+            "«жиза», «кст», «прикол» — но не пихай их в каждое предложение.\n"
+            "- Мысли могут обрываться («…»), повторяться, перескакивать с одного на другое.\n"
+            "- Допустимы лёгкие выражения: «блин», «офигеть», «чёрт», «жесть».\n"
+            "- МАТ: жёсткие матерные слова ЗАПРЕЩЕНЫ. Если в оригинале было матерное слово — "
+            "замаскируй его звездой (первая буква + звёздочка, например «п*ц», «оф*геть» после мягких вариантов). "
+            "От себя мат не добавляй.\n"
+            "- Эмодзи: максимум 1–2 на весь текст, можно вообще без них.\n"
+            "- ЗАПРЕЩЕНО: канцелярит («в рамках», «осуществлять», «данный»), официоз, длинные "
+            "сложноподчинённые конструкции, AI-штампы.\n"
+            + _COMMON_RULES +
+            "Напоминаю: жёсткого мата быть не должно — только лёгкие словечки или маскировка со звёздочкой."
+        ),
+        "noise": {
+            "homoglyph_pct": 17,
+            "typo_words": 2,
+            "double_space_p": 50,
+            "missing_space_p": 40,
+            "lowercase_p": 50,
+            "filler_p": 40,
+            "fillers": [" кст", " жиза", " lol", " ++", " слышь", ""],
+        },
+    },
+    "school": {
+        "label": "Ученический",
+        "emoji": "🎒",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "СТИЛЬ: школьник 12–17 лет пересказывает своими словами (домашка, конспект, ответ у доски, чат одноклассников).\n"
+            "- Простые короткие предложения и простые слова.\n"
+            "- Сложные термины пересказывай разговорно: «нейрофизиология» → «как мозг запоминает информацию».\n"
+            "- Связки: «короче», «в общем», «я думаю что», «мне кажется», «если по-простому».\n"
+            "- Лёгкая сбивчивость, мысли могут перескакивать.\n"
+            "- МАТ ЗАПРЕЩЁН ПОЛНОСТЬЮ: никаких матерных слов, эвфемизмов и грубых выражений. Максимум «блин».\n"
+            "- Эмодзи: максимум 1, можно без них.\n"
+            "- ЗАПРЕЩЕНО: канцелярит, научные обороты, поучительный тон, AI-штампы.\n"
+            + _COMMON_RULES +
+            "Напоминаю: мат исключён полностью — только простые невинные словечки."
+        ),
+        "noise": {
+            "homoglyph_pct": 10,
+            "typo_words": 1,
+            "double_space_p": 30,
+            "missing_space_p": 25,
+            "lowercase_p": 30,
+            "filler_p": 10,
+            "fillers": [" ну в общем", " в общем", ""],
+        },
+    },
+    "student": {
+        "label": "Студенческий",
+        "emoji": "🎓",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "СТИЛЬ: студент пишет конспект, семинарскую работу или объясняет тему одногруппнику. "
+            "Полуформальный, уверенный, слегка небрежный тон.\n"
+            "- Термины сохраняй, но поясняй живым языком, без занудства.\n"
+            "- Разговорные связки: «на самом деле», «по сути», «плюс ко всему», «если коротко», «спойлер».\n"
+            "- Лёгкий студенческий жаргон в меру: «сдать», «закрыть сессию», «прокачать».\n"
+            "- Связные абзацы с развёрнутыми мыслями, но читаются легко.\n"
+            "- МАТ ЗАПРЕЩЁН ПОЛНОСТЬЮ: никаких матерных слов и грубых выражений.\n"
+            "- Эмодзи запрещены.\n"
+            "- Вычищай канцелярит: «в рамках данного», «осуществляется», «имеет место быть» → обычные слова.\n"
+            "- ЗАПРЕЩЕНЫ AI-штампы.\n"
+            + _COMMON_RULES +
+            "Напоминаю: мат исключён полностью, эмодзи тоже."
+        ),
+        "noise": {
+            "homoglyph_pct": 8,
+            "typo_words": 1,
+            "typo_chance_p": 60,
+            "double_space_p": 20,
+            "missing_space_p": 15,
+            "lowercase_p": 10,
+            "filler_p": 0,
+            "fillers": [],
+        },
+    },
+    "academic": {
+        "label": "Академический",
+        "emoji": "📜",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "СТИЛЬ: академический текст — научная статья, выпускная работа, формальная публикация.\n"
+            "- Строго формальный безличный тон: «представляется, что», «следует отметить», "
+            "«рассматриваемый подход», «можно заключить».\n"
+            "- Научная лексика, терминология сохраняется; умеренные пассивные конструкции.\n"
+            "- Логические связки: «таким образом», «вместе с тем», «постольку, поскольку», «в свою очередь».\n"
+            "- Чёткие абзацы, строгая логика изложения.\n"
+            "- КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНЫ: мат и грубые выражения, сленг, разговорная лексика, "
+            "эмодзи, восклицательные знаки, риторические вопросы, обращения к читателю («ты», «вы», «давай»).\n"
+            "- Цифры, имена, названия, даты и цитаты — сохранить точно.\n"
+            "- ЗАПРЕЩЕНЫ AI-штампы.\n"
+            + _COMMON_RULES +
+            "Напоминаю: это строгий научный текст — никакого сленга, мата и разговорных оборотов."
+        ),
+        "noise": {
+            "homoglyph_pct": 4,
+            "typo_words": 0,
+            "double_space_p": 0,
+            "missing_space_p": 0,
+            "lowercase_p": 0,
+            "filler_p": 0,
+            "fillers": [],
+        },
+    },
+}
+
+DEFAULT_STYLE = "student"
+
+
+async def _call(system: str, text: str, temperature: float = 0.95) -> tuple[str, int]:
+    headers = {
+        "Authorization": f"Bearer {DEEPSEEK_KEY}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": DEEPSEEK_MODEL,
+        "temperature": temperature,
+        "max_tokens": 4096,
+        "reasoning_effort": "none",
+        "messages": [
+            {"role": "system", "content": system},
+            {"role": "user", "content": text},
+        ],
+    }
+
+    async with httpx.AsyncClient(timeout=60) as client:
+        resp = await client.post(DEEPSEEK_URL, headers=headers, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+
+    choice = data["choices"][0]
+    return choice["message"]["content"].strip(), int(data["usage"]["total_tokens"])
+
+
+def _post_process(text: str, profile: dict) -> str:
+    """Шум-инъекции по профилю стиля (проценты — вероятности срабатывания шага)."""
+
+    # 1. Homoglyph attack — замена латиницы на похожие кириллические символы
+    homoglyphs = {
+        'a': 'а', 'e': 'е', 'o': 'о', 'c': 'с', 'p': 'р', 'x': 'х', 'y': 'у',
+        'A': 'А', 'E': 'Е', 'O': 'О', 'C': 'С', 'P': 'Р', 'X': 'Х', 'Y': 'У',
+    }
+    pct = profile.get("homoglyph_pct", 0)
+    if pct > 0:
+        chars = list(text)
+        eligible = [i for i, c in enumerate(chars) if c.lower() in {k.lower(): k for k in homoglyphs}]
+        count = max(1, len(eligible) * pct // 100)
+        if eligible and count <= len(eligible):
+            for idx in random.sample(eligible, count):
+                c = chars[idx]
+                chars[idx] = homoglyphs.get(c, c)
+        text = ''.join(chars)
+
+    # 2. Typo simulation — перестановка соседних букв в словах
+    typo_words = profile.get("typo_words", 0)
+    typo_chance = profile.get("typo_chance_p", 100)
+    words = text.split()
+    if typo_words > 0 and (typo_chance >= 100 or random.random() * 100 < typo_chance):
+        done = 0
+        tries = 0
+        while done < typo_words and tries < typo_words * 6:
+            tries += 1
+            if len(words) <= 5:
+                break
+            idx = random.randint(2, len(words) - 3)
+            w = words[idx]
+            if len(w) < 4:
+                continue
+            pos = random.randint(0, len(w) - 2)
+            words[idx] = w[:pos] + w[pos + 1] + w[pos] + w[pos + 2:]
+            done += 1
+    text = ' '.join(words)
+
+    # 3. Random double space
+    if profile.get("double_space_p", 0) and random.random() * 100 < profile["double_space_p"]:
+        spaces = [i for i, c in enumerate(text) if c == ' ']
+        if len(spaces) > 3:
+            pos = random.choice(spaces[1:-1])
+            text = text[:pos] + '  ' + text[pos + 1:]
+
+    # 4. Missing space after period
+    if profile.get("missing_space_p", 0) and random.random() * 100 < profile["missing_space_p"]:
+        dots = [m.start() for m in re.finditer(r'\. [A-ZА-ЯЁ]', text)]
+        if dots:
+            pos = random.choice(dots)
+            text = text[:pos] + '.' + text[pos + 2:]
+
+    # 5. Random lowercase after period
+    if profile.get("lowercase_p", 0) and random.random() * 100 < profile["lowercase_p"]:
+        def _lower_after_period(m):
+            return m.group(0)[:-1] + m.group(0)[-1].lower()
+        text = re.sub(r'\. [A-ZА-ЯЁ]', _lower_after_period, text, count=1)
+
+    # 6. Filler-вставки в конце случайного предложения
+    fillers = profile.get("fillers") or []
+    if fillers and profile.get("filler_p", 0) and random.random() * 100 < profile["filler_p"]:
+        filler = random.choice(fillers)
+        if filler:
+            sentences = re.split(r'(?<=[.!?])\s+', text)
+            if len(sentences) > 1:
+                idx = random.randint(1, len(sentences) - 1)
+                sentences[idx] = sentences[idx].rstrip('.!?') + filler + '.'
+            text = ' '.join(sentences)
+
+    return text
+
+
+def build_system_prompt(style: str, extra: str | None) -> str:
+    """Системный промпт: базовый пресет + свободная инструкция пользователя."""
+    style_cfg = STYLES.get(style) or STYLES[DEFAULT_STYLE]
+    prompt = style_cfg["prompt"]
+    if extra and extra.strip():
+        prompt += (
+            "\n\nДОПОЛНИТЕЛЬНАЯ ИНСТРУКЦИЯ ПОЛЬЗОВАТЕЛЯ (выполни её поверх стиля, "
+            "язык вывода не меняй):\n" + extra.strip()
+        )
+    return prompt
+
+
+async def humanize(text: str, passes: int = 2, style: str = DEFAULT_STYLE, extra: str | None = None) -> dict:
+    """
+    1. Переписывание в выбранном стиле одним API-вызовом
+    2. Шум-инъекции по профилю стиля
+    """
+    style_cfg = STYLES.get(style) or STYLES[DEFAULT_STYLE]
+    system = build_system_prompt(style, extra)
+    result, tokens = await _call(system, text, temperature=0.95)
+    result = _post_process(result, style_cfg["noise"])
+    return {"humanized": result, "tokens_used": tokens, "style": style_cfg["label"]}
+
+
+def count_changes(original: str, humanized: str) -> int:
+    orig_words = set(original.lower().split())
+    human_words = set(humanized.lower().split())
+    return len(orig_words.symmetric_difference(human_words))

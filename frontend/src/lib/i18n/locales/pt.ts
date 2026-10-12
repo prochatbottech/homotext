@@ -1,0 +1,222 @@
+import type { Dictionary } from "../index"
+
+/** Português (BR). Типизирован по русскому словарю — пропущенный ключ ломает сборку. */
+const pt: Dictionary = {
+  // ─── Metadados da página ────────────────────────────────────────────────
+  "meta.title": "HomoText — AI Text Humanizer",
+  "meta.description":
+    "Transforme texto do ChatGPT em escrita humana natural. Remova os padrões de IA em segundos.",
+
+  // ─── Comum / cabeçalho ──────────────────────────────────────────────────
+  "header.partners": "Parceiros",
+  "header.admin": "Admin",
+  "header.themeToggle": "Alternar tema",
+  "header.avatarAlt": "Avatar",
+  "header.login": "Entrar",
+  "header.account": "Conta",
+  "header.close": "Fechar",
+  "header.language": "Idioma da interface",
+
+  // ─── Página inicial ─────────────────────────────────────────────────────
+  "landing.badge": "AI Text Humanizer",
+  "landing.title1": "O ChatGPT escreveu.",
+  "landing.title2": "Você corrigiu.",
+  "landing.title3": "O {brand} faz isso por você.",
+  "landing.subtitle":
+    "Tire os padrões de IA do seu texto. Chega de “no cenário atual de rápidas mudanças” e “libere todo o seu potencial”: escrita humana de verdade, sem clichês nem construções repetitivas.",
+  "landing.pricingLine1": "5 usos grátis.",
+  "landing.pricingPrice": "490 ₽/mês",
+  "landing.pricingTail": " — 100.000 tokens, e os não usados se acumulam.",
+  "landing.tokenNote":
+    "1 token ≈ 3 caracteres. 100.000 tokens equivalem a cerca de 40–50 execuções num texto de 3.000 caracteres.",
+
+  // ─── Rodapé ─────────────────────────────────────────────────────────────
+  "footer.partners": "Parceiros",
+  "footer.requisites": "Dados legais",
+  "footer.oferta": "Termos",
+  "footer.privacy": "Privacidade",
+
+  // ─── Cookies ────────────────────────────────────────────────────────────
+  "cookie.aria": "Consentimento de cookies",
+  "cookie.text":
+    "Usamos cookies para o site funcionar corretamente. Você pode aceitá-los ou recusá-los.",
+  "cookie.accept": "Aceitar",
+  "cookie.decline": "Recusar",
+
+  // ─── Exemplos antes / depois ────────────────────────────────────────────
+  "examples.title": "Antes e depois",
+  "examples.subtitle": "À esquerda, o que o modelo escreve. À direita, como uma pessoa lê.",
+  "examples.aiLabel": "Texto de IA",
+  "examples.humanLabel": "Texto humano",
+  "examples.note":
+    "O primeiro exemplo vem da documentação do produto; os outros são reescritas típicas. Você pode testar o seu próprio texto na demonstração abaixo.",
+  "examples.1.label": "E-mail profissional",
+  "examples.1.before":
+    "In today's fast-paced business landscape, leveraging innovative AI solutions is a game-changer for organizations seeking to unlock their full potential.",
+  "examples.1.after":
+    "AI moves fast. Most people can't keep up. Here's what actually works... been there, done that.",
+  "examples.2.label": "E-mail para cliente",
+  "examples.2.before":
+    "Prezado cliente, no atual cenário empresarial de rápidas mudanças é essencial adotar soluções inovadoras para otimizar seus processos e alcançar a máxima eficiência.",
+  "examples.2.after":
+    "Olá! Seus processos podem andar mais rápido — mas não com qualquer ferramenta. Eu olhei como o seu funil está montado. Tem dois pontos onde você perde tempo todos os dias.",
+  "examples.3.label": "Texto acadêmico",
+  "examples.3.before":
+    "No âmbito do presente trabalho, é necessário observar que a transformação digital constitui um fator-chave que exerce influência substancial sobre o desenvolvimento das organizações modernas.",
+  "examples.3.after":
+    "A transformação digital muda as empresas, sim. Mas só rende onde os processos já estão organizados — caso contrário, vira automação caríssima do caos. Explico o porquê abaixo.",
+
+  // ─── Demo ───────────────────────────────────────────────────────────────
+  "demo.aiLabel": "Texto de IA",
+  "demo.placeholder": "In today's fast-paced business landscape, leveraging AI...",
+  "demo.styleLabel": "Estilo",
+  "demo.style.youth": "Juvenil",
+  "demo.style.school": "Escolar",
+  "demo.style.student": "Universitário",
+  "demo.style.academic": "Acadêmico",
+  "demo.instructionLabel": "Instrução própria",
+  "demo.instructionPlaceholder":
+    "Ex.: deixe mais seco, sem jargão burocrático, mantenha meu tom…",
+  "demo.submit": "Humanizar",
+  "demo.submitting": "Humanizando…",
+  "demo.stage1": "Analisando o texto…",
+  "demo.stage2": "Reescrevendo…",
+  "demo.stage3": "Verificando se soa natural…",
+  "demo.elapsed": "{n}s decorridos",
+  "demo.error": "Não foi possível processar o texto",
+  "demo.tokensUsed": "{n} tokens usados",
+  "demo.balance": "saldo {n}",
+  "demo.freeLeft": "usos grátis restantes: {n}",
+  "demo.humanLabel": "Texto humano",
+  "demo.preview": "Formatado",
+  "demo.raw": "Markdown",
+  "demo.hintPreview": "copia com a formatação",
+  "demo.hintRaw": "editável",
+  "demo.copy": "Copiar o resultado",
+  "demo.copied": "Copiado",
+
+  // ─── Preços ─────────────────────────────────────────────────────────────
+  "pricing.badge": "Assinatura",
+  "pricing.period": "mês",
+  "pricing.pack.pro": "Assinatura Pro",
+  "pricing.pack.s": "Pacote S",
+  "pricing.pack.m": "Pacote M",
+  "pricing.pack.l": "Pacote L",
+  "pricing.tokensPerMonth": "{n} tokens por mês",
+  "pricing.whatIsToken": "O que é um token?",
+  "pricing.tokenExplainer":
+    "Um token é a unidade de volume pela qual cobramos: cerca de 1 token a cada 3 caracteres. {n} tokens ≈ 300.000 caracteres, ou seja, umas 40–50 execuções num texto de 3.000 caracteres. Cobramos tanto o texto original quanto o resultado.",
+  "pricing.feature1": "{n} tokens/mês — os não usados se acumulam",
+  "pricing.feature2": "Processado com DeepSeek V4 Pro",
+  "pricing.feature3":
+    "Extensão de navegador (Chrome e Yandex Browser) — conta compartilhada com o site",
+  "pricing.feature4": "Bot do Telegram @homotext_ai_bot — o mesmo saldo de tokens",
+  "pricing.feature5": "Cancele quando quiser",
+  "pricing.subscribe": "Assinar — {price}/{period}",
+  "pricing.more": "Precisa de mais tokens? Adicione um pacote:",
+  "pricing.refDiscount": "−20% em pacotes com o seu link de indicação",
+  "pricing.tokens": "{n} tokens",
+  "pricing.loginToPay": "Entre na sua conta para pagar",
+  "pricing.paymentNote":
+    "Pagamento via YooKassa. Aceitamos MIR, Visa, Mastercard e SBP. A assinatura é renovada mensalmente. Cancele quando quiser.",
+
+  // ─── Gestão da assinatura ───────────────────────────────────────────────
+  "sub.title": "Assinatura",
+  "sub.status": "Status",
+  "sub.statusPro": "Pro",
+  "sub.statusFree": "Gratuita",
+  "sub.tokens": "Tokens",
+  "sub.expires": "Válida até",
+  "sub.card": "Cartão",
+  "sub.cardLinked": "Vinculado",
+  "sub.unsubscribe": "Cancelar a assinatura",
+  "sub.unsubscribing": "Cancelando…",
+  "sub.confirm":
+    "Cancelar a assinatura e desvincular o cartão? Os tokens permanecem até o fim do período.",
+  "sub.cancelled": "Assinatura cancelada. Cartão desvinculado.",
+  "sub.cancelFailed": "Não foi possível cancelar a assinatura",
+
+  // ─── Modal de pagamento ─────────────────────────────────────────────────
+  "pay.title": "Confirmar pagamento",
+  "pay.subtitle": "O pagamento abrirá numa página segura da YooKassa.",
+  "pay.tokens": "Tokens",
+  "pay.method": "Forma de pagamento",
+  "pay.methodValue": "Cartão, SBP",
+  "pay.recurringNote":
+    "A assinatura é renovada mensalmente e você pode cancelar quando quiser. Os tokens não usados se acumulam.",
+  "pay.onceNote":
+    "Pagamento único. Os tokens são creditados logo após o pagamento e não expiram.",
+  "pay.tokenRate": "1 token ≈ 3 caracteres de texto.",
+  "pay.cancel": "Cancelar",
+  "pay.creating": "Criando o pagamento…",
+  "pay.goToPay": "Ir para o pagamento · {price}₽",
+  "pay.createFailed": "Não foi possível criar o pagamento",
+
+  // ─── Conta e login ──────────────────────────────────────────────────────
+  "account.tab.login": "Entrar",
+  "account.tab.register": "Cadastro",
+  "account.tab.profile": "Perfil",
+  "account.emailPlaceholder": "E-mail",
+  "account.passwordPlaceholder": "Senha (mín. 6 caracteres)",
+  "account.signIn": "Entrar",
+  "account.signUp": "Criar conta",
+  "account.or": "ou",
+  "account.confirm": "Confirmar",
+  "account.resend": "Enviar o código novamente",
+  "account.codePrompt": "Digite o código de 6 dígitos que enviamos para {email}",
+  "account.codeSent": "Enviamos um código de confirmação por e-mail",
+  "account.codeResent": "O código foi enviado novamente",
+  "account.enterCode": "Digite o código do e-mail ou peça um novo",
+  "account.notFound": "Não encontramos sua conta — faça o cadastro",
+  "account.popupBlocked":
+    "O navegador bloqueou a janela de login. Permita pop-ups para este site.",
+  "account.error": "Ocorreu um erro",
+  "account.defaultName": "Usuário",
+  "account.balance": "Saldo: {n} tokens",
+  "account.uploading": "Enviando…",
+  "account.uploadAvatar": "Enviar avatar",
+  "account.avatarFailed": "Não foi possível enviar o avatar",
+  "account.tgLinked": "✓ Telegram vinculado — saldo compartilhado com o bot",
+  "account.tgPrompt": "Vincule o Telegram para compartilhar seu saldo com @{bot}:",
+  "account.tgLink": "Vincular Telegram",
+  "account.yandex": "Yandex",
+  "account.yandexLinked": "✓ Yandex vinculado",
+  "account.yandexPrompt": "Vincule o Yandex para entrar com um clique:",
+  "account.yandexLink": "Vincular Yandex",
+  "account.affiliate": "Programa de parceiros",
+  "account.copy": "Copiar",
+  "account.referrals": "Indicações: {l1} (+ {l2} de nível 2)",
+  "account.earned": "Ganho: {earned}₽ · a receber: {unpaid}₽",
+  "account.affiliateNote":
+    "Compartilhe seu link — ganhe 20% das compras de uma indicação e 10% das compras das indicações dela.",
+  "account.openPartner": "Abrir o painel de parceiros →",
+  "account.logout": "Sair",
+
+  // ─── Login com Yandex (janela pop-up) ───────────────────────────────────
+  "auth.preparing": "Preparando…",
+  "auth.statusLogin": "Entrando…",
+  "auth.statusRegister": "Criando sua conta…",
+  "auth.statusLink": "Vinculando o Yandex…",
+  "auth.title": "Login com Yandex — confirme na janela que acabou de abrir",
+  "auth.stateFailed": "A verificação de estado falhou. Tente entrar novamente.",
+  "auth.loginFirst": "Entre na sua conta primeiro",
+  "auth.yandexFailed": "Não foi possível entrar com o Yandex",
+  "auth.done": "Pronto! Voltando…",
+  "auth.error": "Erro de login",
+  "auth.backHome": "← Voltar ao início",
+
+  // ─── Telegram: login e vinculação ───────────────────────────────────────
+  "tg.badData": "Dados de autorização inválidos",
+  "tg.signingIn": "Entrando…",
+  "tg.error": "Erro de login",
+  "tg.doneClose": "Pronto! Você pode fechar esta janela.",
+  "tg.done": "Pronto! Voltando…",
+  "tg.title": "Login com Telegram — confirme na janela que acabou de abrir",
+  "tg.button": "Entrar com Telegram",
+  "tg.linkTitle": "Vincule o Telegram para compartilhar seu saldo com o bot",
+  "tg.linking": "Vinculando…",
+  "tg.linkFailed": "Falha ao vincular",
+  "tg.linked": "Telegram vinculado! Voltando…",
+}
+
+export default pt
