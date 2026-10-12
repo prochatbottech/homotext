@@ -41,7 +41,13 @@ export const LOCALE_LABEL: Record<Locale, string> = {
 }
 
 export const LOCALE_COOKIE = "lang"
-const LOCALE_PREFIX = /^\/(en|es|pt)(?=\/|$)/
+/**
+ * Префикс локали в пути. `ru` здесь тоже нужен: статический экспорт кладёт
+ * русские страницы во внутренние пути `/ru`, `/ru/privacy`, хотя канонически
+ * они отдаются с корня (`/`, `/privacy`). Без `ru` в этом списке stripLocale
+ * не срезал бы префикс, и переключатель на русской странице вёл бы на `/en/ru`.
+ */
+const LOCALE_PREFIX = /^\/(ru|en|es|pt)(?=\/|$)/
 
 export function isLocale(value: string | null | undefined): value is Locale {
   return !!value && (LOCALES as readonly string[]).includes(value)
