@@ -18,6 +18,7 @@ from lib.config import (
     ROBOKASSA_MERCHANT_LOGIN,
     ROBOKASSA_PASSWORD1,
     ROBOKASSA_PASSWORD2,
+    ROBOKASSA_SEND_RECEIPT,
     ROBOKASSA_SNO,
     ROBOKASSA_TAX,
     ROBOKASSA_TEST_PASSWORD1,
@@ -107,10 +108,13 @@ def create_payment(
         raise ValueError(f"Неизвестный международный пакет: {pack_id}")
 
     out_sum = f"{amount_rub:.2f}"
-    receipt = build_receipt(pack["name"], amount_rub)
+    receipt = build_receipt(pack["name"], amount_rub) if ROBOKASSA_SEND_RECEIPT else ""
 
     shp = {"Shp_order_id": order_id}
-    parts = [ROBOKASSA_MERCHANT_LOGIN, out_sum, "", receipt, password1()]
+    parts = [ROBOKASSA_MERCHANT_LOGIN, out_sum, ""]
+    if receipt:
+        parts.append(receipt)
+    parts.append(password1())
     parts += [f"{key}={shp[key]}" for key in sorted(shp)]
     signature = _hash(":".join(parts))
 
@@ -119,10 +123,16 @@ def create_payment(
         "OutSum": out_sum,
         "Description": pack["name"][:100],
         "Culture": normalize_culture(culture),
-        "Receipt": receipt,
         "Shp_order_id": order_id,
         "SignatureValue": signature,
     }
+    if receipt:
+        params["Receipt"] = receipt
+    else:
+        # НПД: своей кассы нет, чек покупателю оформляется в «Мой налог».
+        # Запрещаем Robokassa формировать авто-чек «Свободная продажа».
+        # В подписи параметр не участвует.
+        params["IsWithoutFreeSale"] = "true"
     if email:
         params["Email"] = email
     if ROBOKASSA_IS_TEST:

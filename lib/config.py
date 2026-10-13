@@ -62,6 +62,12 @@ ROBOKASSA_USD_RATE = float(os.getenv("ROBOKASSA_USD_RATE", "90"))
 ROBOKASSA_TAX = os.getenv("ROBOKASSA_TAX", "none")
 ROBOKASSA_SNO = os.getenv("ROBOKASSA_SNO", "")
 
+# Фискализация 54-ФЗ через Robokassa. Самозанятый (НПД) ККТ не применяет —
+# чек покупателю он формирует в «Мой налог», поэтому Receipt не передаётся,
+# а авто-чек «Свободная продажа» запрещается флагом IsWithoutFreeSale.
+# Включать (1) имеет смысл только при наличии кассы (ИП/ООО на ОСН/УСН).
+ROBOKASSA_SEND_RECEIPT = os.getenv("ROBOKASSA_SEND_RECEIPT", "0") == "1"
+
 # Официальные IP Robokassa для серверных уведомлений (ResultURL).
 ROBOKASSA_IP_NETWORKS = ["185.59.216.65", "185.59.217.65"]
 
