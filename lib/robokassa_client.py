@@ -10,7 +10,7 @@
 import hashlib
 import json
 import uuid
-from urllib.parse import quote, urlencode
+from urllib.parse import urlencode
 
 from lib.config import (
     ROBOKASSA_HASH_ALGO,
@@ -63,10 +63,12 @@ def normalize_culture(locale: str) -> str:
 
 
 def build_receipt(name: str, amount_rub: int) -> str:
-    """Чек 54-ФЗ, уже URL-кодированный.
+    """Чек 54-ФЗ — минимизированный JSON.
 
-    По документации значение Receipt входит в строку подписи именно в
-    URL-кодированном виде, поэтому кодируем здесь, а не при сборке запроса.
+    В подпись Receipt входит СЫРЫМ JSON (проверено на боевом магазине:
+    подпись по URL-кодированному значению даёт ошибку 29, если в запросе
+    Receipt передан в другом виде). URL-кодирование запроса делает urlencode
+    при сборке параметров.
     """
     item = {
         "name": name[:128],
@@ -79,8 +81,7 @@ def build_receipt(name: str, amount_rub: int) -> str:
     receipt: dict = {"items": [item]}
     if ROBOKASSA_SNO:
         receipt["sno"] = ROBOKASSA_SNO
-    raw = json.dumps(receipt, separators=(",", ":"), ensure_ascii=False)
-    return quote(raw, safe="")
+    return json.dumps(receipt, separators=(",", ":"), ensure_ascii=False)
 
 
 def create_payment(
@@ -127,8 +128,6 @@ def create_payment(
     if ROBOKASSA_IS_TEST:
         params["IsTest"] = "1"
 
-    # Receipt уже закодирован, поэтому urlencode даёт двойное кодирование —
-    # именно так его и ждёт Robokassa (см. пример в документации).
     return f"{PAYMENT_URL}?{urlencode(params)}"
 
 
