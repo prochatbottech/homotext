@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import { fetchSubscriptionStatus, type SubscriptionStatus } from "@/lib/api"
 import { getToken } from "@/lib/auth"
 import { useI18n } from "@/components/LocaleProvider"
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n"
 import { CheckIcon, SpinnerIcon } from "@/components/icons"
 
 const PENDING_KEY = "homotext_pending_payment"
@@ -29,7 +30,7 @@ function readPending(): Pending | null {
 }
 
 export default function PayPage() {
-  const { t, n, href } = useI18n()
+  const { locale, t, n, href } = useI18n()
   const [phase, setPhase] = useState<Phase>("waiting")
   const [pending, setPending] = useState<Pending | null>(null)
   const [status, setStatus] = useState<SubscriptionStatus | null>(null)
@@ -74,6 +75,17 @@ export default function PayPage() {
   useEffect(() => {
     run()
   }, [run])
+
+  // Robokassa возвращает всех на Success URL из кабинета — это русский /pay.
+  // Если посетитель выбрал другой язык, уводим его на свою ветку.
+  useEffect(() => {
+    if (locale !== DEFAULT_LOCALE) return
+    const match = document.cookie.match(/(?:^|;\s*)lang=([a-z]{2})/)
+    const lang = match?.[1] ?? ""
+    if (isLocale(lang) && lang !== DEFAULT_LOCALE) {
+      window.location.replace(`/${lang}/pay`)
+    }
+  }, [locale])
 
   const credited =
     status && pending?.balance_before != null

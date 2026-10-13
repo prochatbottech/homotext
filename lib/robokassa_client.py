@@ -90,17 +90,16 @@ def create_payment(
     order_id: str,
     email: str = "",
     culture: str = "en",
-    success_url: str = "",
-    fail_url: str = "",
 ) -> str:
     """Собрать подписанный URL платёжной страницы Robokassa.
 
-    Строка подписи (порядок модификаторов фиксирован документацией):
-        MerchantLogin:OutSum:<InvId>:Receipt:SuccessUrl2:SuccessUrl2Method:
-        FailUrl2:FailUrl2Method:Пароль#1:Shp_*
+    Строка подписи — ровно тот вид, что приведён в документации:
+        MerchantLogin:OutSum:<InvId>:Receipt:Пароль#1:Shp_*
 
     InvId не передаём (Robokassa присвоит сама) — слот остаётся пустым,
-    связь с заказом держит Shp_order_id.
+    связь с заказом держит Shp_order_id. Адреса возврата задаются в кабинете
+    (Success URL / Fail URL), а не per-request: их URL-кодирование в подписи
+    документация описывает противоречиво, а для Receipt правило однозначное.
     """
     pack = INTERNATIONAL_PACKS.get(pack_id)
     if not pack:
@@ -110,13 +109,7 @@ def create_payment(
     receipt = build_receipt(pack["name"], amount_rub)
 
     shp = {"Shp_order_id": order_id}
-    parts = [ROBOKASSA_MERCHANT_LOGIN, out_sum, "", receipt]
-    # URL-адреса входят в подпись в URL-кодированном виде.
-    if success_url:
-        parts += [quote(success_url, safe=""), "GET"]
-    if fail_url:
-        parts += [quote(fail_url, safe=""), "GET"]
-    parts.append(password1())
+    parts = [ROBOKASSA_MERCHANT_LOGIN, out_sum, "", receipt, password1()]
     parts += [f"{key}={shp[key]}" for key in sorted(shp)]
     signature = _hash(":".join(parts))
 
@@ -131,12 +124,6 @@ def create_payment(
     }
     if email:
         params["Email"] = email
-    if success_url:
-        params["SuccessUrl2"] = success_url
-        params["SuccessUrl2Method"] = "GET"
-    if fail_url:
-        params["FailUrl2"] = fail_url
-        params["FailUrl2Method"] = "GET"
     if ROBOKASSA_IS_TEST:
         params["IsTest"] = "1"
 

@@ -819,17 +819,12 @@ async def api_create_payment(req: CreatePaymentRequest, authorization: str | Non
         return CreatePaymentResponse(payment_url=existing_url)
 
     if international:
-        # Robokassa сама дописывает к адресу возврата свои параметры,
-        # поэтому отдаём чистый путь без query.
-        back_url = req.return_url.split("?")[0]
         url = robokassa_client.create_payment(
             pack_id=req.pack,
             amount_rub=price,
             order_id=order_id,
             email=(user["email"] or "") if user else "",
             culture=req.culture,
-            success_url=back_url,
-            fail_url=back_url,
         )
         db = await get_db()
         try:
