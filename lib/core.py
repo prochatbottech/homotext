@@ -46,28 +46,18 @@ async def get_balance(db, user_id: str) -> int:
 
 async def humanize_for_user(
     db,
-    user_id: str | None,
+    user_id: str,
     text: str,
     style: str,
     extra: str | None = None,
 ) -> dict:
     """Очеловечить текст с учётом лимита и баланса пользователя.
 
-    При user_id is None — анонимный путь (без проверки лимита и учёта).
+    user_id обязателен: бесплатные попытки считаются аккаунту, анонимного
+    доступа нет — иначе лимит обходится очисткой localStorage в браузере.
     Возвращает словарь: humanized / changes_made / tokens_used /
     free_remaining / tokens_balance / style_label.
     """
-    if user_id is None:
-        result = await humanize(text, style=style, extra=extra)
-        return {
-            "humanized": result["humanized"],
-            "changes_made": count_changes(text, result["humanized"]),
-            "tokens_used": result["tokens_used"],
-            "free_remaining": None,
-            "tokens_balance": None,
-            "style_label": result["style"],
-        }
-
     used = await get_usage(db, user_id)
     balance = await get_balance(db, user_id)
     if used >= FREE_LIMIT and balance <= 0:

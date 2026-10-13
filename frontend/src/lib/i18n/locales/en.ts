@@ -94,6 +94,10 @@ const en: Dictionary = {
   "demo.hintRaw": "editable",
   "demo.copy": "Copy the result",
   "demo.copied": "Copied",
+  "demo.loginRequired": "Sign in to humanize text",
+  "demo.loginHint":
+    "The first 5 texts are free, but for an account only. Create one to try it out.",
+  "demo.loginButton": "Sign in",
 
   // ─── Pricing ────────────────────────────────────────────────────────────
   "pricing.badge": "Subscription",
@@ -124,17 +128,25 @@ const en: Dictionary = {
   // ─── Subscription management ────────────────────────────────────────────
   "sub.title": "Subscription",
   "sub.status": "Status",
-  "sub.statusPro": "Pro",
-  "sub.statusFree": "Free",
-  "sub.tokens": "Tokens",
+  "sub.active": "Active",
+  "sub.activeUntil": "Active until {date}",
+  "sub.expired": "Expired",
+  "sub.none": "No subscription",
   "sub.expires": "Valid until",
-  "sub.card": "Card",
-  "sub.cardLinked": "Linked",
+  "sub.limit": "Plan allowance",
+  "sub.limitValue": "{n} tokens per month",
+  "sub.spent": "Used",
+  "sub.remaining": "Remaining",
+  "sub.renew": "Auto-renewal",
+  "sub.renewOn": "on",
+  "sub.renewOff":
+    "Auto-renewal is off — access and tokens stay until the end of the paid period.",
   "sub.unsubscribe": "Cancel subscription",
   "sub.unsubscribing": "Cancelling…",
   "sub.confirm":
-    "Cancel the subscription and unlink the card? Your tokens stay until the period ends.",
-  "sub.cancelled": "Subscription cancelled. Card unlinked.",
+    "Cancel the subscription? It will not renew, but access and tokens stay until the end of the paid period.",
+  "sub.cancelled":
+    "Subscription cancelled. Access stays until the end of the paid period.",
   "sub.cancelFailed": "Could not cancel the subscription",
 
   // ─── Payment modal ──────────────────────────────────────────────────────
@@ -190,7 +202,6 @@ const en: Dictionary = {
     "Your browser blocked the sign-in window. Allow pop-ups for this site.",
   "account.error": "Something went wrong",
   "account.defaultName": "User",
-  "account.balance": "Balance: {n} tokens",
   "account.uploading": "Uploading…",
   "account.uploadAvatar": "Upload avatar",
   "account.avatarFailed": "Could not upload the avatar",
@@ -208,6 +219,8 @@ const en: Dictionary = {
   "account.affiliateNote":
     "Share your link — earn 20% of a referral's purchases and 10% of their referrals' purchases.",
   "account.openPartner": "Open the partner dashboard →",
+  "account.topUp": "Top up tokens",
+  "account.topUpTitle": "Token packs",
   "account.logout": "Sign out",
 
   // ─── Yandex sign-in (popup page) ────────────────────────────────────────

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import HumanizeDemo from "@/components/HumanizeDemo"
 import Pricing from "@/components/Pricing"
-import SubscriptionManager from "@/components/SubscriptionManager"
 import {
   getToken,
   setToken,
@@ -256,9 +255,6 @@ export default function MiniAppPage() {
       </section>
       <section className="flex flex-col items-center px-4 pb-16">
         <Pricing />
-      </section>
-      <section className="flex flex-col items-center px-4 pb-16">
-        <SubscriptionManager />
       </section>
     </div>
   )

@@ -20,6 +20,7 @@ from lib.config import (
     FREE_LIMIT,
     ALL_PACKS,
     TOKEN_PACKS,
+    PRO_TOKENS,
     BOT_TOKEN,
     ADMIN_KEY,
     AFFILIATE_BUYER_DISCOUNT,
@@ -62,19 +63,23 @@ app.add_middleware(
 )
 
 
-async def resolve_user_id(request: Request, body_user_id: str | None, db):
-    """Определить user_id: сначала по сессии (Authorization), затем по client_id из тела."""
+async def require_user_id(request: Request, db) -> str:
+    """Требовать вход: очеловечивание доступно только зарегистрированным.
+
+    Бесплатные попытки начисляются аккаунту, поэтому анонимного пути нет:
+    иначе лимит обходится очисткой localStorage в браузере.
+    """
     auth = request.headers.get("authorization", "")
-    if auth.startswith("Bearer "):
-        uid = await get_user_id_from_token(db, auth[7:].strip())
-        if uid:
-            return uid
-    return body_user_id
+    if not auth.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Войдите, чтобы очеловечить текст")
+    user_id = await get_user_id_from_token(db, auth[7:].strip())
+    if not user_id:
+        raise HTTPException(status_code=401, detail="Сессия недействительна")
+    return user_id
 
 
 class HumanizeRequest(BaseModel):
     text: str = Field(..., min_length=10, max_length=5000)
-    user_id: str | None = None
     style: str = DEFAULT_STYLE
     extra_instruction: str | None = Field(None, max_length=500)
 
@@ -736,7 +741,7 @@ async def api_humanize(req: HumanizeRequest, request: Request):
 
     db = await get_db()
     try:
-        user_id = await resolve_user_id(request, req.user_id, db)
+        user_id = await require_user_id(request, db)
 
         try:
             result = await humanize_for_user(
@@ -748,8 +753,7 @@ async def api_humanize(req: HumanizeRequest, request: Request):
                 detail="Лимит исчерпан. Купите пакет токенов.",
             )
 
-        if user_id:
-            await db.commit()
+        await db.commit()
 
         return HumanizeResponse(
             humanized=result["humanized"],
@@ -957,7 +961,12 @@ async def api_robokassa_result(request: Request):
 
 @app.post("/api/unsubscribe")
 async def api_unsubscribe(authorization: str | None = Header(default=None)):
-    """Отвязать карту и отменить подписку."""
+    """Отключить автопродление подписки.
+
+    Доступ и токены сохраняются до expires_at: отмена не обрывает уже
+    оплаченный период, иначе пользователь терял бы то, за что заплатил.
+    После даты подписка просто не продлится.
+    """
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Требуется вход")
 
@@ -967,24 +976,22 @@ async def api_unsubscribe(authorization: str | None = Header(default=None)):
         if not user_id:
             raise HTTPException(status_code=401, detail="Сессия недействительна")
 
-        # Удаляем payment_method_id и ставим статус free
         await db.execute(
-            """UPDATE subscriptions
-               SET status = 'free',
-                   payment_method_id = NULL,
-                   expires_at = NULL
-               WHERE user_id = ?""",
+            "UPDATE subscriptions SET payment_method_id = NULL WHERE user_id = ?",
             (user_id,),
         )
         await db.commit()
-        return {"ok": True, "message": "Подписка отменена. Карта отвязана."}
+        return {
+            "ok": True,
+            "message": "Автопродление отключено. Доступ сохранится до конца оплаченного периода.",
+        }
     finally:
         await db.close()
 
 
 @app.get("/api/subscription-status")
 async def api_subscription_status(authorization: str | None = Header(default=None)):
-    """Получить статус подписки текущего пользователя."""
+    """Статус подписки, норма токенов и расход по текущему пользователю."""
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Требуется вход")
 
@@ -995,19 +1002,45 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
             raise HTTPException(status_code=401, detail="Сессия недействительна")
 
         cursor = await db.execute(
-            "SELECT status, tokens_balance, expires_at, payment_method_id FROM subscriptions WHERE user_id = ?",
+            """SELECT status, tokens_balance, expires_at, payment_method_id,
+                      (expires_at IS NOT NULL AND expires_at > datetime('now')) AS in_period
+                 FROM subscriptions WHERE user_id = ?""",
             (user_id,),
         )
         sub = await cursor.fetchone()
 
+        cursor = await db.execute(
+            "SELECT COALESCE(SUM(tokens_used), 0) FROM usage WHERE user_id = ?",
+            (user_id,),
+        )
+        spent = (await cursor.fetchone())[0]
+
         if not sub:
-            return {"status": "free", "tokens_balance": 0, "expires_at": None, "has_card": False}
+            return {
+                "status": "free",
+                "tokens_balance": 0,
+                "expires_at": None,
+                "has_card": False,
+                "active": False,
+                "auto_renew": False,
+                "limit": PRO_TOKENS,
+                "spent": spent,
+            }
+
+        # Подписка активна, пока идёт оплаченный период. После отмены доступ
+        # сохраняется до даты — меняется только автосписание.
+        auto_renew = sub["payment_method_id"] is not None
+        active = sub["status"] == "pro" and bool(sub["in_period"])
 
         return {
             "status": sub["status"],
             "tokens_balance": sub["tokens_balance"],
             "expires_at": sub["expires_at"],
-            "has_card": sub["payment_method_id"] is not None,
+            "has_card": auto_renew,
+            "active": active,
+            "auto_renew": auto_renew,
+            "limit": PRO_TOKENS,
+            "spent": spent,
         }
     finally:
         await db.close()

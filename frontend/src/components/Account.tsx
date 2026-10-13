@@ -16,6 +16,8 @@ import {
 import { captureRef, getRef, fetchAffiliate, AffiliateStats } from "@/lib/affiliate"
 import { TelegramIcon, YandexIcon } from "@/components/icons"
 import { useI18n } from "@/components/LocaleProvider"
+import SubscriptionStatusPanel from "@/components/SubscriptionStatus"
+import TokenPacks from "@/components/TokenPacks"
 
 const BOT_USERNAME = "homotext_ai_bot"
 
@@ -33,7 +35,7 @@ export default function Account({
 }: {
   onAuthChange?: (user: User | null) => void
 }) {
-  const { t, n, href } = useI18n()
+  const { t, href } = useI18n()
   const [user, setUser] = useState<User | null>(null)
   const [mode, setMode] = useState<"login" | "register" | "profile">("login")
   const [step, setStep] = useState<"form" | "code">("form")
@@ -45,6 +47,8 @@ export default function Account({
   const [msg, setMsg] = useState("")
   const [affiliate, setAffiliate] = useState<AffiliateStats | null>(null)
   const [copied, setCopied] = useState(false)
+  const [topUpOpen, setTopUpOpen] = useState(false)
+  const [topUpError, setTopUpError] = useState("")
 
   const refresh = () => {
     if (!getToken()) return
@@ -274,10 +278,19 @@ export default function Account({
           <div className="font-semibold text-zinc-900 dark:text-zinc-100 break-all">
             {user.email || user.first_name || t("account.defaultName")}
           </div>
-          <div className="mt-1 text-zinc-500 dark:text-zinc-400">
-            {t("account.balance", { n: n(user.tokens_balance) })}
-          </div>
         </div>
+
+        <SubscriptionStatusPanel />
+
+        <button
+          onClick={() => {
+            setTopUpError("")
+            setTopUpOpen(true)
+          }}
+          className="w-full py-3 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors min-h-[44px]"
+        >
+          {t("account.topUp")}
+        </button>
 
         {user.telegram_id ? (
           <p className="text-xs text-emerald-600">{t("account.tgLinked")}</p>
@@ -362,6 +375,38 @@ export default function Account({
 
         {msg && <p className="text-xs text-emerald-600">{msg}</p>}
         {error && <p className="text-xs text-red-500">{error}</p>}
+
+        {/* Докупка токенов: выбор пакета и форма оплаты поверх аккаунта */}
+        {topUpOpen && (
+          <div
+            className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/60 p-4"
+            onClick={() => setTopUpOpen(false)}
+          >
+            <div
+              className="w-full max-w-md my-8 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between">
+                <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+                  {t("account.topUpTitle")}
+                </h2>
+                <button
+                  onClick={() => setTopUpOpen(false)}
+                  aria-label={t("header.close")}
+                  className="w-8 h-8 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 text-sm font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <TokenPacks onError={setTopUpError} />
+
+              {topUpError && (
+                <p className="text-xs text-red-500 text-center">{topUpError}</p>
+              )}
+            </div>
+          </div>
+        )}
 
         <button
           onClick={doLogout}

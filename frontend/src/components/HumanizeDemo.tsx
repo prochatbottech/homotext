@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { humanizeText, HUMANIZE_STYLES } from "@/lib/api"
-import { getClientId } from "@/lib/client"
+import { getToken } from "@/lib/auth"
 import Markdown from "@/components/Markdown"
 import { useI18n } from "@/components/LocaleProvider"
 import { CheckIcon, CopyIcon, HumanizeIcon, SpinnerIcon } from "@/components/icons"
@@ -28,8 +28,22 @@ export default function HumanizeDemo() {
   const [usage, setUsage] = useState("")
   const [elapsed, setElapsed] = useState(0)
   const [view, setView] = useState<"preview" | "raw">("preview")
+  const [authed, setAuthed] = useState(false)
   const previewRef = useRef<HTMLDivElement>(null)
   const hydrated = useRef(false)
+
+  // Очеловечивание доступно только зарегистрированным: 5 бесплатных попыток
+  // считаются аккаунту, поэтому демо до входа не работает.
+  useEffect(() => {
+    const check = () => setAuthed(Boolean(getToken()))
+    check()
+    window.addEventListener("homotext:auth-changed", check)
+    window.addEventListener("focus", check)
+    return () => {
+      window.removeEventListener("homotext:auth-changed", check)
+      window.removeEventListener("focus", check)
+    }
+  }, [])
 
   // Восстанавливаем черновик после полной перезагрузки (возврат из оплаты/входа).
   useEffect(() => {
@@ -84,7 +98,6 @@ export default function HumanizeDemo() {
     try {
       const result = await humanizeText(
         input,
-        getClientId(),
         style,
         instruction.trim() || undefined
       )
@@ -135,6 +148,27 @@ export default function HumanizeDemo() {
         setTimeout(() => setCopied(false), 2000)
       } catch {}
     }
+  }
+
+  if (!authed) {
+    return (
+      <div className="w-full max-w-2xl mx-auto">
+        <div className="rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-8 text-center space-y-4">
+          <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+            {t("demo.loginRequired")}
+          </p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            {t("demo.loginHint")}
+          </p>
+          <button
+            onClick={() => window.dispatchEvent(new Event("homotext:open-auth"))}
+            className="w-full py-3.5 rounded-2xl bg-accent text-white font-bold text-base hover:bg-accent-hover transition-colors min-h-[48px]"
+          >
+            {t("demo.loginButton")}
+          </button>
+        </div>
+      </div>
+    )
   }
 
   return (

@@ -94,6 +94,10 @@ const pt: Dictionary = {
   "demo.hintRaw": "editável",
   "demo.copy": "Copiar o resultado",
   "demo.copied": "Copiado",
+  "demo.loginRequired": "Entre para humanizar o texto",
+  "demo.loginHint":
+    "Os primeiros 5 textos são grátis, mas apenas para uma conta. Crie uma para experimentar.",
+  "demo.loginButton": "Entrar",
 
   // ─── Preços ─────────────────────────────────────────────────────────────
   "pricing.badge": "Assinatura",
@@ -124,17 +128,25 @@ const pt: Dictionary = {
   // ─── Gestão da assinatura ───────────────────────────────────────────────
   "sub.title": "Assinatura",
   "sub.status": "Status",
-  "sub.statusPro": "Pro",
-  "sub.statusFree": "Gratuita",
-  "sub.tokens": "Tokens",
+  "sub.active": "Ativa",
+  "sub.activeUntil": "Ativa até {date}",
+  "sub.expired": "Expirada",
+  "sub.none": "Sem assinatura",
   "sub.expires": "Válida até",
-  "sub.card": "Cartão",
-  "sub.cardLinked": "Vinculado",
+  "sub.limit": "Limite do plano",
+  "sub.limitValue": "{n} tokens por mês",
+  "sub.spent": "Usado",
+  "sub.remaining": "Restante",
+  "sub.renew": "Renovação automática",
+  "sub.renewOn": "ativada",
+  "sub.renewOff":
+    "A renovação automática está desativada — o acesso e os tokens permanecem até o fim do período pago.",
   "sub.unsubscribe": "Cancelar a assinatura",
   "sub.unsubscribing": "Cancelando…",
   "sub.confirm":
-    "Cancelar a assinatura e desvincular o cartão? Os tokens permanecem até o fim do período.",
-  "sub.cancelled": "Assinatura cancelada. Cartão desvinculado.",
+    "Cancelar a assinatura? Ela não será renovada, mas o acesso e os tokens permanecem até o fim do período pago.",
+  "sub.cancelled":
+    "Assinatura cancelada. O acesso permanece até o fim do período pago.",
   "sub.cancelFailed": "Não foi possível cancelar a assinatura",
 
   // ─── Modal de pagamento ─────────────────────────────────────────────────
@@ -190,7 +202,6 @@ const pt: Dictionary = {
     "O navegador bloqueou a janela de login. Permita pop-ups para este site.",
   "account.error": "Ocorreu um erro",
   "account.defaultName": "Usuário",
-  "account.balance": "Saldo: {n} tokens",
   "account.uploading": "Enviando…",
   "account.uploadAvatar": "Enviar avatar",
   "account.avatarFailed": "Não foi possível enviar o avatar",
@@ -208,6 +219,8 @@ const pt: Dictionary = {
   "account.affiliateNote":
     "Compartilhe seu link — ganhe 20% das compras de uma indicação e 10% das compras das indicações dela.",
   "account.openPartner": "Abrir o painel de parceiros →",
+  "account.topUp": "Comprar tokens",
+  "account.topUpTitle": "Pacotes de tokens",
   "account.logout": "Sair",
 
   // ─── Login com Yandex (janela pop-up) ───────────────────────────────────

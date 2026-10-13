@@ -94,6 +94,10 @@ const es: Dictionary = {
   "demo.hintRaw": "editable",
   "demo.copy": "Copiar el resultado",
   "demo.copied": "Copiado",
+  "demo.loginRequired": "Inicia sesión para humanizar el texto",
+  "demo.loginHint":
+    "Los primeros 5 textos son gratis, pero solo para una cuenta. Crea una para probarlo.",
+  "demo.loginButton": "Entrar",
 
   // ─── Precios ────────────────────────────────────────────────────────────
   "pricing.badge": "Suscripción",
@@ -124,17 +128,25 @@ const es: Dictionary = {
   // ─── Gestión de la suscripción ──────────────────────────────────────────
   "sub.title": "Suscripción",
   "sub.status": "Estado",
-  "sub.statusPro": "Pro",
-  "sub.statusFree": "Gratuita",
-  "sub.tokens": "Tokens",
+  "sub.active": "Activa",
+  "sub.activeUntil": "Activa hasta {date}",
+  "sub.expired": "Caducada",
+  "sub.none": "Sin suscripción",
   "sub.expires": "Válida hasta",
-  "sub.card": "Tarjeta",
-  "sub.cardLinked": "Vinculada",
+  "sub.limit": "Límite del plan",
+  "sub.limitValue": "{n} tokens al mes",
+  "sub.spent": "Usado",
+  "sub.remaining": "Restante",
+  "sub.renew": "Renovación automática",
+  "sub.renewOn": "activada",
+  "sub.renewOff":
+    "La renovación automática está desactivada: el acceso y los tokens se mantienen hasta el final del periodo pagado.",
   "sub.unsubscribe": "Cancelar la suscripción",
   "sub.unsubscribing": "Cancelando…",
   "sub.confirm":
-    "¿Cancelar la suscripción y desvincular la tarjeta? Los tokens se mantienen hasta que acabe el periodo.",
-  "sub.cancelled": "Suscripción cancelada. Tarjeta desvinculada.",
+    "¿Cancelar la suscripción? No se renovará, pero el acceso y los tokens se mantienen hasta el final del periodo pagado.",
+  "sub.cancelled":
+    "Suscripción cancelada. El acceso se mantiene hasta el final del periodo pagado.",
   "sub.cancelFailed": "No se pudo cancelar la suscripción",
 
   // ─── Modal de pago ──────────────────────────────────────────────────────
@@ -190,7 +202,6 @@ const es: Dictionary = {
     "El navegador bloqueó la ventana de acceso. Permite las ventanas emergentes para este sitio.",
   "account.error": "Se ha producido un error",
   "account.defaultName": "Usuario",
-  "account.balance": "Saldo: {n} tokens",
   "account.uploading": "Subiendo…",
   "account.uploadAvatar": "Subir avatar",
   "account.avatarFailed": "No se pudo subir el avatar",
@@ -208,6 +219,8 @@ const es: Dictionary = {
   "account.affiliateNote":
     "Comparte tu enlace: gana el 20% de las compras de un referido y el 10% de las de sus referidos.",
   "account.openPartner": "Abrir el panel de socios →",
+  "account.topUp": "Comprar tokens",
+  "account.topUpTitle": "Paquetes de tokens",
   "account.logout": "Salir",
 
   // ─── Acceso con Yandex (ventana emergente) ──────────────────────────────

@@ -37,7 +37,6 @@ export type HumanizeStyle = (typeof HUMANIZE_STYLES)[number]
 
 export async function humanizeText(
   text: string,
-  userId?: string,
   style: string = "student",
   extraInstruction?: string
 ): Promise<HumanizeResponse> {
@@ -46,7 +45,6 @@ export async function humanizeText(
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({
       text,
-      user_id: userId || undefined,
       style,
       extra_instruction: extraInstruction || undefined,
     }),
@@ -70,6 +68,14 @@ export type SubscriptionStatus = {
   tokens_balance: number
   expires_at: string | null
   has_card: boolean
+  /** Идёт ли оплаченный период подписки прямо сейчас. */
+  active: boolean
+  /** Включено ли автосписание (после отмены — false, доступ при этом сохраняется). */
+  auto_renew: boolean
+  /** Норма токенов подписки. */
+  limit: number
+  /** Сколько токенов израсходовано всего. */
+  spent: number
 }
 
 export async function createPayment(

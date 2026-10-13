@@ -3,7 +3,6 @@
 import Examples from "@/components/Examples"
 import HumanizeDemo from "@/components/HumanizeDemo"
 import Pricing from "@/components/Pricing"
-import SubscriptionManager from "@/components/SubscriptionManager"
 import { Branded, useI18n } from "@/components/LocaleProvider"
 import { proPack } from "@/lib/pricing"
 
@@ -62,11 +61,6 @@ export default function Landing() {
         <div className="mt-8 sm:mt-10 w-full">
           <Pricing />
         </div>
-      </section>
-
-      {/* Subscription management */}
-      <section className="flex flex-col items-center px-4 sm:px-6 pb-16 sm:pb-24">
-        <SubscriptionManager />
       </section>
 
       {/* Footer */}

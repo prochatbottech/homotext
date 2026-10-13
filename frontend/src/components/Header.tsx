@@ -44,6 +44,19 @@ export default function Header() {
 
   const onAuthChange = useCallback((u: User | null) => setUser(u), [])
 
+  // Модалку входа открывают и другие блоки — например, демо, когда для
+  // очеловечивания нужен аккаунт.
+  useEffect(() => {
+    const open = () => setOpen(true)
+    window.addEventListener("homotext:open-auth", open)
+    return () => window.removeEventListener("homotext:open-auth", open)
+  }, [])
+
+  // Сообщаем блокам (демо), что статус входа изменился.
+  useEffect(() => {
+    window.dispatchEvent(new Event("homotext:auth-changed"))
+  }, [user])
+
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-zinc-900/80 backdrop-blur border-b border-zinc-100 dark:border-zinc-800">
