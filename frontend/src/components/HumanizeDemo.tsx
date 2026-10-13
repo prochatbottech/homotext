@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { humanizeText, HUMANIZE_STYLES } from "@/lib/api"
+import { fetchSubscriptionStatus, humanizeText, HUMANIZE_STYLES } from "@/lib/api"
 import { getToken } from "@/lib/auth"
 import Markdown from "@/components/Markdown"
 import { useI18n } from "@/components/LocaleProvider"
@@ -29,6 +29,10 @@ export default function HumanizeDemo() {
   const [elapsed, setElapsed] = useState(0)
   const [view, setView] = useState<"preview" | "raw">("preview")
   const [authed, setAuthed] = useState(false)
+  // Лимит длины зависит от того, бесплатная попытка или уже оплаченная,
+  // поэтому его сообщает бэкенд, а не константа во фронтенде.
+  const [textLimit, setTextLimit] = useState<number | null>(null)
+  const [freeLeft, setFreeLeft] = useState<number | null>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const hydrated = useRef(false)
 
@@ -44,6 +48,20 @@ export default function HumanizeDemo() {
       window.removeEventListener("focus", check)
     }
   }, [])
+
+  useEffect(() => {
+    if (!authed) {
+      setTextLimit(null)
+      setFreeLeft(null)
+      return
+    }
+    fetchSubscriptionStatus()
+      .then((s) => {
+        setTextLimit(s.text_limit)
+        setFreeLeft(s.free_remaining)
+      })
+      .catch(() => {})
+  }, [authed])
 
   // Восстанавливаем черновик после полной перезагрузки (возврат из оплаты/входа).
   useEffect(() => {
@@ -185,8 +203,21 @@ export default function HumanizeDemo() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t("demo.placeholder")}
+          maxLength={textLimit ?? undefined}
           className="w-full h-36 sm:h-40 p-4 sm:p-5 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 placeholder:text-zinc-300 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:ring-0 focus:border-accent-border dark:focus:border-accent-border text-sm sm:text-base leading-relaxed transition-colors"
         />
+        {textLimit !== null && (
+          <div className="flex items-center justify-between gap-3 text-[11px] text-zinc-400 dark:text-zinc-500">
+            <span>
+              {freeLeft
+                ? t("demo.freeLimitHint", { n: n(textLimit), left: n(freeLeft) })
+                : t("demo.limitHint", { n: n(textLimit) })}
+            </span>
+            <span className="shrink-0">
+              {n(input.length)} / {n(textLimit)}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Style picker */}

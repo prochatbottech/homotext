@@ -76,6 +76,10 @@ export type SubscriptionStatus = {
   limit: number
   /** Сколько токенов израсходовано всего. */
   spent: number
+  /** Сколько бесплатных попыток ещё осталось. */
+  free_remaining: number
+  /** Сколько знаков можно обработать за раз следующей попыткой. */
+  text_limit: number
 }
 
 export async function createPayment(

@@ -4,13 +4,27 @@
 Это позволяет вызывающему накопить несколько операций в одной транзакции.
 """
 
-from lib.config import FREE_LIMIT
+from lib.config import FREE_LIMIT, FREE_TEXT_LIMIT, PAID_TEXT_LIMIT
 from lib.yandexgpt import humanize, count_changes
 from lib.users import get_or_create_user_by_telegram
 
 
 class LimitExceeded(Exception):
     """Бесплатный лимит исчерпан, токенов нет."""
+
+
+class TextTooLong(Exception):
+    """Текст длиннее лимита для этой попытки.
+
+    Лимит зависит от того, списывается ли попытка как бесплатная: бесплатная
+    короче, чтобы её нельзя было потратить на целый реферат.
+    """
+
+    def __init__(self, length: int, limit: int, free: bool):
+        self.length = length
+        self.limit = limit
+        self.free = free
+        super().__init__(f"текст {length} знаков, лимит {limit}")
 
 
 async def resolve_user_by_platform(
@@ -62,6 +76,13 @@ async def humanize_for_user(
     balance = await get_balance(db, user_id)
     if used >= FREE_LIMIT and balance <= 0:
         raise LimitExceeded()
+
+    # Бесплатная попытка короче платной: она показывает качество на абзаце,
+    # но не заменяет покупку тому, кому нужен документ целиком.
+    free_attempt = used < FREE_LIMIT
+    limit = FREE_TEXT_LIMIT if free_attempt else PAID_TEXT_LIMIT
+    if len(text) > limit:
+        raise TextTooLong(len(text), limit, free_attempt)
 
     result = await humanize(text, style=style, extra=extra)
     tokens_used = result["tokens_used"]

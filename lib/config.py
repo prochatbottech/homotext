@@ -4,6 +4,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 FREE_LIMIT = int(os.getenv("FREE_LIMIT", "5"))
+# Лимит длины текста за одну обработку. Бесплатная попытка короче: она должна
+# показать качество на абзаце, но не заменять покупку тому, кому нужен
+# документ целиком. Платный лимит ограничен сверху max_tokens модели.
+FREE_TEXT_LIMIT = int(os.getenv("FREE_TEXT_LIMIT", "1500"))
+PAID_TEXT_LIMIT = int(os.getenv("PAID_TEXT_LIMIT", "8000"))
 PRO_PRICE_RUB = int(os.getenv("PRO_PRICE_RUB", "490"))
 PRO_PRICE_STARS = int(os.getenv("PRO_PRICE_STARS", "450"))
 PRO_TOKENS = int(os.getenv("PRO_TOKENS", "100000"))

@@ -145,7 +145,9 @@ async def _call(system: str, text: str, temperature: float = 0.95) -> tuple[str,
     payload = {
         "model": DEEPSEEK_MODEL,
         "temperature": temperature,
-        "max_tokens": 4096,
+        # Ответ длиннее русского текста примерно на треть, поэтому лимит выхода
+        # поднят под вход в 8000 знаков — иначе результат обрезался бы.
+        "max_tokens": 8192,
         "reasoning_effort": "none",
         "messages": [
             {"role": "system", "content": system},

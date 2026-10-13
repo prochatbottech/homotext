@@ -28,7 +28,7 @@ const es: Dictionary = {
   "landing.pricingPrice": "{price}/mes",
   "landing.pricingTail": " — 100 000 tokens, y los no usados se acumulan.",
   "landing.tokenNote":
-    "1 token ≈ 3 caracteres. 100 000 tokens son unas 40–50 pasadas sobre un texto de 3000 caracteres.",
+    "La facturación va por volumen de texto: aproximadamente 1 token por carácter. 100 000 tokens son unas 30 pasadas sobre un texto de 3000 caracteres. La pasada gratuita es más corta: hasta 1500 caracteres.",
 
   // ─── Pie de página ──────────────────────────────────────────────────────
   "footer.partners": "Socios",
@@ -98,6 +98,8 @@ const es: Dictionary = {
   "demo.loginHint":
     "Los primeros 5 textos son gratis, pero solo para una cuenta. Crea una para probarlo.",
   "demo.loginButton": "Entrar",
+  "demo.limitHint": "Hasta {n} caracteres por pasada.",
+  "demo.freeLimitHint": "Pasadas gratis restantes: {left}. Hasta {n} caracteres por pasada.",
 
   // ─── Precios ────────────────────────────────────────────────────────────
   "pricing.badge": "Suscripción",
@@ -110,7 +112,7 @@ const es: Dictionary = {
   "pricing.tokensPerMonth": "{n} tokens al mes",
   "pricing.whatIsToken": "¿Qué es un token?",
   "pricing.tokenExplainer":
-    "Un token es la unidad de volumen por la que facturamos: aproximadamente 1 token por cada 3 caracteres. {n} tokens ≈ 300 000 caracteres, es decir unas 40–50 pasadas sobre un texto de 3000 caracteres. Se cobra tanto el texto original como el resultado.",
+    "Un token es la unidad de volumen por la que facturamos. Se cobra tanto el texto original como el resultado: 3000 caracteres ≈ 3000 tokens. Así que {n} tokens son unas 30 pasadas sobre un texto de 3000 caracteres.",
   "pricing.feature1": "{n} tokens/mes — los no usados se acumulan",
   "pricing.feature2": "Procesado con DeepSeek V4 Pro",
   "pricing.feature3":
@@ -159,7 +161,7 @@ const es: Dictionary = {
     "La suscripción se renueva cada mes y puedes cancelarla cuando quieras. Los tokens no usados se acumulan.",
   "pay.onceNote":
     "Pago único. Los tokens se abonan justo después del pago y no caducan.",
-  "pay.tokenRate": "1 token ≈ 3 caracteres de texto.",
+  "pay.tokenRate": "3000 caracteres ≈ 3000 tokens.",
   "pay.cancel": "Cancelar",
   "pay.creating": "Creando el pago…",
   "pay.goToPay": "Ir al pago · {price}",

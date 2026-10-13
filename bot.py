@@ -30,9 +30,10 @@ from lib.core import (
     humanize_for_user,
     credit_tokens,
     LimitExceeded,
+    TextTooLong,
 )
 from lib.database import get_db, init_db
-from lib.config import BOT_TOKEN, FREE_LIMIT, PRO_PRICE_STARS, PROXY_URLS, ALL_PACKS, SUBSCRIPTION_PACKS, TOKEN_PACKS
+from lib.config import BOT_TOKEN, FREE_LIMIT, PAID_TEXT_LIMIT, PRO_PRICE_STARS, PROXY_URLS, ALL_PACKS, SUBSCRIPTION_PACKS, TOKEN_PACKS
 from lib.users import get_or_create_user_by_telegram, get_referred_by, get_user, merge_users
 from lib.auth import verify_password
 from lib.yookassa_client import create_payment
@@ -370,6 +371,15 @@ async def process_humanize(
                 f"🔒 Бесплатный лимит исчерпан ({FREE_LIMIT}/{FREE_LIMIT}), токенов нет.\n"
                 f"💎 Купи пакет токенов — /buy",
             )
+            return
+        except TextTooLong as e:
+            await msg.delete()
+            hint = (
+                f"Бесплатная попытка — до {e.limit} знаков. На тарифе — до {PAID_TEXT_LIMIT}."
+                if e.free
+                else f"За одну обработку — не больше {e.limit} знаков."
+            )
+            await context.bot.send_message(chat_id, f"⚠️ В тексте {e.length} знаков. {hint}")
             return
 
         await db.commit()

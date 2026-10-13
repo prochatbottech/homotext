@@ -14,10 +14,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from lib.yandexgpt import STYLES, DEFAULT_STYLE
-from lib.core import get_usage, get_balance, humanize_for_user, LimitExceeded, credit_tokens
+from lib.core import (
+    get_usage,
+    get_balance,
+    humanize_for_user,
+    credit_tokens,
+    LimitExceeded,
+    TextTooLong,
+)
 from lib.database import get_db, init_db
 from lib.config import (
     FREE_LIMIT,
+    FREE_TEXT_LIMIT,
+    PAID_TEXT_LIMIT,
     ALL_PACKS,
     TOKEN_PACKS,
     PRO_TOKENS,
@@ -79,7 +88,9 @@ async def require_user_id(request: Request, db) -> str:
 
 
 class HumanizeRequest(BaseModel):
-    text: str = Field(..., min_length=10, max_length=5000)
+    # Верхняя граница — платный лимит; бесплатная попытка ограничена ниже,
+    # и это проверяет humanize_for_user, потому что зависит от истории расхода.
+    text: str = Field(..., min_length=10, max_length=PAID_TEXT_LIMIT)
     style: str = DEFAULT_STYLE
     extra_instruction: str | None = Field(None, max_length=500)
 
@@ -752,6 +763,17 @@ async def api_humanize(req: HumanizeRequest, request: Request):
                 status_code=402,
                 detail="Лимит исчерпан. Купите пакет токенов.",
             )
+        except TextTooLong as e:
+            if e.free:
+                detail = (
+                    f"Бесплатная попытка — до {e.limit} знаков, в тексте {e.length}. "
+                    f"На тарифе можно обрабатывать до {PAID_TEXT_LIMIT} знаков за раз."
+                )
+            else:
+                detail = (
+                    f"За одну обработку — не больше {e.limit} знаков, в тексте {e.length}."
+                )
+            raise HTTPException(status_code=400, detail=detail)
 
         await db.commit()
 
@@ -1015,6 +1037,12 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
         )
         spent = (await cursor.fetchone())[0]
 
+        used = await get_usage(db, user_id)
+        free_remaining = max(0, FREE_LIMIT - used)
+        # Каким лимитом длины ограничена следующая обработка: бесплатная
+        # попытка короче платной (см. lib/core.py).
+        text_limit = FREE_TEXT_LIMIT if used < FREE_LIMIT else PAID_TEXT_LIMIT
+
         if not sub:
             return {
                 "status": "free",
@@ -1025,6 +1053,8 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
                 "auto_renew": False,
                 "limit": PRO_TOKENS,
                 "spent": spent,
+                "free_remaining": free_remaining,
+                "text_limit": text_limit,
             }
 
         # Подписка активна, пока идёт оплаченный период. После отмены доступ
@@ -1041,6 +1071,8 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
             "auto_renew": auto_renew,
             "limit": PRO_TOKENS,
             "spent": spent,
+            "free_remaining": free_remaining,
+            "text_limit": text_limit,
         }
     finally:
         await db.close()

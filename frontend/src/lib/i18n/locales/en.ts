@@ -28,7 +28,7 @@ const en: Dictionary = {
   "landing.pricingPrice": "{price}/month",
   "landing.pricingTail": " — 100,000 tokens, and unused tokens carry over.",
   "landing.tokenNote":
-    "1 token ≈ 3 characters. 100,000 tokens is roughly 40–50 runs on a 3,000-character text.",
+    "Billing follows text volume: about 1 token per character. 100,000 tokens is roughly 30 runs on a 3,000-character text. A free run is shorter — up to 1,500 characters.",
 
   // ─── Footer ─────────────────────────────────────────────────────────────
   "footer.partners": "Partners",
@@ -98,6 +98,8 @@ const en: Dictionary = {
   "demo.loginHint":
     "The first 5 texts are free, but for an account only. Create one to try it out.",
   "demo.loginButton": "Sign in",
+  "demo.limitHint": "Up to {n} characters per run.",
+  "demo.freeLimitHint": "Free runs left: {left}. Up to {n} characters per run.",
 
   // ─── Pricing ────────────────────────────────────────────────────────────
   "pricing.badge": "Subscription",
@@ -110,7 +112,7 @@ const en: Dictionary = {
   "pricing.tokensPerMonth": "{n} tokens per month",
   "pricing.whatIsToken": "What is a token?",
   "pricing.tokenExplainer":
-    "A token is the unit of text volume we bill by: roughly 1 token per 3 characters. {n} tokens ≈ 300,000 characters, or about 40–50 runs on a 3,000-character text. Both the source text and the result are charged.",
+    "A token is the unit of text volume we bill by. Both the source text and the result are charged: 3,000 characters ≈ 3,000 tokens. So {n} tokens is about 30 runs on a 3,000-character text.",
   "pricing.feature1": "{n} tokens/month — unused tokens carry over",
   "pricing.feature2": "Powered by DeepSeek V4 Pro",
   "pricing.feature3":
@@ -159,7 +161,7 @@ const en: Dictionary = {
     "The subscription renews monthly and you can cancel any time. Unused tokens carry over.",
   "pay.onceNote":
     "One-off payment. Tokens are credited right after payment and never expire.",
-  "pay.tokenRate": "1 token ≈ 3 characters of text.",
+  "pay.tokenRate": "3,000 characters ≈ 3,000 tokens.",
   "pay.cancel": "Cancel",
   "pay.creating": "Creating payment…",
   "pay.goToPay": "Go to payment · {price}",
