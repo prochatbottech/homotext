@@ -72,10 +72,16 @@ export type SubscriptionStatus = {
   has_card: boolean
 }
 
-export async function createPayment(packId: string): Promise<string> {
-  // Возвращаемся на отдельную страницу /pay, а не на текущий URL: так после
-  // оплаты пользователь видит результат, а не просто перезагруженный лендинг.
-  const returnUrl = `${window.location.origin}/pay?pack=${encodeURIComponent(packId)}`
+export async function createPayment(
+  packId: string,
+  currency: "RUB" | "USD" = "RUB",
+  culture: string = "ru"
+): Promise<string> {
+  // Возвращаемся на страницу /pay в языке пользователя: на русской ветке это
+  // /pay, на остальных — /en/pay и т.д. Robokassa сама допишет к адресу свои
+  // параметры, поэтому query не добавляем.
+  const prefix = culture === "ru" ? "" : `/${culture}`
+  const returnUrl = `${window.location.origin}${prefix}/pay`
 
   const res = await fetch(`${API_BASE}/api/create-payment`, {
     method: "POST",
@@ -83,6 +89,8 @@ export async function createPayment(packId: string): Promise<string> {
     body: JSON.stringify({
       pack: packId,
       return_url: returnUrl,
+      currency,
+      culture,
     }),
   })
 

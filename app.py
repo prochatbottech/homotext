@@ -11,10 +11,10 @@ from contextlib import asynccontextmanager
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Request, Header, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 from lib.yandexgpt import STYLES, DEFAULT_STYLE
-from lib.core import get_usage, get_balance, humanize_for_user, LimitExceeded
+from lib.core import get_usage, get_balance, humanize_for_user, LimitExceeded, credit_tokens
 from lib.database import get_db, init_db
 from lib.config import (
     FREE_LIMIT,
@@ -23,9 +23,14 @@ from lib.config import (
     BOT_TOKEN,
     ADMIN_KEY,
     AFFILIATE_BUYER_DISCOUNT,
+    INTERNATIONAL_PACKS,
+    ROBOKASSA_IP_NETWORKS,
+    pack_price_rub,
+    robokassa_configured,
 )
 from lib.yookassa_client import create_payment, handle_webhook
-from lib.orders import reserve_order, mark_order_created
+from lib import robokassa_client
+from lib.orders import reserve_order, mark_order_created, mark_order_paid
 from lib.auth import hash_password, verify_password, new_session_token, verify_telegram_auth, verify_telegram_init_data
 from lib.users import (
     get_user_id_from_token,
@@ -138,6 +143,9 @@ class LinkYandexRequest(BaseModel):
 class CreatePaymentRequest(BaseModel):
     pack: str = "pro"
     return_url: str = "https://homotext.ru"
+    # "RUB" → ЮKassa (РФ), "USD" → Robokassa (международные, разово)
+    currency: str = "RUB"
+    culture: str = "ru"
 
 
 class CreatePaymentResponse(BaseModel):
@@ -776,8 +784,11 @@ async def api_create_payment(req: CreatePaymentRequest, authorization: str | Non
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Войдите, чтобы оплатить")
 
-    if req.pack not in ALL_PACKS:
+    international = req.currency.upper() == "USD"
+    if req.pack not in (INTERNATIONAL_PACKS if international else ALL_PACKS):
         raise HTTPException(status_code=400, detail="Неизвестный пакет")
+    if international and not robokassa_configured():
+        raise HTTPException(status_code=503, detail="Международная оплата пока не настроена")
 
     db = await get_db()
     try:
@@ -787,12 +798,18 @@ async def api_create_payment(req: CreatePaymentRequest, authorization: str | Non
         referred_by = await get_referred_by(db, user_id)
         discounted = bool(referred_by) and req.pack != "pro"
 
-        price = ALL_PACKS[req.pack]["price"]
-        if discounted:
-            price = round(price * (1 - AFFILIATE_BUYER_DISCOUNT))
+        if international:
+            # Robokassa списывает в рублях — считаем от USD-цены по курсу.
+            price = pack_price_rub(req.pack, discounted)
+        else:
+            price = ALL_PACKS[req.pack]["price"]
+            if discounted:
+                price = round(price * (1 - AFFILIATE_BUYER_DISCOUNT))
+
         order_id, state, _, existing_url = await reserve_order(
             db, user_id, req.pack, price, discounted, req.return_url
         )
+        user = await get_user(db, user_id)
     finally:
         await db.close()
 
@@ -800,6 +817,28 @@ async def api_create_payment(req: CreatePaymentRequest, authorization: str | Non
     # ссылку и не создаём второе списание.
     if state == "reuse" and existing_url:
         return CreatePaymentResponse(payment_url=existing_url)
+
+    if international:
+        # Robokassa сама дописывает к адресу возврата свои параметры,
+        # поэтому отдаём чистый путь без query.
+        back_url = req.return_url.split("?")[0]
+        url = robokassa_client.create_payment(
+            pack_id=req.pack,
+            amount_rub=price,
+            order_id=order_id,
+            email=(user["email"] or "") if user else "",
+            culture=req.culture,
+            success_url=back_url,
+            fail_url=back_url,
+        )
+        db = await get_db()
+        try:
+            # payment_id у Robokassa появляется только в уведомлении, поэтому
+            # placeholder — id заказа; корреляция идёт через Shp_order_id.
+            await mark_order_created(db, order_id, order_id, url)
+        finally:
+            await db.close()
+        return CreatePaymentResponse(payment_url=url)
 
     result = await asyncio.to_thread(
         create_payment,
@@ -858,6 +897,67 @@ async def api_yookassa_webhook(request: Request):
     body = await request.json()
     success = await handle_webhook(body)
     return {"ok": success}
+
+
+def _is_robokassa_ip(ip: str) -> bool:
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr == ipaddress.ip_address(n) for n in ROBOKASSA_IP_NETWORKS)
+
+
+@app.api_route("/api/robokassa-result", methods=["GET", "POST"])
+async def api_robokassa_result(request: Request):
+    """Серверное уведомление Robokassa об оплате (ResultURL).
+
+    Robokassa ждёт ответ строго `OK{InvId}` — иначе считает уведомление
+    недоставленным и повторяет запрос.
+    """
+    client_ip = request.headers.get("X-Real-IP") or (request.client.host if request.client else "")
+    if not _is_robokassa_ip(client_ip):
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    if request.method == "POST":
+        form = await request.form()
+        params = {k: str(v) for k, v in form.items()}
+    else:
+        params = dict(request.query_params)
+
+    inv_id = str(params.get("InvId", ""))
+    if not robokassa_client.verify_result(params):
+        raise HTTPException(status_code=400, detail="Bad signature")
+
+    order_id = str(params.get("Shp_order_id", ""))
+    if not order_id:
+        raise HTTPException(status_code=400, detail="Нет Shp_order_id")
+
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT user_id, pack_id, status FROM orders WHERE id = ?", (order_id,)
+        )
+        order = await cursor.fetchone()
+        if not order:
+            raise HTTPException(status_code=404, detail="Заказ не найден")
+
+        # Идемпотентность: Robokassa повторяет уведомление, а начислять дважды нельзя.
+        if order["status"] != "paid":
+            tokens = INTERNATIONAL_PACKS[order["pack_id"]]["tokens"]
+            # Для доступа на месяц выставляем expires_at=+30 дней; карта не
+            # сохраняется, автопродления нет.
+            await credit_tokens(
+                db,
+                order["user_id"],
+                tokens,
+                is_subscription=(order["pack_id"] == "pro"),
+            )
+            await mark_order_paid(db, order_id, f"robokassa:{inv_id}")
+            await db.commit()
+    finally:
+        await db.close()
+
+    return PlainTextResponse(f"OK{inv_id}")
 
 
 @app.post("/api/unsubscribe")

@@ -25,7 +25,7 @@ const es: Dictionary = {
   "landing.subtitle":
     "Elimina los patrones de IA de tu texto. Se acabaron el «en el vertiginoso mundo actual» y el «desbloquea todo tu potencial»: escritura humana de verdad, sin clichés ni construcciones repetitivas.",
   "landing.pricingLine1": "5 usos gratis.",
-  "landing.pricingPrice": "490 ₽/mes",
+  "landing.pricingPrice": "{price}/mes",
   "landing.pricingTail": " — 100 000 tokens, y los no usados se acumulan.",
   "landing.tokenNote":
     "1 token ≈ 3 caracteres. 100 000 tokens son unas 40–50 pasadas sobre un texto de 3000 caracteres.",
@@ -99,6 +99,7 @@ const es: Dictionary = {
   "pricing.badge": "Suscripción",
   "pricing.period": "mes",
   "pricing.pack.pro": "Suscripción Pro",
+  "pricing.pack.month": "Acceso mensual",
   "pricing.pack.s": "Paquete S",
   "pricing.pack.m": "Paquete M",
   "pricing.pack.l": "Paquete L",
@@ -138,10 +139,10 @@ const es: Dictionary = {
 
   // ─── Modal de pago ──────────────────────────────────────────────────────
   "pay.title": "Confirmar el pago",
-  "pay.subtitle": "El pago se abrirá en una página segura de YooKassa.",
+  "pay.subtitle": "El pago se abrirá en la página segura del proveedor.",
   "pay.tokens": "Tokens",
   "pay.method": "Método de pago",
-  "pay.methodValue": "Tarjeta, SBP",
+  "pay.methodValue": "Tarjeta",
   "pay.recurringNote":
     "La suscripción se renueva cada mes y puedes cancelarla cuando quieras. Los tokens no usados se acumulan.",
   "pay.onceNote":
@@ -149,8 +150,22 @@ const es: Dictionary = {
   "pay.tokenRate": "1 token ≈ 3 caracteres de texto.",
   "pay.cancel": "Cancelar",
   "pay.creating": "Creando el pago…",
-  "pay.goToPay": "Ir al pago · {price}₽",
+  "pay.goToPay": "Ir al pago · {price}",
   "pay.createFailed": "No se pudo crear el pago",
+  "pay.processing": "Procesando el pago",
+  "pay.processingHint":
+    "Normalmente tarda unos segundos. No cierres la página: los tokens se abonarán automáticamente.",
+  "pay.done": "Pago completado, tokens abonados",
+  "pay.credited": "+{n} tokens",
+  "pay.currentBalance": "Saldo actual: {n}",
+  "pay.pending": "El pago sigue en proceso",
+  "pay.pendingHint":
+    "Si te han cobrado, los tokens llegarán en un par de minutos. Puedes actualizar el estado o volver más tarde: el saldo está en tu cuenta.",
+  "pay.refresh": "Actualizar estado",
+  "pay.guest": "Inicia sesión para ver tu saldo",
+  "pay.guestHint":
+    "Si ya has pagado, inicia sesión como antes y tus tokens estarán ahí.",
+  "pay.backHome": "← Volver al inicio",
 
   // ─── Cuenta e inicio de sesión ──────────────────────────────────────────
   "account.tab.login": "Entrar",

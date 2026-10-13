@@ -47,3 +47,42 @@ YANDEX_OAUTH_CLIENT_SECRET = os.getenv("YANDEX_OAUTH_CLIENT_SECRET", "")
 YANDEX_OAUTH_REDIRECT_URI = os.getenv(
     "YANDEX_OAUTH_REDIRECT_URI", "https://homotext.ru/auth-callback"
 )
+
+# --- Robokassa: международные (разовые) платежи для en/es/pt ---
+# Robokassa рассчитывается в рублях: USD на сайте — только отображение,
+# списание идёт по фиксированному курсу ROBOKASSA_USD_RATE.
+ROBOKASSA_MERCHANT_LOGIN = os.getenv("ROBOKASSA_MERCHANT_LOGIN", "")
+ROBOKASSA_PASSWORD1 = os.getenv("ROBOKASSA_PASSWORD1", "")
+ROBOKASSA_PASSWORD2 = os.getenv("ROBOKASSA_PASSWORD2", "")
+ROBOKASSA_TEST_PASSWORD1 = os.getenv("ROBOKASSA_TEST_PASSWORD1", "")
+ROBOKASSA_TEST_PASSWORD2 = os.getenv("ROBOKASSA_TEST_PASSWORD2", "")
+ROBOKASSA_IS_TEST = os.getenv("ROBOKASSA_IS_TEST", "0") == "1"
+ROBOKASSA_HASH_ALGO = os.getenv("ROBOKASSA_HASH_ALGO", "md5")
+ROBOKASSA_USD_RATE = float(os.getenv("ROBOKASSA_USD_RATE", "90"))
+ROBOKASSA_TAX = os.getenv("ROBOKASSA_TAX", "none")
+ROBOKASSA_SNO = os.getenv("ROBOKASSA_SNO", "")
+
+# Официальные IP Robokassa для серверных уведомлений (ResultURL).
+ROBOKASSA_IP_NETWORKS = ["185.59.216.65", "185.59.217.65"]
+
+# Международные пакеты: цена задана в USD (источник истины для отображения),
+# рублёвая сумма для списания считается по курсу.
+INTERNATIONAL_PACKS = {
+    "pro": {"name": "Monthly access", "tokens": PRO_TOKENS, "price_usd": 9, "days": 30},
+    "pack_s": {"name": "Top-up S", "tokens": 50_000, "price_usd": 5},
+    "pack_m": {"name": "Top-up M", "tokens": 100_000, "price_usd": 9},
+    "pack_l": {"name": "Top-up L", "tokens": 250_000, "price_usd": 18},
+}
+
+
+def pack_price_rub(pack_id: str, discounted: bool = False) -> int:
+    """Рублёвая сумма списания для международного пакета."""
+    pack = INTERNATIONAL_PACKS[pack_id]
+    rub = round(pack["price_usd"] * ROBOKASSA_USD_RATE)
+    if discounted:
+        rub = round(rub * (1 - AFFILIATE_BUYER_DISCOUNT))
+    return rub
+
+
+def robokassa_configured() -> bool:
+    return bool(ROBOKASSA_MERCHANT_LOGIN and ROBOKASSA_PASSWORD1 and ROBOKASSA_PASSWORD2)

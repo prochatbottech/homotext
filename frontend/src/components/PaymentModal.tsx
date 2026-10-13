@@ -12,6 +12,8 @@ export type PaymentPack = {
   price: number
   basePrice?: number
   recurring?: boolean
+  /** Валюта отображения и списания: ₽ на русской ветке, $ за рубежом. */
+  currency: "RUB" | "USD"
 }
 
 const PENDING_KEY = "homotext_pending_payment"
@@ -23,7 +25,7 @@ export default function PaymentModal({
   pack: PaymentPack | null
   onClose: () => void
 }) {
-  const { t, n } = useI18n()
+  const { locale, t, n, money } = useI18n()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
 
@@ -59,7 +61,7 @@ export default function PaymentModal({
         )
       } catch {}
 
-      const url = await createPayment(pack.id)
+      const url = await createPayment(pack.id, pack.currency, locale)
       window.location.href = url
     } catch (e) {
       setError(e instanceof Error ? e.message : t("pay.createFailed"))
@@ -98,10 +100,10 @@ export default function PaymentModal({
             <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 shrink-0">
               {discounted && (
                 <span className="text-zinc-400 dark:text-zinc-500 line-through font-normal mr-2">
-                  {pack.basePrice}₽
+                  {money(pack.basePrice as number)}
                 </span>
               )}
-              {pack.price}₽
+              {money(pack.price)}
             </span>
           </div>
           <div className="flex items-center justify-between px-4 py-3 gap-3">
@@ -152,7 +154,7 @@ export default function PaymentModal({
                 {t("pay.creating")}
               </>
             ) : (
-              t("pay.goToPay", { price: pack.price })
+              t("pay.goToPay", { price: money(pack.price) })
             )}
           </button>
         </div>

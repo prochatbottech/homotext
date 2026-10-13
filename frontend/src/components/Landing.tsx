@@ -5,13 +5,15 @@ import HumanizeDemo from "@/components/HumanizeDemo"
 import Pricing from "@/components/Pricing"
 import SubscriptionManager from "@/components/SubscriptionManager"
 import { Branded, useI18n } from "@/components/LocaleProvider"
+import { proPack } from "@/lib/pricing"
 
 /**
  * Лендинг вынесен в компонент, чтобы его рендерили обе ветки маршрутов:
  * `app/page.tsx` (русская, на корне) и `app/[lang]/page.tsx` (en/es/pt).
  */
 export default function Landing() {
-  const { t, href } = useI18n()
+  const { locale, t, href, money } = useI18n()
+  const pro = proPack(locale)
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -49,7 +51,9 @@ export default function Landing() {
         <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 text-center mb-8 sm:mb-10">
           {t("landing.pricingLine1")}
           <br />
-          <span className="text-accent">{t("landing.pricingPrice")}</span>
+          <span className="text-accent">
+            {t("landing.pricingPrice", { price: money(pro.price) })}
+          </span>
           {t("landing.pricingTail")}
         </h2>
         <p className="mt-3 max-w-lg text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 text-center leading-relaxed">

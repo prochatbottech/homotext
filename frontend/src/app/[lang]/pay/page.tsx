@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { fetchSubscriptionStatus, type SubscriptionStatus } from "@/lib/api"
 import { getToken } from "@/lib/auth"
+import { useI18n } from "@/components/LocaleProvider"
 import { CheckIcon, SpinnerIcon } from "@/components/icons"
 
 const PENDING_KEY = "homotext_pending_payment"
@@ -28,6 +29,7 @@ function readPending(): Pending | null {
 }
 
 export default function PayPage() {
+  const { t, n, href } = useI18n()
   const [phase, setPhase] = useState<Phase>("waiting")
   const [pending, setPending] = useState<Pending | null>(null)
   const [status, setStatus] = useState<SubscriptionStatus | null>(null)
@@ -88,11 +90,10 @@ export default function PayPage() {
         <div className="flex flex-col items-center gap-3">
           <SpinnerIcon className="h-6 w-6 animate-spin text-accent" />
           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Оплата обрабатывается
+            {t("pay.processing")}
           </p>
           <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            Обычно это занимает несколько секунд. Не закрывайте страницу —
-            токены зачислятся автоматически.
+            {t("pay.processingHint")}
           </p>
         </div>
       )}
@@ -103,16 +104,16 @@ export default function PayPage() {
             <CheckIcon className="h-5 w-5" />
           </span>
           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Оплата прошла, токены зачислены
+            {t("pay.done")}
           </p>
           {credited !== null && credited > 0 && (
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              +{credited.toLocaleString("ru-RU")} токенов
+              {t("pay.credited", { n: n(credited) })}
             </p>
           )}
           {status && (
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Текущий баланс: {status.tokens_balance.toLocaleString("ru-RU")}
+              {t("pay.currentBalance", { n: n(status.tokens_balance) })}
             </p>
           )}
         </div>
@@ -121,17 +122,16 @@ export default function PayPage() {
       {phase === "timeout" && (
         <div className="flex flex-col items-center gap-3">
           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Платёж ещё обрабатывается
+            {t("pay.pending")}
           </p>
           <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            Если деньги списались, токены придут в течение пары минут. Можно
-            обновить статус или вернуться позже — баланс виден в аккаунте.
+            {t("pay.pendingHint")}
           </p>
           <button
             onClick={run}
             className="px-4 py-2.5 rounded-xl border-2 border-accent-border text-accent-text text-sm font-semibold hover:bg-accent-soft transition-colors min-h-[44px]"
           >
-            Обновить статус
+            {t("pay.refresh")}
           </button>
         </div>
       )}
@@ -139,20 +139,19 @@ export default function PayPage() {
       {phase === "guest" && (
         <div className="flex flex-col items-center gap-3">
           <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            Войдите, чтобы увидеть баланс
+            {t("pay.guest")}
           </p>
           <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            Если вы уже оплатили, войдите тем же способом, что и раньше —
-            токены будут на месте.
+            {t("pay.guestHint")}
           </p>
         </div>
       )}
 
       <a
-        href="/"
+        href={href("/")}
         className="mt-8 text-sm text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
       >
-        ← Вернуться на главную
+        {t("pay.backHome")}
       </a>
     </div>
   )

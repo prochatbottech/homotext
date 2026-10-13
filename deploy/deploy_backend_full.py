@@ -19,20 +19,14 @@ PASSWORD = os.environ.get("SSH_PASSWORD", "")
 if not PASSWORD:
     sys.exit("SSH_PASSWORD не задан — добавь его в .env (см. .env.example)")
 
-FILES = [
-    "app.py",
-    "bot.py",
-    "lib/auth.py",
-    "lib/config.py",
-    "lib/core.py",
-    "lib/database.py",
-    "lib/email.py",
-    "lib/orders.py",
-    "lib/users.py",
-    "lib/yandexgpt.py",
-    "lib/yandex_oauth.py",
-    "lib/yookassa_client.py",
-]
+# Список собирается динамически: раньше он был ручным, и новый модуль в lib/
+# (например lib/core.py или lib/robokassa_client.py) мог не доехать на сервер,
+# из-за чего app.py падал на ImportError после рестарта.
+FILES = ["app.py", "bot.py"] + sorted(
+    f"lib/{name}"
+    for name in os.listdir(os.path.join(BASE, "lib"))
+    if name.endswith(".py")
+)
 
 
 def connect():

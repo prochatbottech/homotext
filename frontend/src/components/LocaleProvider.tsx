@@ -20,9 +20,21 @@ type I18n = {
   href: (path: string) => string
   /** Число по правилам локали: 12 480 / 12,480. */
   n: (value: number) => string
+  /** Цена с валютой локали: `490₽` для ru, `$9` для остальных. */
+  money: (value: number) => string
 }
 
 const LocaleContext = createContext<I18n | null>(null)
+
+/** Русская ветка платит в рублях, международные — в долларах. */
+export function currencyFor(locale: Locale): "RUB" | "USD" {
+  return locale === DEFAULT_LOCALE ? "RUB" : "USD"
+}
+
+function formatMoney(locale: Locale, value: number): string {
+  const amount = formatNumber(locale, value)
+  return locale === DEFAULT_LOCALE ? `${amount}₽` : `$${amount}`
+}
 
 export function LocaleProvider({
   locale,
@@ -37,6 +49,7 @@ export function LocaleProvider({
       t: (key, params) => translate(locale, key, params),
       href: (path) => localePath(locale, path),
       n: (value) => formatNumber(locale, value),
+      money: (value) => formatMoney(locale, value),
     }),
     [locale]
   )
@@ -55,6 +68,7 @@ export function useI18n(): I18n {
     t: (key, params) => translate(DEFAULT_LOCALE, key, params),
     href: (path) => localePath(DEFAULT_LOCALE, path),
     n: (value) => formatNumber(DEFAULT_LOCALE, value),
+    money: (value) => formatMoney(DEFAULT_LOCALE, value),
   }
 }
 

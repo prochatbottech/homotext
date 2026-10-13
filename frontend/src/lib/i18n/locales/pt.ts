@@ -25,7 +25,7 @@ const pt: Dictionary = {
   "landing.subtitle":
     "Tire os padrões de IA do seu texto. Chega de “no cenário atual de rápidas mudanças” e “libere todo o seu potencial”: escrita humana de verdade, sem clichês nem construções repetitivas.",
   "landing.pricingLine1": "5 usos grátis.",
-  "landing.pricingPrice": "490 ₽/mês",
+  "landing.pricingPrice": "{price}/mês",
   "landing.pricingTail": " — 100.000 tokens, e os não usados se acumulam.",
   "landing.tokenNote":
     "1 token ≈ 3 caracteres. 100.000 tokens equivalem a cerca de 40–50 execuções num texto de 3.000 caracteres.",
@@ -99,6 +99,7 @@ const pt: Dictionary = {
   "pricing.badge": "Assinatura",
   "pricing.period": "mês",
   "pricing.pack.pro": "Assinatura Pro",
+  "pricing.pack.month": "Acesso mensal",
   "pricing.pack.s": "Pacote S",
   "pricing.pack.m": "Pacote M",
   "pricing.pack.l": "Pacote L",
@@ -138,10 +139,10 @@ const pt: Dictionary = {
 
   // ─── Modal de pagamento ─────────────────────────────────────────────────
   "pay.title": "Confirmar pagamento",
-  "pay.subtitle": "O pagamento abrirá numa página segura da YooKassa.",
+  "pay.subtitle": "O pagamento abrirá na página segura do provedor.",
   "pay.tokens": "Tokens",
   "pay.method": "Forma de pagamento",
-  "pay.methodValue": "Cartão, SBP",
+  "pay.methodValue": "Cartão",
   "pay.recurringNote":
     "A assinatura é renovada mensalmente e você pode cancelar quando quiser. Os tokens não usados se acumulam.",
   "pay.onceNote":
@@ -149,8 +150,22 @@ const pt: Dictionary = {
   "pay.tokenRate": "1 token ≈ 3 caracteres de texto.",
   "pay.cancel": "Cancelar",
   "pay.creating": "Criando o pagamento…",
-  "pay.goToPay": "Ir para o pagamento · {price}₽",
+  "pay.goToPay": "Ir para o pagamento · {price}",
   "pay.createFailed": "Não foi possível criar o pagamento",
+  "pay.processing": "Processando o pagamento",
+  "pay.processingHint":
+    "Normalmente leva alguns segundos. Não feche a página — os tokens serão creditados automaticamente.",
+  "pay.done": "Pagamento concluído, tokens creditados",
+  "pay.credited": "+{n} tokens",
+  "pay.currentBalance": "Saldo atual: {n}",
+  "pay.pending": "O pagamento ainda está sendo processado",
+  "pay.pendingHint":
+    "Se foi cobrado, os tokens chegarão em alguns minutos. Você pode atualizar o status ou voltar depois — o saldo fica na sua conta.",
+  "pay.refresh": "Atualizar status",
+  "pay.guest": "Entre para ver seu saldo",
+  "pay.guestHint":
+    "Se você já pagou, entre do mesmo jeito de antes — seus tokens estarão lá.",
+  "pay.backHome": "← Voltar ao início",
 
   // ─── Conta e login ──────────────────────────────────────────────────────
   "account.tab.login": "Entrar",

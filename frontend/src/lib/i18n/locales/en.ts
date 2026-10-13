@@ -25,7 +25,7 @@ const en: Dictionary = {
   "landing.subtitle":
     "Strip the AI patterns out of your text. No more “in today's landscape” or “unlock your potential” — just natural human writing, free of clichés and repetitive phrasing.",
   "landing.pricingLine1": "5 free goes.",
-  "landing.pricingPrice": "490 ₽/month",
+  "landing.pricingPrice": "{price}/month",
   "landing.pricingTail": " — 100,000 tokens, and unused tokens carry over.",
   "landing.tokenNote":
     "1 token ≈ 3 characters. 100,000 tokens is roughly 40–50 runs on a 3,000-character text.",
@@ -99,6 +99,7 @@ const en: Dictionary = {
   "pricing.badge": "Subscription",
   "pricing.period": "month",
   "pricing.pack.pro": "Pro subscription",
+  "pricing.pack.month": "Monthly access",
   "pricing.pack.s": "Top-up S",
   "pricing.pack.m": "Top-up M",
   "pricing.pack.l": "Top-up L",
@@ -138,10 +139,10 @@ const en: Dictionary = {
 
   // ─── Payment modal ──────────────────────────────────────────────────────
   "pay.title": "Confirm payment",
-  "pay.subtitle": "Payment will open on a secure YooKassa page.",
+  "pay.subtitle": "Payment will open on the provider's secure page.",
   "pay.tokens": "Tokens",
   "pay.method": "Payment method",
-  "pay.methodValue": "Card, SBP",
+  "pay.methodValue": "Card",
   "pay.recurringNote":
     "The subscription renews monthly and you can cancel any time. Unused tokens carry over.",
   "pay.onceNote":
@@ -149,8 +150,22 @@ const en: Dictionary = {
   "pay.tokenRate": "1 token ≈ 3 characters of text.",
   "pay.cancel": "Cancel",
   "pay.creating": "Creating payment…",
-  "pay.goToPay": "Go to payment · {price}₽",
+  "pay.goToPay": "Go to payment · {price}",
   "pay.createFailed": "Could not create the payment",
+  "pay.processing": "Processing your payment",
+  "pay.processingHint":
+    "This usually takes a few seconds. Don't close the page — your tokens will be credited automatically.",
+  "pay.done": "Payment complete, tokens credited",
+  "pay.credited": "+{n} tokens",
+  "pay.currentBalance": "Current balance: {n}",
+  "pay.pending": "The payment is still being processed",
+  "pay.pendingHint":
+    "If you were charged, the tokens will arrive within a couple of minutes. You can refresh the status or come back later — the balance is in your account.",
+  "pay.refresh": "Refresh status",
+  "pay.guest": "Sign in to see your balance",
+  "pay.guestHint":
+    "If you already paid, sign in the same way as before — your tokens will be there.",
+  "pay.backHome": "← Back to home",
 
   // ─── Account and sign-in ────────────────────────────────────────────────
   "account.tab.login": "Sign in",

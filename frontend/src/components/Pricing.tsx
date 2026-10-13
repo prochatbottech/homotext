@@ -2,34 +2,19 @@
 
 import { useEffect, useState } from "react"
 import { getToken, me } from "@/lib/auth"
-import { useI18n } from "@/components/LocaleProvider"
+import { currencyFor, useI18n } from "@/components/LocaleProvider"
 import PaymentModal, { type PaymentPack } from "@/components/PaymentModal"
-import type { TranslationKey } from "@/lib/i18n"
-
-const SUBSCRIPTION = {
-  tokens: 100_000,
-  price: 490,
-}
-
-type PackDef = {
-  id: string
-  nameKey: TranslationKey
-  tokens: number
-  price: number
-}
-
-/** Отсортированы по цене — это и есть порядок вывода. */
-const EXTRA_PACKS: PackDef[] = [
-  { id: "pack_s", nameKey: "pricing.pack.s", tokens: 50_000, price: 290 },
-  { id: "pack_m", nameKey: "pricing.pack.m", tokens: 100_000, price: 490 },
-  { id: "pack_l", nameKey: "pricing.pack.l", tokens: 250_000, price: 990 },
-]
+import { extraPacks, proPack } from "@/lib/pricing"
 
 export default function Pricing() {
-  const { t, n } = useI18n()
+  const { locale, t, n, money } = useI18n()
   const [payPack, setPayPack] = useState<PaymentPack | null>(null)
   const [error, setError] = useState("")
   const [referred, setReferred] = useState(false)
+
+  const pro = proPack(locale)
+  const extras = extraPacks(locale)
+  const currency = currencyFor(locale)
 
   useEffect(() => {
     if (getToken()) {
@@ -52,15 +37,16 @@ export default function Pricing() {
     if (packId === "pro") {
       setPayPack({
         id: "pro",
-        name: t("pricing.pack.pro"),
-        tokens: SUBSCRIPTION.tokens,
-        price: SUBSCRIPTION.price,
-        recurring: true,
+        name: t(pro.nameKey),
+        tokens: pro.tokens,
+        price: pro.price,
+        recurring: pro.recurring,
+        currency,
       })
       return
     }
 
-    const pack = EXTRA_PACKS.find((p) => p.id === packId)
+    const pack = extras.find((p) => p.id === packId)
     if (!pack) return
     setPayPack({
       id: pack.id,
@@ -68,6 +54,8 @@ export default function Pricing() {
       tokens: pack.tokens,
       price: priceFor(pack.price),
       basePrice: referred ? pack.price : undefined,
+      recurring: pack.recurring,
+      currency,
     })
   }
 
@@ -83,7 +71,7 @@ export default function Pricing() {
 
         <div>
           <span className="text-4xl font-extrabold text-zinc-900 dark:text-zinc-100">
-            {SUBSCRIPTION.price}₽
+            {money(pro.price)}
           </span>
           <span className="text-zinc-400 dark:text-zinc-500 text-sm ml-1">
             / {t("pricing.period")}
@@ -91,7 +79,7 @@ export default function Pricing() {
         </div>
 
         <div className="text-zinc-600 dark:text-zinc-300 text-sm font-medium">
-          {t("pricing.tokensPerMonth", { n: n(SUBSCRIPTION.tokens) })}
+          {t("pricing.tokensPerMonth", { n: n(pro.tokens) })}
         </div>
 
         <details className="text-left rounded-xl border border-zinc-200 dark:border-zinc-700 px-3 py-2.5">
@@ -99,14 +87,14 @@ export default function Pricing() {
             {t("pricing.whatIsToken")}
           </summary>
           <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            {t("pricing.tokenExplainer", { n: n(SUBSCRIPTION.tokens) })}
+            {t("pricing.tokenExplainer", { n: n(pro.tokens) })}
           </p>
         </details>
 
         <ul className="text-sm text-zinc-600 dark:text-zinc-300 space-y-2 text-left">
           <li className="flex items-start gap-2">
             <span className="text-emerald-500 mt-0.5 shrink-0">✓</span>
-            <span>{t("pricing.feature1", { n: n(SUBSCRIPTION.tokens) })}</span>
+            <span>{t("pricing.feature1", { n: n(pro.tokens) })}</span>
           </li>
           <li className="flex items-start gap-2">
             <span className="text-emerald-500 mt-0.5 shrink-0">✓</span>
@@ -131,7 +119,7 @@ export default function Pricing() {
           className="w-full py-3.5 rounded-xl bg-accent text-white font-bold text-base hover:bg-accent-hover transition-colors min-h-[48px]"
         >
           {t("pricing.subscribe", {
-            price: `${SUBSCRIPTION.price}₽`,
+            price: money(pro.price),
             period: t("pricing.period"),
           })}
         </button>
@@ -148,7 +136,7 @@ export default function Pricing() {
           </p>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {EXTRA_PACKS.map((pack) => (
+          {extras.map((pack) => (
             <button
               key={pack.id}
               onClick={() => openPay(pack.id)}
@@ -157,10 +145,10 @@ export default function Pricing() {
               <div className="font-bold text-zinc-900 dark:text-zinc-100">
                 {referred && (
                   <span className="text-zinc-400 dark:text-zinc-500 line-through text-xs mr-1">
-                    {pack.price}₽
+                    {money(pack.price)}
                   </span>
                 )}
-                {priceFor(pack.price)}₽
+                {money(priceFor(pack.price))}
               </div>
               <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {t("pricing.tokens", { n: n(pack.tokens) })}
