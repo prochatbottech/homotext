@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from "react"
 import { fetchSubscriptionStatus, type SubscriptionStatus } from "@/lib/api"
 import { getToken } from "@/lib/auth"
-import { useI18n } from "@/components/LocaleProvider"
-import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n"
+import { useI18n, useLocaleRedirect } from "@/components/LocaleProvider"
 import { CheckIcon, SpinnerIcon } from "@/components/icons"
 
 const PENDING_KEY = "homotext_pending_payment"
-const MAX_ATTEMPTS = 6
-const INTERVAL_MS = 2500
+// Уведомление Robokassa приходит асинхронно — на замерах доходило до ~50 секунд,
+// поэтому окно опроса заметно шире, чем «пара секунд».
+const MAX_ATTEMPTS = 12
+const INTERVAL_MS = 5000
 
 type Pending = {
   pack?: string
@@ -18,7 +19,7 @@ type Pending = {
   ts?: number
 }
 
-type Phase = "waiting" | "done" | "timeout" | "guest" | "failed"
+type Phase = "waiting" | "done" | "timeout" | "guest"
 
 function readPending(): Pending | null {
   try {
@@ -30,7 +31,8 @@ function readPending(): Pending | null {
 }
 
 export default function PayPage() {
-  const { locale, t, n, href } = useI18n()
+  const { t, n, href } = useI18n()
+  useLocaleRedirect()
   const [phase, setPhase] = useState<Phase>("waiting")
   const [pending, setPending] = useState<Pending | null>(null)
   const [status, setStatus] = useState<SubscriptionStatus | null>(null)
@@ -38,13 +40,6 @@ export default function PayPage() {
   const run = useCallback(async () => {
     const p = readPending()
     setPending(p)
-
-    // Сюда уводит Fail URL из кабинета (Robokassa: ?status=fail) — оплата
-    // отменена или не прошла, токенов не будет. Опрашивать баланс бессмысленно.
-    if (new URLSearchParams(window.location.search).get("status") === "fail") {
-      setPhase("failed")
-      return
-    }
 
     if (!getToken()) {
       setPhase("guest")
@@ -82,18 +77,6 @@ export default function PayPage() {
   useEffect(() => {
     run()
   }, [run])
-
-  // Robokassa возвращает всех на Success URL из кабинета — это русский /pay.
-  // Если посетитель выбрал другой язык, уводим его на свою ветку.
-  useEffect(() => {
-    if (locale !== DEFAULT_LOCALE) return
-    const match = document.cookie.match(/(?:^|;\s*)lang=([a-z]{2})/)
-    const lang = match?.[1] ?? ""
-    if (isLocale(lang) && lang !== DEFAULT_LOCALE) {
-      // query сохраняем: на нём держится разметка success/fail
-      window.location.replace(`/${lang}/pay${window.location.search}`)
-    }
-  }, [locale])
 
   const credited =
     status && pending?.balance_before != null
@@ -163,17 +146,6 @@ export default function PayPage() {
           </p>
           <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
             {t("pay.guestHint")}
-          </p>
-        </div>
-      )}
-
-      {phase === "failed" && (
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-            {t("pay.failed")}
-          </p>
-          <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            {t("pay.failedHint")}
           </p>
         </div>
       )}

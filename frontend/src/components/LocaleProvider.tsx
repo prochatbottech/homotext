@@ -1,12 +1,14 @@
 "use client"
 
-import { createContext, useContext, useMemo } from "react"
+import { createContext, useContext, useEffect, useMemo } from "react"
 import {
   DEFAULT_LOCALE,
   Locale,
   TranslationKey,
   formatNumber,
+  isLocale,
   localePath,
+  stripLocale,
   t as translate,
 } from "@/lib/i18n"
 
@@ -74,6 +76,25 @@ export function useI18n(): I18n {
 
 export function useT() {
   return useI18n().t
+}
+
+/**
+ * Платёжный сервис возвращает покупателя на один адрес из кабинета (русская
+ * ветка). Если посетитель выбрал другой язык — уводим его на свою ветку.
+ * Robokassa требует, чтобы GET-адреса были без параметров, поэтому различие
+ * success/fail задаётся путём, а не query.
+ */
+export function useLocaleRedirect(): void {
+  const { locale } = useI18n()
+  useEffect(() => {
+    if (locale !== DEFAULT_LOCALE) return
+    const match = document.cookie.match(/(?:^|;\s*)lang=([a-z]{2})/)
+    const lang = match?.[1] ?? ""
+    if (isLocale(lang) && lang !== DEFAULT_LOCALE) {
+      const rest = stripLocale(window.location.pathname)
+      window.location.replace(localePath(lang, rest))
+    }
+  }, [locale])
 }
 
 export function useHref() {
