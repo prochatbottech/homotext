@@ -166,6 +166,9 @@ const es: Dictionary = {
   "pay.guestHint":
     "Si ya has pagado, inicia sesión como antes y tus tokens estarán ahí.",
   "pay.backHome": "← Volver al inicio",
+  "pay.failed": "Pago no completado",
+  "pay.failedHint":
+    "El pago no se completó o se canceló. No se te ha cobrado: puedes intentarlo de nuevo.",
 
   // ─── Cuenta e inicio de sesión ──────────────────────────────────────────
   "account.tab.login": "Entrar",

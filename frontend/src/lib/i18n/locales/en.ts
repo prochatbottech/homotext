@@ -166,6 +166,9 @@ const en: Dictionary = {
   "pay.guestHint":
     "If you already paid, sign in the same way as before — your tokens will be there.",
   "pay.backHome": "← Back to home",
+  "pay.failed": "Payment not completed",
+  "pay.failedHint":
+    "The payment failed or was cancelled. You have not been charged — you can try again.",
 
   // ─── Account and sign-in ────────────────────────────────────────────────
   "account.tab.login": "Sign in",

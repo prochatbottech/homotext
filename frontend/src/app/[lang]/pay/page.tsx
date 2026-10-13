@@ -18,7 +18,7 @@ type Pending = {
   ts?: number
 }
 
-type Phase = "waiting" | "done" | "timeout" | "guest"
+type Phase = "waiting" | "done" | "timeout" | "guest" | "failed"
 
 function readPending(): Pending | null {
   try {
@@ -38,6 +38,13 @@ export default function PayPage() {
   const run = useCallback(async () => {
     const p = readPending()
     setPending(p)
+
+    // Сюда уводит Fail URL из кабинета (Robokassa: ?status=fail) — оплата
+    // отменена или не прошла, токенов не будет. Опрашивать баланс бессмысленно.
+    if (new URLSearchParams(window.location.search).get("status") === "fail") {
+      setPhase("failed")
+      return
+    }
 
     if (!getToken()) {
       setPhase("guest")
@@ -83,7 +90,8 @@ export default function PayPage() {
     const match = document.cookie.match(/(?:^|;\s*)lang=([a-z]{2})/)
     const lang = match?.[1] ?? ""
     if (isLocale(lang) && lang !== DEFAULT_LOCALE) {
-      window.location.replace(`/${lang}/pay`)
+      // query сохраняем: на нём держится разметка success/fail
+      window.location.replace(`/${lang}/pay${window.location.search}`)
     }
   }, [locale])
 
@@ -155,6 +163,17 @@ export default function PayPage() {
           </p>
           <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
             {t("pay.guestHint")}
+          </p>
+        </div>
+      )}
+
+      {phase === "failed" && (
+        <div className="flex flex-col items-center gap-3">
+          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            {t("pay.failed")}
+          </p>
+          <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            {t("pay.failedHint")}
           </p>
         </div>
       )}
