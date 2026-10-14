@@ -4,6 +4,22 @@ import { faqItems } from "@/lib/faq"
 
 export const SITE_URL = "https://homotext.ru"
 
+/** Картинка для соцсетей и мессенджеров: 1200×630, лежит в frontend/public. */
+const OG_IMAGE = {
+  url: `${SITE_URL}/og.png`,
+  width: 1200,
+  height: 630,
+  alt: "HomoText — AI Text Humanizer",
+}
+
+/** Open Graph требует локаль в формате «язык_РЕГИОН». */
+const OG_LOCALE: Record<Locale, string> = {
+  ru: "ru_RU",
+  en: "en_US",
+  es: "es_ES",
+  pt: "pt_BR",
+}
+
 /**
  * Публичный (канонический) путь. Русская локаль живёт на корне, остальные —
  * с префиксом: ru -> "/privacy", en -> "/en/privacy".
@@ -37,6 +53,23 @@ export function buildMetadata(
     title,
     description,
     alternates: { canonical },
+    // Превью в соцсетях и мессенджерах. url берём из canonical, locale — от
+    // языка страницы (у русскоязычных noindex-страниц — русская).
+    openGraph: {
+      type: "website",
+      siteName: "HomoText",
+      title,
+      description,
+      url: canonical,
+      locale: OG_LOCALE[localized ? locale : DEFAULT_LOCALE],
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [OG_IMAGE.url],
+    },
   }
 
   if (localized) {
