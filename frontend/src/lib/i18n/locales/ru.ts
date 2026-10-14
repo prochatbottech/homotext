@@ -9,9 +9,19 @@
  */
 const ru = {
   // ─── Метаданные страницы (title/description для поиска) ─────────────────
-  "meta.title": "HomoText — AI Text Humanizer",
+  "meta.title": "Очеловечить текст от нейросети (ChatGPT) онлайн — HomoText",
   "meta.description":
-    "Преврати ChatGPT-текст в живой человеческий. Вытрави AI-паттерны за секунду.",
+    "Сервис очеловечивания ИИ-текстов. Обход антиплагиата и AI-детекторов. Сделайте текст от ChatGPT 100% оригинальным за 1 клик.",
+  "meta.privacy.title": "Политика конфиденциальности — HomoText",
+  "meta.privacy.description":
+    "Политика конфиденциальности сервиса HomoText и расширения для браузера Chrome",
+  "meta.oferta.title": "Публичная оферта — HomoText",
+  "meta.oferta.description": "Публичная оферта на оказание услуг сервиса HomoText",
+  "meta.requisites.title": "Реквизиты — HomoText",
+  "meta.requisites.description": "Реквизиты исполнителя HomoText — AI Text Humanizer",
+  "meta.partner.title": "Партнёрская программа — HomoText",
+  "meta.partner.description":
+    "Приводи друзей и зарабатывай на реферальной программе HomoText: 20% с покупок рефералов и 10% со второго уровня.",
 
   // ─── Общее / шапка ──────────────────────────────────────────────────────
   "header.partners": "Партнёрам",
@@ -25,6 +35,7 @@ const ru = {
 
   // ─── Лендинг ────────────────────────────────────────────────────────────
   "landing.badge": "AI Text Humanizer",
+  "landing.h1": "Сервис очеловечивания ИИ-текстов",
   "landing.title1": "ChatGPT написал.",
   "landing.title2": "Ты исправил.",
   "landing.title3": "{brand} делает это за тебя.",

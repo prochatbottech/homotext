@@ -3,9 +3,19 @@ import type { Dictionary } from "../index"
 /** Português (BR). Типизирован по русскому словарю — пропущенный ключ ломает сборку. */
 const pt: Dictionary = {
   // ─── Metadados da página ────────────────────────────────────────────────
-  "meta.title": "HomoText — AI Text Humanizer",
+  "meta.title": "Humanizar texto de IA (ChatGPT) online — HomoText",
   "meta.description":
-    "Transforme texto do ChatGPT em escrita humana natural. Remova os padrões de IA em segundos.",
+    "Serviço para humanizar textos de IA. Contorne o antiplágio e os detectores de IA. Torne o texto do ChatGPT 100% original em um clique.",
+  "meta.privacy.title": "Política de Privacidade — HomoText",
+  "meta.privacy.description":
+    "Política de privacidade do serviço HomoText e de sua extensão para o Chrome",
+  "meta.oferta.title": "Termos de Serviço — HomoText",
+  "meta.oferta.description": "Termos de serviço do HomoText",
+  "meta.requisites.title": "Dados da Empresa — HomoText",
+  "meta.requisites.description": "Dados do prestador HomoText — AI Text Humanizer",
+  "meta.partner.title": "Programa de Afiliados — HomoText",
+  "meta.partner.description":
+    "Indique amigos e ganhe com o programa de afiliados do HomoText: 20% das compras dos indicados e 10% do segundo nível.",
 
   // ─── Comum / cabeçalho ──────────────────────────────────────────────────
   "header.partners": "Parceiros",
@@ -19,6 +29,7 @@ const pt: Dictionary = {
 
   // ─── Página inicial ─────────────────────────────────────────────────────
   "landing.badge": "AI Text Humanizer",
+  "landing.h1": "Humanizador de textos de IA",
   "landing.title1": "O ChatGPT escreveu.",
   "landing.title2": "Você corrigiu.",
   "landing.title3": "O {brand} faz isso por você.",

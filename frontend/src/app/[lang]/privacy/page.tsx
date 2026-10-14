@@ -1,11 +1,23 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { REQUISITES } from "@/lib/requisites"
+import { buildMetadata } from "@/lib/seo"
+import { DEFAULT_LOCALE, isLocale, t, type Locale } from "@/lib/i18n"
 
-export const metadata: Metadata = {
-  title: "Политика конфиденциальности — HomoText",
-  description:
-    "Политика конфиденциальности сервиса HomoText и расширения для браузера Chrome",
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>
+}): Promise<Metadata> {
+  const { lang } = await params
+  const locale: Locale = isLocale(lang) ? lang : DEFAULT_LOCALE
+  return buildMetadata(
+    locale,
+    "/privacy",
+    t(locale, "meta.privacy.title"),
+    t(locale, "meta.privacy.description"),
+    { localized: false }
+  )
 }
 
 const UPDATED = "19 сентября 2026 г."

@@ -1,9 +1,22 @@
 import type { Metadata } from "next"
 import { REQUISITES } from "@/lib/requisites"
+import { buildMetadata } from "@/lib/seo"
+import { DEFAULT_LOCALE, isLocale, t, type Locale } from "@/lib/i18n"
 
-export const metadata: Metadata = {
-  title: "Реквизиты — HomoText",
-  description: "Реквизиты исполнителя HomoText — AI Text Humanizer",
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>
+}): Promise<Metadata> {
+  const { lang } = await params
+  const locale: Locale = isLocale(lang) ? lang : DEFAULT_LOCALE
+  return buildMetadata(
+    locale,
+    "/requisites",
+    t(locale, "meta.requisites.title"),
+    t(locale, "meta.requisites.description"),
+    { localized: false }
+  )
 }
 
 export default function RequisitesPage() {

@@ -1,9 +1,27 @@
+import type { Metadata } from "next"
 import Landing from "@/components/Landing"
+import { buildMetadata } from "@/lib/seo"
+import { DEFAULT_LOCALE, isLocale, t, type Locale } from "@/lib/i18n"
 
 /**
- * Русская ветка. Живёт на корне, потому что эти адреса уже проиндексированы —
- * см. план: локали en/es/pt вынесены в `app/[lang]/`, русская остаётся здесь.
+ * Русская ветка живёт на корне, поэтому её канонический адрес — "/";
+ * en/es/pt — "/en", "/es", "/pt". hreflang строится по всем локалям.
  */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>
+}): Promise<Metadata> {
+  const { lang } = await params
+  const locale: Locale = isLocale(lang) ? lang : DEFAULT_LOCALE
+  return buildMetadata(
+    locale,
+    "/",
+    t(locale, "meta.title"),
+    t(locale, "meta.description")
+  )
+}
+
 export default function Home() {
   return <Landing />
 }

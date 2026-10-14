@@ -3,9 +3,19 @@ import type { Dictionary } from "../index"
 /** English. Типизирован по русскому словарю — пропущенный ключ ломает сборку. */
 const en: Dictionary = {
   // ─── Page metadata ──────────────────────────────────────────────────────
-  "meta.title": "HomoText — AI Text Humanizer",
+  "meta.title": "Humanize AI Text (ChatGPT) Online — HomoText",
   "meta.description":
-    "Turn ChatGPT text into natural human writing. Strip out the AI patterns in seconds.",
+    "AI text humanizer. Bypass plagiarism and AI detectors. Make ChatGPT text 100% original in one click.",
+  "meta.privacy.title": "Privacy Policy — HomoText",
+  "meta.privacy.description":
+    "Privacy policy of the HomoText service and its Chrome browser extension",
+  "meta.oferta.title": "Terms of Service — HomoText",
+  "meta.oferta.description": "Terms of service for the HomoText service",
+  "meta.requisites.title": "Company Details — HomoText",
+  "meta.requisites.description": "Company details of HomoText — AI Text Humanizer",
+  "meta.partner.title": "Affiliate Program — HomoText",
+  "meta.partner.description":
+    "Refer friends and earn with the HomoText affiliate program: 20% from referrals and 10% from the second level.",
 
   // ─── Common / header ────────────────────────────────────────────────────
   "header.partners": "Partners",
@@ -19,6 +29,7 @@ const en: Dictionary = {
 
   // ─── Landing ────────────────────────────────────────────────────────────
   "landing.badge": "AI Text Humanizer",
+  "landing.h1": "AI Text Humanizer",
   "landing.title1": "ChatGPT wrote it.",
   "landing.title2": "You fixed it.",
   "landing.title3": "{brand} does it for you.",

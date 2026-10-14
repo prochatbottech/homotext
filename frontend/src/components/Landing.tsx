@@ -23,14 +23,15 @@ export default function Landing() {
         </div>
 
         <h1 className="max-w-4xl text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 leading-[1.08] sm:leading-[1.05]">
-          {t("landing.title1")}
-          <br />
-          {t("landing.title2")}
-          <br />
-          <Branded text={t("landing.title3")} />
+          {t("landing.h1")}
         </h1>
 
-        <p className="mt-4 sm:mt-6 max-w-lg sm:max-w-xl text-sm sm:text-lg text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p className="mt-3 sm:mt-4 max-w-xl text-base sm:text-xl font-semibold text-zinc-600 dark:text-zinc-300 leading-snug">
+          {t("landing.title1")} {t("landing.title2")}{" "}
+          <Branded text={t("landing.title3")} />
+        </p>
+
+        <p className="mt-3 sm:mt-4 max-w-lg sm:max-w-xl text-sm sm:text-lg text-zinc-500 dark:text-zinc-400 leading-relaxed">
           {t("landing.subtitle")}
         </p>
       </header>
