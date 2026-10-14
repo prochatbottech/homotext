@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { getToken, me } from "@/lib/auth"
+import { reachGoal, YM_GOAL_PAY } from "@/lib/analytics"
 import { currencyFor, useI18n } from "@/components/LocaleProvider"
 import PaymentModal, { type PaymentPack } from "@/components/PaymentModal"
 import { extraPacks } from "@/lib/pricing"
@@ -28,6 +29,8 @@ export default function TokenPacks({ onError }: { onError?: (message: string) =>
   const priceFor = (price: number) => (referred ? Math.round(price * 0.8) : price)
 
   const openPay = (packId: string) => {
+    // Цель Метрики: клик по кнопке оплаты в тарифах (пакет токенов).
+    reachGoal(YM_GOAL_PAY, { pack: packId, auth: getToken() ? "1" : "0" })
     if (!getToken()) {
       onError?.(t("pricing.loginToPay"))
       return

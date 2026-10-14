@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { getToken } from "@/lib/auth"
+import { reachGoal, YM_GOAL_PAY } from "@/lib/analytics"
 import { currencyFor, useI18n } from "@/components/LocaleProvider"
 import { fetchSubscriptionStatus, type SubscriptionStatus } from "@/lib/api"
 import PaymentModal, { type PaymentPack } from "@/components/PaymentModal"
@@ -27,6 +28,8 @@ export default function Pricing() {
   }, [])
 
   const openSubscribe = () => {
+    // Цель Метрики: клик по кнопке оплаты в тарифах.
+    reachGoal(YM_GOAL_PAY, { pack: "pro", auth: getToken() ? "1" : "0" })
     if (!getToken()) {
       setError(t("pricing.loginToPay"))
       return

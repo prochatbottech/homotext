@@ -10,6 +10,7 @@ import {
   type HumanizeResponse,
 } from "@/lib/api"
 import { getToken } from "@/lib/auth"
+import { reachGoal, YM_GOAL_HUMANIZE } from "@/lib/analytics"
 import Markdown from "@/components/Markdown"
 import { useI18n } from "@/components/LocaleProvider"
 import { CheckIcon, CopyIcon, HumanizeIcon, SpinnerIcon } from "@/components/icons"
@@ -157,6 +158,8 @@ export default function HumanizeDemo() {
 
   const handleHumanize = async () => {
     if (!input.trim() || input.trim().length < 10) return
+    // Цель Метрики: клик по «Очеловечить» (гость или аккаунт).
+    reachGoal(YM_GOAL_HUMANIZE, { mode: authed ? "account" : "guest" })
     setElapsed(0)
     setLoading(true)
     setError("")
