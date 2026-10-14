@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
-import { DEFAULT_LOCALE, LOCALES, type Locale } from "@/lib/i18n"
+import { DEFAULT_LOCALE, LOCALES, t, type Locale } from "@/lib/i18n"
+import { faqItems } from "@/lib/faq"
 
 export const SITE_URL = "https://homotext.ru"
 
@@ -54,4 +55,51 @@ export function buildMetadata(
   }
 
   return metadata
+}
+
+/**
+ * JSON-LD главной страницы: приложение (`SoftwareApplication`) и вопросы
+ * (`FAQPage`) в одном @graph.
+ *
+ * Цена в `offers` — 0: это описание бесплатного тарифа (5 попыток), платные
+ * тарифы живут в интерфейсе. `aggregateRating` сознательно НЕ ставим — рейтинга
+ * у сервиса нет, а выдуманный rating в разметке нарушает правила поисковиков.
+ */
+export function homeJsonLd(locale: Locale) {
+  const url = `${SITE_URL}${publicPath(locale, "/")}`
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        name: "HomoText",
+        url,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web, Chrome, Yandex Browser",
+        description: t(locale, "meta.description"),
+        inLanguage: locale,
+        isAccessibleForFree: true,
+        provider: {
+          "@type": "Organization",
+          name: "HomoText",
+          url: `${SITE_URL}/`,
+        },
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: locale === DEFAULT_LOCALE ? "RUB" : "USD",
+          description: t(locale, "landing.pricingLine1"),
+        },
+      },
+      {
+        "@type": "FAQPage",
+        inLanguage: locale,
+        mainEntity: faqItems(locale).map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      },
+    ],
+  }
 }

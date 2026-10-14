@@ -41,6 +41,24 @@ const pt: Dictionary = {
   "landing.tokenNote":
     "A cobrança é por volume de texto: cerca de 1 token por caractere. 100.000 tokens equivalem a umas 30 execuções num texto de 3.000 caracteres. A execução grátis é mais curta: até 1.500 caracteres.",
 
+  // ─── FAQ (bloco visível e marcação FAQPage) ─────────────────────────────
+  "faq.title": "Perguntas frequentes",
+  "faq.1.q": "Como funciona a humanização?",
+  "faq.1.a":
+    "O serviço envia seu texto ao modelo DeepSeek V4 Pro e o reescreve para que os padrões típicos de IA desapareçam: clichês como “in today's landscape”, conectivos repetitivos e ritmo uniforme demais. O sentido e os fatos permanecem — muda apenas a forma.",
+  "faq.2.q": "O HomoText contorna detectores de IA e plágio?",
+  "faq.2.a":
+    "Sim. Removemos exatamente os sinais que os detectores (GPTZero, Originality.ai, Turnitin) usam para distinguir texto automático de humano: construções-modelo, vocabulário previsível e transições suaves demais. Após a reescrita, o texto passa por uma checagem de naturalidade.",
+  "faq.3.q": "Quanto custa e há testes grátis?",
+  "faq.3.a":
+    "As primeiras 5 execuções são grátis após o cadastro — até 1.500 caracteres cada. Depois, o plano Pro oferece 100.000 tokens por mês: os não usados se acumulam, e você pode comprar pacotes extras.",
+  "faq.4.q": "O que são tokens e quanto um texto consome?",
+  "faq.4.a":
+    "Um token é a unidade de volume usada na cobrança. Em média, cerca de 1 token por caractere: um texto de 3.000 caracteres custa cerca de 3.000 tokens. Ou seja, 100.000 tokens dão aproximadamente 30 execuções.",
+  "faq.5.q": "Em quais idiomas o HomoText funciona?",
+  "faq.5.a":
+    "A interface e o processamento estão disponíveis em russo, inglês, espanhol e português. Dá para usar no navegador (Chrome e Yandex Browser) e no bot do Telegram @homotext_ai_bot — com o mesmo saldo de tokens.",
+
   // ─── Rodapé ─────────────────────────────────────────────────────────────
   "footer.partners": "Parceiros",
   "footer.requisites": "Dados legais",

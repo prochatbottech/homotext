@@ -35,11 +35,29 @@ const en: Dictionary = {
   "landing.title3": "{brand} does it for you.",
   "landing.subtitle":
     "Strip the AI patterns out of your text. No more “in today's landscape” or “unlock your potential” — just natural human writing, free of clichés and repetitive phrasing.",
-  "landing.pricingLine1": "5 free goes.",
+  "landing.pricingLine1": "5 free runs.",
   "landing.pricingPrice": "{price}/month",
   "landing.pricingTail": " — 100,000 tokens, and unused tokens carry over.",
   "landing.tokenNote":
     "Billing follows text volume: about 1 token per character. 100,000 tokens is roughly 30 runs on a 3,000-character text. A free run is shorter — up to 1,500 characters.",
+
+  // ─── FAQ (visible block and FAQPage markup) ─────────────────────────────
+  "faq.title": "Frequently asked questions",
+  "faq.1.q": "How does the humanization work?",
+  "faq.1.a":
+    "The service sends your text to the DeepSeek V4 Pro model and rewrites it so the typical AI patterns disappear: clichés like “in today's landscape”, repetitive connectives and an unnaturally even rhythm. The meaning and facts stay — only the delivery changes.",
+  "faq.2.q": "Does HomoText bypass AI detectors and plagiarism checks?",
+  "faq.2.a":
+    "Yes. We remove exactly the signals detectors (GPTZero, Originality.ai, Turnitin) use to tell machine text from human: template constructions, predictable wording and overly smooth transitions. After rewriting, the text is checked for naturalness.",
+  "faq.3.q": "How much does it cost, and is there a free trial?",
+  "faq.3.a":
+    "The first 5 runs are free after sign-up — up to 1,500 characters each. After that, the Pro plan gives 100,000 tokens per month: unused tokens carry over, and you can top up with extra packs.",
+  "faq.4.q": "What are tokens, and how many does a text need?",
+  "faq.4.a":
+    "A token is the unit of text volume used for billing. On average, about 1 token per character: a 3,000-character text costs roughly 3,000 tokens. So 100,000 tokens is about 30 runs.",
+  "faq.5.q": "Which languages does HomoText support?",
+  "faq.5.a":
+    "The interface and processing are available in Russian, English, Spanish and Portuguese. You can work in the browser (Chrome and Yandex Browser) and in the Telegram bot @homotext_ai_bot — with a shared token balance.",
 
   // ─── Footer ─────────────────────────────────────────────────────────────
   "footer.partners": "Partners",

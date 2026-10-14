@@ -41,6 +41,24 @@ const es: Dictionary = {
   "landing.tokenNote":
     "La facturación va por volumen de texto: aproximadamente 1 token por carácter. 100 000 tokens son unas 30 pasadas sobre un texto de 3000 caracteres. La pasada gratuita es más corta: hasta 1500 caracteres.",
 
+  // ─── FAQ (bloque visible y marcado FAQPage) ─────────────────────────────
+  "faq.title": "Preguntas frecuentes",
+  "faq.1.q": "¿Cómo funciona la humanización?",
+  "faq.1.a":
+    "El servicio envía tu texto al modelo DeepSeek V4 Pro y lo reescribe para que desaparezcan los patrones típicos de la IA: clichés como «in today's landscape», conectores repetitivos y un ritmo demasiado uniforme. El sentido y los datos se mantienen; solo cambia la forma.",
+  "faq.2.q": "¿HomoText evade los detectores de IA y el plagio?",
+  "faq.2.a":
+    "Sí. Eliminamos justo las señales que los detectores (GPTZero, Originality.ai, Turnitin) usan para distinguir texto automático de humano: construcciones plantilla, léxico predecible y transiciones demasiado suaves. Tras reescribir, el texto se revisa para que suene natural.",
+  "faq.3.q": "¿Cuánto cuesta y hay pruebas gratis?",
+  "faq.3.a":
+    "Las primeras 5 pasadas son gratis tras registrarte: hasta 1500 caracteres cada una. Después, el plan Pro ofrece 100 000 tokens al mes: los no usados se acumulan y puedes comprar paquetes adicionales.",
+  "faq.4.q": "¿Qué son los tokens y cuántos consume un texto?",
+  "faq.4.a":
+    "Un token es la unidad de volumen con la que se factura. En promedio, cerca de 1 token por carácter: un texto de 3000 caracteres son unos 3000 tokens. Así, 100 000 tokens equivalen a unas 30 pasadas.",
+  "faq.5.q": "¿En qué idiomas funciona HomoText?",
+  "faq.5.a":
+    "La interfaz y el procesamiento están disponibles en ruso, inglés, español y portugués. Puedes usar el navegador (Chrome y Yandex Browser) y el bot de Telegram @homotext_ai_bot, con el mismo saldo de tokens.",
+
   // ─── Pie de página ──────────────────────────────────────────────────────
   "footer.partners": "Socios",
   "footer.requisites": "Datos legales",

@@ -1,6 +1,7 @@
 "use client"
 
 import Examples from "@/components/Examples"
+import Faq from "@/components/Faq"
 import HumanizeDemo from "@/components/HumanizeDemo"
 import Pricing from "@/components/Pricing"
 import { Branded, useI18n } from "@/components/LocaleProvider"
@@ -62,6 +63,11 @@ export default function Landing() {
         <div className="mt-8 sm:mt-10 w-full">
           <Pricing />
         </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="flex flex-col items-center px-4 sm:px-6 pb-24 sm:pb-32">
+        <Faq />
       </section>
 
       {/* Footer */}

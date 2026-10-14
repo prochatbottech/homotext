@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Landing from "@/components/Landing"
-import { buildMetadata } from "@/lib/seo"
+import { buildMetadata, homeJsonLd } from "@/lib/seo"
 import { DEFAULT_LOCALE, isLocale, t, type Locale } from "@/lib/i18n"
 
 /**
@@ -22,6 +22,23 @@ export async function generateMetadata({
   )
 }
 
-export default function Home() {
-  return <Landing />
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ lang: string }>
+}) {
+  const { lang } = await params
+  const locale: Locale = isLocale(lang) ? lang : DEFAULT_LOCALE
+
+  return (
+    <>
+      {/* JSON-LD (SoftwareApplication + FAQPage) — серверный рендер, попадает
+          в статический HTML; поисковики читают его и вне <head>. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd(locale)) }}
+      />
+      <Landing />
+    </>
+  )
 }
