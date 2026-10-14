@@ -13,7 +13,7 @@ from fastapi import FastAPI, HTTPException, Request, Header, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse, PlainTextResponse
 from pydantic import BaseModel, Field
-from lib.yandexgpt import STYLES, DEFAULT_STYLE
+from lib.yandexgpt import STYLES, DEFAULT_STYLE, humanize
 from lib.core import (
     get_usage,
     get_balance,
@@ -27,6 +27,7 @@ from lib.config import (
     FREE_LIMIT,
     FREE_TEXT_LIMIT,
     PAID_TEXT_LIMIT,
+    PREVIEW_RATE_LIMIT,
     ALL_PACKS,
     TOKEN_PACKS,
     PRO_TOKENS,
@@ -101,6 +102,18 @@ class HumanizeResponse(BaseModel):
     tokens_used: int
     free_remaining: int | None = None
     tokens_balance: int | None = None
+
+
+class PreviewRequest(BaseModel):
+    # Анонимный teaser ограничен бесплатным лимитом знаков — показать качество
+    # на абзаце, не отдавая полноценную обработку без входа.
+    text: str = Field(..., min_length=10, max_length=FREE_TEXT_LIMIT)
+    style: str = DEFAULT_STYLE
+    extra_instruction: str | None = Field(None, max_length=500)
+
+
+class RevealPreviewRequest(BaseModel):
+    preview_id: str
 
 
 class RegisterRequest(BaseModel):
@@ -783,6 +796,129 @@ async def api_humanize(req: HumanizeRequest, request: Request):
             tokens_used=result["tokens_used"],
             free_remaining=result["free_remaining"],
             tokens_balance=result["tokens_balance"],
+        )
+    finally:
+        await db.close()
+
+
+@app.post("/api/humanize-preview")
+async def api_humanize_preview(req: PreviewRequest, request: Request):
+    """Анонимная обработка для teaser/gate. Результат НЕ отдаётся сразу — только
+    preview_id; сам текст отдаёт /api/reveal-preview уже авторизованному."""
+    if req.style not in STYLES:
+        raise HTTPException(status_code=400, detail="Неизвестный стиль")
+
+    client_ip = request.headers.get("X-Real-IP") or (
+        request.client.host if request.client else ""
+    )
+
+    db = await get_db()
+    try:
+        cursor = await db.execute(
+            "SELECT COUNT(*) FROM previews WHERE ip = ? AND created_at > datetime('now', '-1 hour')",
+            (client_ip,),
+        )
+        if (await cursor.fetchone())[0] >= PREVIEW_RATE_LIMIT:
+            raise HTTPException(
+                status_code=429, detail="Слишком много попыток. Попробуйте позже."
+            )
+
+        result = await humanize(req.text, style=req.style, extra=req.extra_instruction)
+        preview_id = str(uuid.uuid4())
+        await db.execute(
+            "INSERT INTO previews (id, ip, humanized, tokens_used, input_length) VALUES (?, ?, ?, ?, ?)",
+            (
+                preview_id,
+                client_ip,
+                result["humanized"],
+                result["tokens_used"],
+                len(req.text),
+            ),
+        )
+        # Не копим чужой текст дольше, чем нужно.
+        await db.execute(
+            "DELETE FROM previews WHERE created_at < datetime('now', '-30 minutes')"
+        )
+        await db.commit()
+        return {"preview_id": preview_id}
+    finally:
+        await db.close()
+
+
+@app.post("/api/reveal-preview", response_model=HumanizeResponse)
+async def api_reveal_preview(
+    req: RevealPreviewRequest, authorization: str | None = Header(default=None)
+):
+    """Отдать результат анонимной обработки после входа, списав 1 попытку.
+
+    Списание идемпотентно: повторный запрос по тому же preview_id отдаёт текст
+    без повторного списания. Тот же учёт, что в humanize_for_user, но без
+    повторного вызова модели.
+    """
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Войдите, чтобы увидеть результат")
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+
+        cursor = await db.execute(
+            "SELECT humanized, tokens_used, input_length, revealed_by FROM previews WHERE id = ?",
+            (req.preview_id,),
+        )
+        preview = await cursor.fetchone()
+        if not preview:
+            raise HTTPException(
+                status_code=404,
+                detail="Результат не найден или устарел. Попробуйте ещё раз.",
+            )
+
+        used = await get_usage(db, user_id)
+        balance = await get_balance(db, user_id)
+
+        # Уже раскрывали — отдаём без повторного списания.
+        if preview["revealed_by"]:
+            if preview["revealed_by"] != user_id:
+                raise HTTPException(status_code=403, detail="Этот результат привязан к другому аккаунту")
+            return HumanizeResponse(
+                humanized=preview["humanized"],
+                changes_made=0,
+                tokens_used=preview["tokens_used"],
+                free_remaining=max(0, FREE_LIMIT - used),
+            )
+
+        if used >= FREE_LIMIT and balance <= 0:
+            raise HTTPException(status_code=402, detail="Лимит исчерпан. Купите пакет токенов.")
+
+        await db.execute(
+            "INSERT INTO usage (user_id, input_length, tokens_used) VALUES (?, ?, ?)",
+            (user_id, preview["input_length"], preview["tokens_used"]),
+        )
+
+        free_remaining = None
+        new_balance = None
+        if used >= FREE_LIMIT:
+            new_balance = max(0, balance - preview["tokens_used"])
+            await db.execute(
+                "UPDATE subscriptions SET tokens_balance = ? WHERE user_id = ?",
+                (new_balance, user_id),
+            )
+        else:
+            free_remaining = FREE_LIMIT - used - 1
+
+        await db.execute(
+            "UPDATE previews SET revealed_by = ? WHERE id = ?", (user_id, req.preview_id)
+        )
+        await db.commit()
+
+        return HumanizeResponse(
+            humanized=preview["humanized"],
+            changes_made=0,
+            tokens_used=preview["tokens_used"],
+            free_remaining=free_remaining,
+            tokens_balance=new_balance,
         )
     finally:
         await db.close()

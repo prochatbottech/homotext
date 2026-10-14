@@ -9,6 +9,9 @@ FREE_LIMIT = int(os.getenv("FREE_LIMIT", "5"))
 # документ целиком. Платный лимит ограничен сверху max_tokens модели.
 FREE_TEXT_LIMIT = int(os.getenv("FREE_TEXT_LIMIT", "1500"))
 PAID_TEXT_LIMIT = int(os.getenv("PAID_TEXT_LIMIT", "8000"))
+# Анонимный teaser: сколько превью в час разрешено с одного IP, чтобы
+# бесплатную обработку нельзя было крутить скриптом в бесконечном цикле.
+PREVIEW_RATE_LIMIT = int(os.getenv("PREVIEW_RATE_LIMIT", "10"))
 PRO_PRICE_RUB = int(os.getenv("PRO_PRICE_RUB", "490"))
 PRO_PRICE_STARS = int(os.getenv("PRO_PRICE_STARS", "450"))
 PRO_TOKENS = int(os.getenv("PRO_TOKENS", "100000"))

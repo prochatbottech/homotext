@@ -105,10 +105,10 @@ const en: Dictionary = {
   "demo.hintRaw": "editable",
   "demo.copy": "Copy the result",
   "demo.copied": "Copied",
-  "demo.loginRequired": "Sign in to humanize text",
-  "demo.loginHint":
-    "The first 5 texts are free, but for an account only. Create one to try it out.",
-  "demo.loginButton": "Sign in",
+  "demo.teaserTitle": "Your text is ready!",
+  "demo.teaserHint":
+    "Sign up to see the result. As a gift, you get 5 free runs.",
+  "demo.teaserButton": "Sign up",
   "demo.limitHint": "Up to {n} characters per run.",
   "demo.freeLimitHint": "Free runs left: {left}. Up to {n} characters per run.",
 

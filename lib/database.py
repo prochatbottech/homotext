@@ -115,6 +115,20 @@ async def init_db():
         )
     """)
 
+    # Анонимные превью (teaser/gate): результат хранится до регистрации,
+    # привязка revealed_by делает раскрытие идемпотентным.
+    await db.execute("""
+        CREATE TABLE IF NOT EXISTS previews (
+            id TEXT PRIMARY KEY,
+            ip TEXT,
+            humanized TEXT NOT NULL,
+            tokens_used INTEGER NOT NULL,
+            input_length INTEGER NOT NULL,
+            revealed_by TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
     # Заказы: строка создаётся ДО обращения к ЮKassa, поэтому повторный клик
     # переиспользует тот же платёж, а не создаёт второе списание.
     await db.execute("""

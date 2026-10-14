@@ -1,13 +1,23 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { fetchSubscriptionStatus, humanizeText, HUMANIZE_STYLES } from "@/lib/api"
+import {
+  fetchSubscriptionStatus,
+  humanizePreview,
+  humanizeText,
+  revealPreview,
+  HUMANIZE_STYLES,
+  type HumanizeResponse,
+} from "@/lib/api"
 import { getToken } from "@/lib/auth"
 import Markdown from "@/components/Markdown"
 import { useI18n } from "@/components/LocaleProvider"
 import { CheckIcon, CopyIcon, HumanizeIcon, SpinnerIcon } from "@/components/icons"
 
 const STATE_KEY = "homotext_demo_state"
+// Анонимный teaser ограничен бесплатным лимитом знаков — значение обязано
+// совпадать с FREE_TEXT_LIMIT в lib/config.py.
+const ANON_TEXT_LIMIT = 1500
 
 type StoredState = {
   input: string
@@ -30,14 +40,18 @@ export default function HumanizeDemo() {
   const [view, setView] = useState<"preview" | "raw">("preview")
   const [authed, setAuthed] = useState(false)
   // Лимит длины зависит от того, бесплатная попытка или уже оплаченная,
-  // поэтому его сообщает бэкенд, а не константа во фронтенде.
-  const [textLimit, setTextLimit] = useState<number | null>(null)
+  // поэтому его сообщает бэкенд; до входа действует анонимный лимит teaser'а.
+  const [textLimit, setTextLimit] = useState<number>(ANON_TEXT_LIMIT)
   const [freeLeft, setFreeLeft] = useState<number | null>(null)
+  // Анонимная обработка: результат спрятан за teaser до входа, preview_id
+  // раскрывается через revealPreview после авторизации.
+  const [teaser, setTeaser] = useState(false)
+  const [pendingPreviewId, setPendingPreviewId] = useState<string | null>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const hydrated = useRef(false)
 
-  // Очеловечивание доступно только зарегистрированным: 5 бесплатных попыток
-  // считаются аккаунту, поэтому демо до входа не работает.
+  // Очеловечивание доступно и анонимно: результат показывается только после
+  // входа (teaser/gate), 5 бесплатных попыток считаются аккаунту.
   useEffect(() => {
     const check = () => setAuthed(Boolean(getToken()))
     check()
@@ -51,7 +65,7 @@ export default function HumanizeDemo() {
 
   useEffect(() => {
     if (!authed) {
-      setTextLimit(null)
+      setTextLimit(ANON_TEXT_LIMIT)
       setFreeLeft(null)
       return
     }
@@ -62,6 +76,31 @@ export default function HumanizeDemo() {
       })
       .catch(() => {})
   }, [authed])
+
+  // После входа раскрываем результат анонимной обработки (списание 1 попытки).
+  useEffect(() => {
+    if (!authed || !pendingPreviewId) return
+    let cancelled = false
+    revealPreview(pendingPreviewId)
+      .then((r) => {
+        if (cancelled) return
+        setOutput(r.humanized)
+        setFreeLeft(r.free_remaining)
+        setUsage(buildUsage(r))
+        setTeaser(false)
+        setPendingPreviewId(null)
+        setView("preview")
+      })
+      .catch((e) => {
+        if (cancelled) return
+        setError(e instanceof Error ? e.message : t("demo.error"))
+        setTeaser(false)
+        setPendingPreviewId(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [authed, pendingPreviewId])
 
   // Восстанавливаем черновик после полной перезагрузки (возврат из оплаты/входа).
   useEffect(() => {
@@ -103,6 +142,19 @@ export default function HumanizeDemo() {
         ? t("demo.stage2")
         : t("demo.stage3")
 
+  const buildUsage = (r: HumanizeResponse): string => {
+    const parts: string[] = []
+    if (r.tokens_used !== null && r.tokens_used !== undefined) {
+      parts.push(t("demo.tokensUsed", { n: n(r.tokens_used) }))
+    }
+    if (r.tokens_balance !== null && r.tokens_balance !== undefined) {
+      parts.push(t("demo.balance", { n: n(r.tokens_balance) }))
+    } else if (r.free_remaining !== null && r.free_remaining !== undefined) {
+      parts.push(t("demo.freeLeft", { n: n(r.free_remaining) }))
+    }
+    return parts.join(" · ")
+  }
+
   const handleHumanize = async () => {
     if (!input.trim() || input.trim().length < 10) return
     setElapsed(0)
@@ -112,28 +164,28 @@ export default function HumanizeDemo() {
     setCopied(false)
     setUsage("")
     setView("preview")
+    setTeaser(false)
 
     try {
-      const result = await humanizeText(
-        input,
-        style,
-        instruction.trim() || undefined
-      )
-      setOutput(result.humanized)
-
-      const parts: string[] = []
-      if (result.tokens_used !== null && result.tokens_used !== undefined) {
-        parts.push(t("demo.tokensUsed", { n: n(result.tokens_used) }))
+      if (authed) {
+        const result = await humanizeText(
+          input,
+          style,
+          instruction.trim() || undefined
+        )
+        setOutput(result.humanized)
+        setFreeLeft(result.free_remaining)
+        setUsage(buildUsage(result))
+      } else {
+        // Анонимно: результат прячется за teaser, отдаём только preview_id.
+        const { preview_id } = await humanizePreview(
+          input,
+          style,
+          instruction.trim() || undefined
+        )
+        setPendingPreviewId(preview_id)
+        setTeaser(true)
       }
-      if (result.tokens_balance !== null && result.tokens_balance !== undefined) {
-        parts.push(t("demo.balance", { n: n(result.tokens_balance) }))
-      } else if (
-        result.free_remaining !== null &&
-        result.free_remaining !== undefined
-      ) {
-        parts.push(t("demo.freeLeft", { n: n(result.free_remaining) }))
-      }
-      setUsage(parts.join(" · "))
     } catch (e) {
       setError(e instanceof Error ? e.message : t("demo.error"))
     } finally {
@@ -166,27 +218,6 @@ export default function HumanizeDemo() {
         setTimeout(() => setCopied(false), 2000)
       } catch {}
     }
-  }
-
-  if (!authed) {
-    return (
-      <div className="w-full max-w-2xl mx-auto">
-        <div className="rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-8 text-center space-y-4">
-          <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-            {t("demo.loginRequired")}
-          </p>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-            {t("demo.loginHint")}
-          </p>
-          <button
-            onClick={() => window.dispatchEvent(new Event("homotext:open-auth"))}
-            className="w-full py-3.5 rounded-2xl bg-accent text-white font-bold text-base hover:bg-accent-hover transition-colors min-h-[48px]"
-          >
-            {t("demo.loginButton")}
-          </button>
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -309,6 +340,43 @@ export default function HumanizeDemo() {
 
       {usage && (
         <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">{usage}</p>
+      )}
+
+      {/* Teaser/gate: анонимный результат спрятан за блюром до входа */}
+      {teaser && (
+        <div className="space-y-2 sm:space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
+            <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-accent-text">
+              {t("demo.humanLabel")}
+            </span>
+          </div>
+
+          <div className="relative rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden">
+            <div className="p-4 sm:p-5 select-none" aria-hidden>
+              <div className="space-y-2 blur-sm opacity-40">
+                <div className="h-3 w-full rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 w-11/12 rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 w-4/5 rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 w-10/12 rounded bg-zinc-200 dark:bg-zinc-700" />
+              </div>
+            </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-white/70 dark:bg-zinc-900/70 backdrop-blur-[2px]">
+              <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+                {t("demo.teaserTitle")}
+              </p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-sm">
+                {t("demo.teaserHint")}
+              </p>
+              <button
+                onClick={() => window.dispatchEvent(new Event("homotext:open-auth"))}
+                className="mt-1 px-6 py-3 rounded-2xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors min-h-[44px]"
+              >
+                {t("demo.teaserButton")}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* After — human text */}

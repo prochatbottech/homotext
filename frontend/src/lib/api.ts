@@ -58,6 +58,49 @@ export async function humanizeText(
   return res.json()
 }
 
+/**
+ * Анонимная обработка (teaser/gate): результат моделью не отдаётся, только
+ * preview_id. Сам текст вернёт revealPreview уже после входа.
+ */
+export async function humanizePreview(
+  text: string,
+  style: string = "student",
+  extraInstruction?: string
+): Promise<{ preview_id: string }> {
+  const res = await fetch(`${API_BASE}/api/humanize-preview`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      text,
+      style,
+      extra_instruction: extraInstruction || undefined,
+    }),
+  })
+
+  if (!res.ok) {
+    const err = (await res.json()) as HumanizeError
+    throw new Error(err.detail || "Something went wrong")
+  }
+
+  return res.json()
+}
+
+/** Раскрыть анонимный результат после входа, списав 1 бесплатную попытку. */
+export async function revealPreview(previewId: string): Promise<HumanizeResponse> {
+  const res = await fetch(`${API_BASE}/api/reveal-preview`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeaders() },
+    body: JSON.stringify({ preview_id: previewId }),
+  })
+
+  if (!res.ok) {
+    const err = (await res.json()) as HumanizeError
+    throw new Error(err.detail || "Something went wrong")
+  }
+
+  return res.json()
+}
+
 export async function fetchPacks(): Promise<Record<string, TokenPack>> {
   const res = await fetch(`${API_BASE}/api/packs`)
   return res.json()
