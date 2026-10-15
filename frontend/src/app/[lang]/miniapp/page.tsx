@@ -32,7 +32,7 @@ function tg(): TgWebApp | null {
   return (window as unknown as { Telegram?: { WebApp?: TgWebApp } }).Telegram?.WebApp ?? null
 }
 
-type Screen = "loading" | "browser" | "auth" | "app"
+type Screen = "loading" | "auth" | "app"
 
 export default function MiniAppPage() {
   const [screen, setScreen] = useState<Screen>("loading")
@@ -53,16 +53,18 @@ export default function MiniAppPage() {
       boot(w)
       return
     }
-    // SDK нет (или пустой initData) — подтягиваем скрипт; в обычном браузере initData так и останется пустым
+    // SDK нет (или пустой initData) — подтягиваем скрипт. В обычном браузере
+    // initData так и останется пустым: авто-вход по Telegram недоступен, но
+    // экран входа всё равно показываем — пользователь войдёт по email+паролю.
     const s = document.createElement("script")
     s.src = "https://telegram.org/js/telegram-web-app.js"
     s.async = true
     s.onload = () => {
       const w2 = tg()
       if (w2 && w2.initData) boot(w2)
-      else setScreen("browser")
+      else setScreen("auth")
     }
-    s.onerror = () => setScreen("browser")
+    s.onerror = () => setScreen("auth")
     document.body.appendChild(s)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -117,25 +119,7 @@ export default function MiniAppPage() {
     )
   }
 
-  if (screen === "browser") {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-6 text-center">
-        <h1 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
-          HomoText — мини-приложение
-        </h1>
-        <p className="max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
-          Открой мини-приложение из бота{" "}
-          <a
-            href="https://t.me/homotext_ai_bot"
-            className="font-semibold text-accent hover:underline"
-          >
-            @homotext_ai_bot
-          </a>{" "}
-          — кнопка «📱 Приложение».
-        </p>
-      </div>
-    )
-  }
+  const hasInitData = Boolean(initData)
 
   if (screen === "auth") {
     return (
@@ -149,13 +133,15 @@ export default function MiniAppPage() {
               HomoText
             </h1>
             <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-              {tgUser?.first_name
-                ? `Привет, ${tgUser.first_name}! Свяжи аккаунты — баланс будет общим.`
-                : "Свяжи аккаунт сайта с ботом — баланс будет общим."}
+              {!hasInitData
+                ? "Войди в аккаунт HomoText — тот же, что на сайте: лимиты и токены будут общими."
+                : tgUser?.first_name
+                  ? `Привет, ${tgUser.first_name}! Свяжи аккаунты — баланс будет общим.`
+                  : "Свяжи аккаунт сайта с ботом — баланс будет общим."}
             </p>
           </div>
 
-          {initData && (
+          {hasInitData && (
             <button
               onClick={() => run(() => miniAppAuth(initData))}
               disabled={busy}
@@ -166,24 +152,26 @@ export default function MiniAppPage() {
           )}
 
           <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-            <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
-              {(["login", "register"] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => {
-                    setTab(t)
-                    setError("")
-                  }}
-                  className={`rounded-md py-1.5 text-xs font-semibold transition-colors ${
-                    tab === t
-                      ? "bg-white text-zinc-900 shadow dark:bg-zinc-700 dark:text-zinc-100"
-                      : "text-zinc-500 dark:text-zinc-400"
-                  }`}
-                >
-                  {t === "login" ? "Вход" : "Регистрация"}
-                </button>
-              ))}
-            </div>
+            {hasInitData && (
+              <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+                {(["login", "register"] as const).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => {
+                      setTab(t)
+                      setError("")
+                    }}
+                    className={`rounded-md py-1.5 text-xs font-semibold transition-colors ${
+                      tab === t
+                        ? "bg-white text-zinc-900 shadow dark:bg-zinc-700 dark:text-zinc-100"
+                        : "text-zinc-500 dark:text-zinc-400"
+                    }`}
+                  >
+                    {t === "login" ? "Вход" : "Регистрация"}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <input
               type="email"
@@ -210,8 +198,8 @@ export default function MiniAppPage() {
 
             <button
               onClick={() => {
-                if (!initData) {
-                  setError("Открой приложение из бота, чтобы связать аккаунты")
+                if (!hasInitData) {
+                  run(() => login(email, password))
                   return
                 }
                 if (tab === "login") run(() => miniAppLink(initData, email, password))
@@ -220,15 +208,46 @@ export default function MiniAppPage() {
               disabled={busy || !email || !password}
               className="w-full rounded-xl bg-zinc-900 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
             >
-              {busy ? "…" : tab === "login" ? "Связать аккаунт" : "Создать и связать"}
+              {busy
+                ? "…"
+                : !hasInitData
+                  ? "Войти"
+                  : tab === "login"
+                    ? "Связать аккаунт"
+                    : "Создать и связать"}
             </button>
 
-            {tab === "register" && (
+            {hasInitData && tab === "register" && (
               <p className="mt-3 text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
                 Аккаунт создаётся сразу. Позже подтверди email — код придёт письмом.
               </p>
             )}
+            {!hasInitData && (
+              <p className="mt-3 text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+                Нет аккаунта? Зарегистрируйся на{" "}
+                <a
+                  href="https://homotext.ru"
+                  className="font-semibold text-accent hover:underline"
+                >
+                  homotext.ru
+                </a>{" "}
+                и входи сюда тем же email.
+              </p>
+            )}
           </div>
+
+          {!hasInitData && (
+            <p className="mt-5 text-center text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+              Авто-вход по Telegram работает только внутри Telegram: открой приложение из бота{" "}
+              <a
+                href="https://t.me/homotext_ai_bot"
+                className="font-semibold text-accent hover:underline"
+              >
+                @homotext_ai_bot
+              </a>{" "}
+              (кнопка «📱 Приложение»).
+            </p>
+          )}
         </div>
       </div>
     )
