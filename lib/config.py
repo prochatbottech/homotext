@@ -13,7 +13,6 @@ PAID_TEXT_LIMIT = int(os.getenv("PAID_TEXT_LIMIT", "8000"))
 # бесплатную обработку нельзя было крутить скриптом в бесконечном цикле.
 PREVIEW_RATE_LIMIT = int(os.getenv("PREVIEW_RATE_LIMIT", "10"))
 PRO_PRICE_RUB = int(os.getenv("PRO_PRICE_RUB", "490"))
-PRO_PRICE_STARS = int(os.getenv("PRO_PRICE_STARS", "450"))
 PRO_TOKENS = int(os.getenv("PRO_TOKENS", "100000"))
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 PROXY_URL = os.getenv("PROXY_URL", "")
@@ -26,16 +25,15 @@ SUBSCRIPTION_PACKS = {
         "name": "Pro подписка",
         "tokens": PRO_TOKENS,
         "price": PRO_PRICE_RUB,
-        "stars": PRO_PRICE_STARS,
         "days": 30,
     },
 }
 
 # Дополнительные пакеты токенов (покупаются отдельно)
 TOKEN_PACKS = {
-    "pack_s": {"name": "Доппакет S", "tokens": 50_000, "price": 290, "stars": 265},
-    "pack_m": {"name": "Доппакет M", "tokens": 100_000, "price": 490, "stars": 450},
-    "pack_l": {"name": "Доппакет L", "tokens": 250_000, "price": 990, "stars": 900},
+    "pack_s": {"name": "Доппакет S", "tokens": 50_000, "price": 290},
+    "pack_m": {"name": "Доппакет M", "tokens": 100_000, "price": 490},
+    "pack_l": {"name": "Доппакет L", "tokens": 250_000, "price": 990},
 }
 
 # Все пакеты (подписка + доппакеты) для API

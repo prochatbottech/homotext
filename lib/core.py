@@ -117,30 +117,27 @@ async def credit_tokens(
     db,
     user_id: str,
     tokens: int,
-    stars: int = 0,
     is_subscription: bool = False,
 ) -> None:
     """Начислить токены (и, для подписки, продлить её). Без commit."""
     if is_subscription:
         await db.execute(
-            """INSERT INTO subscriptions (user_id, status, tokens_balance, stars_paid, subscribed_at, expires_at)
-               VALUES (?, 'pro', ?, ?, CURRENT_TIMESTAMP, datetime('now', '+30 days'))
+            """INSERT INTO subscriptions (user_id, status, tokens_balance, subscribed_at, expires_at)
+               VALUES (?, 'pro', ?, CURRENT_TIMESTAMP, datetime('now', '+30 days'))
                ON CONFLICT(user_id) DO UPDATE SET
                status = 'pro',
                tokens_balance = tokens_balance + ?,
-               stars_paid = stars_paid + ?,
                subscribed_at = CURRENT_TIMESTAMP,
                expires_at = datetime('now', '+30 days')""",
-            (user_id, tokens, stars, tokens, stars),
+            (user_id, tokens, tokens),
         )
     else:
         await db.execute(
-            """INSERT INTO subscriptions (user_id, status, tokens_balance, stars_paid, subscribed_at)
-               VALUES (?, 'pro', ?, ?, CURRENT_TIMESTAMP)
+            """INSERT INTO subscriptions (user_id, status, tokens_balance, subscribed_at)
+               VALUES (?, 'pro', ?, CURRENT_TIMESTAMP)
                ON CONFLICT(user_id) DO UPDATE SET
                status = 'pro',
                tokens_balance = tokens_balance + ?,
-               stars_paid = stars_paid + ?,
                subscribed_at = CURRENT_TIMESTAMP""",
-            (user_id, tokens, stars, tokens, stars),
+            (user_id, tokens, tokens),
         )

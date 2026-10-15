@@ -1,7 +1,11 @@
 import asyncio
+import html
+import io
+import logging
+import time
+
 from telegram import (
     Update,
-    LabeledPrice,
     BotCommand,
     ReplyKeyboardMarkup,
     KeyboardButton,
@@ -14,7 +18,6 @@ from telegram.ext import (
     Application,
     CommandHandler,
     MessageHandler,
-    PreCheckoutQueryHandler,
     CallbackQueryHandler,
     filters,
     ContextTypes,
@@ -28,14 +31,20 @@ from lib.core import (
     get_usage,
     get_balance,
     humanize_for_user,
-    credit_tokens,
     LimitExceeded,
     TextTooLong,
 )
 from lib.database import get_db, init_db
-from lib.config import BOT_TOKEN, FREE_LIMIT, PAID_TEXT_LIMIT, PRO_PRICE_STARS, PROXY_URLS, ALL_PACKS, SUBSCRIPTION_PACKS, TOKEN_PACKS
-from lib.users import get_or_create_user_by_telegram, get_referred_by, get_user, merge_users
-from lib.auth import verify_password
+from lib.config import (
+    BOT_TOKEN,
+    FREE_LIMIT,
+    PAID_TEXT_LIMIT,
+    PRO_PRICE_RUB,
+    PROXY_URLS,
+    ALL_PACKS,
+    SUBSCRIPTION_PACKS,
+)
+from lib.users import get_referred_by
 from lib.yookassa_client import create_payment
 from lib.orders import reserve_order, mark_order_created
 
@@ -87,7 +96,7 @@ async def resolve_user(db, update: Update) -> str:
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handle /start — register user and show welcome."""
-    first_name = update.effective_user.first_name or ""
+    first_name = html.escape(update.effective_user.first_name or "")
     db = await get_db()
     try:
         await resolve_user(db, update)
@@ -144,62 +153,15 @@ async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def login_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Войти в аккаунт сайта по email+паролю и объединить с текущим telegram-аккаунтом."""
-    args = context.args or []
-    if len(args) < 2:
-        await update.message.reply_text(
-            "ℹ️ Использование: <code>/login email пароль</code>\n\n"
-            "Свяжет твой аккаунт сайта (homotext.ru) с ботом — баланс токенов станет общим.",
-            parse_mode=ParseMode.HTML,
-        )
-        return
-
-    email = args[0].strip().lower()
-    password = " ".join(args[1:])
-
-    db = await get_db()
-    try:
-        # текущий telegram-аккаунт
-        tg = update.effective_user
-        cur = await db.execute("SELECT * FROM users WHERE telegram_id = ?", (str(tg.id),))
-        tg_user = await cur.fetchone()
-        tg_id = tg_user["id"] if tg_user else await get_or_create_user_by_telegram(
-            db, str(tg.id), tg.username or "", tg.first_name or ""
-        )
-
-        # email-аккаунт
-        cur = await db.execute("SELECT * FROM users WHERE email = ?", (email,))
-        email_user = await cur.fetchone()
-        if not email_user or not email_user["password_hash"] or not verify_password(password, email_user["password_hash"]):
-            await update.message.reply_text("❌ Неверный email или пароль.")
-            return
-        if not email_user["email_verified"]:
-            await update.message.reply_text("❌ Email не подтверждён. Подтверди его на сайте homotext.ru.")
-            return
-        if email_user["telegram_id"] and email_user["telegram_id"] != str(tg.id):
-            await update.message.reply_text("❌ Этот email уже привязан к другому Telegram-аккаунту.")
-            return
-
-        if email_user["id"] != tg_id:
-            await merge_users(db, email_user["id"], tg_id)
-        else:
-            await db.execute(
-                "UPDATE users SET telegram_id = ?, username = ?, first_name = ? WHERE id = ?",
-                (str(tg.id), tg.username or "", tg.first_name or "", email_user["id"]),
-            )
-        await db.commit()
-
-        user = await get_user(db, email_user["id"])
-        balance = await get_balance(db, email_user["id"])
-        await update.message.reply_text(
-            f"✅ Вход выполнен!\n\n"
-            f"Аккаунт: <b>{user['email']}</b>\n"
-            f"💎 Баланс: <b>{balance:,}</b> токенов\n\n"
-            f"Теперь баланс общий с сайтом homotext.ru.",
-            parse_mode=ParseMode.HTML,
-        )
-    finally:
-        await db.close()
+    """Направить на вход в Mini App (email+пароль и объединение аккаунтов там)."""
+    await update.message.reply_text(
+        "🔑 Вход теперь в приложении.\n\n"
+        "Нажми кнопку ниже и войди по email+паролю — баланс сайта и бота объединится в один аккаунт.",
+        parse_mode=ParseMode.HTML,
+        reply_markup=InlineKeyboardMarkup(
+            [[InlineKeyboardButton("🔑 Войти в приложение", web_app=WebAppInfo(url=MINIAPP_URL))]]
+        ),
+    )
 
 
 async def tone_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -209,7 +171,7 @@ async def tone_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data["tone"] = instruction
         await update.message.reply_text(
             "🎯 <b>Инструкция сохранена:</b>\n"
-            f"<i>{instruction}</i>\n\n"
+            f"<i>{html.escape(instruction)}</i>\n\n"
             "Она будет применяться к каждому очеловечиванию поверх выбранного стиля.\n"
             "Отправь <code>/tone</code> без текста, чтобы убрать её.",
             parse_mode=ParseMode.HTML,
@@ -241,13 +203,13 @@ async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
             msg = (
                 f"📊 Очеловечено: {used}/{FREE_LIMIT} (бесплатно)\n"
                 f"🎁 Осталось бесплатных: {FREE_LIMIT - used}\n"
-                f"💎 /buy — {PRO_TOKENS:,} токенов за {PRO_PRICE_STARS} ⭐"
+                f"💎 /buy — {PRO_TOKENS:,} токенов за {PRO_PRICE_RUB} ₽"
             )
         else:
             msg = (
                 f"📊 Очеловечено: {used}\n"
                 f"🔒 Бесплатный лимит исчерпан, токенов нет.\n"
-                f"💎 /buy — {PRO_TOKENS:,} токенов за {PRO_PRICE_STARS} ⭐"
+                f"💎 /buy — {PRO_TOKENS:,} токенов за {PRO_PRICE_RUB} ₽"
             )
         await update.message.reply_text(msg, parse_mode=ParseMode.HTML)
     finally:
@@ -354,6 +316,12 @@ async def process_humanize(
 ):
     """Check limits/balance, humanize, log usage, deduct tokens, reply."""
     chat_id = update.effective_chat.id
+    # Простой cooldown: не даём заваливать бот запросами чаще раза в 5 секунд.
+    now = time.time()
+    if now - context.user_data.get("last_humanize_ts", 0) < 5:
+        await context.bot.send_message(chat_id, "⏳ Не так быстро — попробуй через пару секунд.")
+        return
+    context.user_data["last_humanize_ts"] = now
     progress = f"{STYLES[style]['emoji']} {progress_label}: ⏳ Очеловечиваю..." if progress_label else "⏳ Очеловечиваю..."
     db = await get_db()
     try:
@@ -385,84 +353,54 @@ async def process_humanize(
         await db.commit()
 
         style_label = result.get("style_label")
-        head = f"🎭 Стиль: <b>{style_label}</b>\n\n" if style_label else ""
-        tail = ""
+        plain_tail = ""
         if result["tokens_balance"] is not None:
-            tail = f"\n\n💎 Баланс токенов: {result['tokens_balance']:,}"
+            plain_tail = f"\n\n💎 Баланс токенов: {result['tokens_balance']:,}"
         elif result["free_remaining"] is not None:
-            tail = f"\n\n🎁 Осталось бесплатных: {result['free_remaining']}"
+            plain_tail = f"\n\n🎁 Осталось бесплатных: {result['free_remaining']}"
 
-        response = head + result["humanized"] + tail
+        # Telegram ограничивает сообщение ~4096 символами — длинный ответ слать файлом.
+        if len(result["humanized"]) + len(plain_tail) > 4000:
+            await msg.delete()
+            caption = f"🎭 Стиль: {style_label}" if style_label else "🎭 Готово"
+            await context.bot.send_document(
+                chat_id,
+                document=io.BytesIO(result["humanized"].encode("utf-8")),
+                filename="homotext.txt",
+                caption=caption + plain_tail,
+            )
+            return
+
+        head = f"🎭 Стиль: <b>{html.escape(style_label or '')}</b>\n\n" if style_label else ""
+        response = head + result["humanized"] + plain_tail
         try:
             await msg.edit_text(response, parse_mode=ParseMode.HTML)
         except Exception:
             # в тексте могут быть символы, ломающие HTML-разметку — шлём без неё
-            await msg.edit_text(result["humanized"] + tail)
+            await msg.edit_text(result["humanized"] + plain_tail)
 
-    except Exception as e:
-        await context.bot.send_message(chat_id, f"❌ Ошибка: {str(e)}")
+    except Exception:
+        logging.exception("Ошибка при очеловечивании")
+        await context.bot.send_message(chat_id, "❌ Не удалось обработать текст. Попробуй ещё раз.")
     finally:
         await db.close()
 
 
 async def buy(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Выбор способа оплаты."""
-    keyboard = InlineKeyboardMarkup(
+    """Список пакетов — оплата картой (ЮKassa)."""
+    buttons = [
         [
-            [InlineKeyboardButton("💳 Картой (ЮKassa)", callback_data="pay:card")],
-            [InlineKeyboardButton("⭐ Звёздами (Telegram Stars)", callback_data="pay:stars")],
+            InlineKeyboardButton(
+                f"{pack['name']} — {pack['price']}₽ · {pack['tokens']:,} токенов",
+                callback_data=f"buy:{pack_id}",
+            )
         ]
-    )
+        for pack_id, pack in ALL_PACKS.items()
+    ]
     await update.message.reply_text(
-        "Выбери способ оплаты токенов:",
-        reply_markup=keyboard,
-    )
-
-
-async def pay_method_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Показать список пакетов под выбранный способ оплаты."""
-    query = update.callback_query
-    await query.answer()
-    method = query.data.split(":", 1)[1] if ":" in (query.data or "") else ""
-
-    if method == "card":
-        buttons = [
-            [InlineKeyboardButton(f"{pack['name']} — {pack['price']}₽ · {pack['tokens']:,} токенов", callback_data=f"buy:{pack_id}")]
-            for pack_id, pack in ALL_PACKS.items()
-        ]
-        await query.edit_message_text(
-            "💳 <b>Выбери пакет</b> — оплата картой (МИР, Visa, Mastercard, СБП):",
-            parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(buttons),
-        )
-    elif method == "stars":
-        buttons = [
-            [InlineKeyboardButton(f"{pack['name']} — {pack['stars']}⭐ · {pack['tokens']:,} токенов", callback_data=f"stars:{pack_id}")]
-            for pack_id, pack in ALL_PACKS.items()
-        ]
-        await query.edit_message_text(
-            "⭐ <b>Выбери пакет</b> — оплата звёздами Telegram:",
-            parse_mode=ParseMode.HTML,
-            reply_markup=InlineKeyboardMarkup(buttons),
-        )
-
-
-async def stars_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Выставить счёт в Telegram Stars за пакет."""
-    query = update.callback_query
-    await query.answer()
-    pack_id = query.data.split(":", 1)[1] if ":" in (query.data or "") else ""
-    if pack_id not in ALL_PACKS:
-        await query.edit_message_text("❌ Неизвестный пакет.")
-        return
-    pack = ALL_PACKS[pack_id]
-    await query.message.reply_invoice(
-        title=f"HomoText — {pack['name']}",
-        description=f"{pack['tokens']:,} токенов очеловечивания",
-        payload=f"stars:{pack_id}",
-        provider_token="",  # пусто для Telegram Stars
-        currency="XTR",
-        prices=[LabeledPrice(pack["name"], pack["stars"])],
+        "💳 <b>Выбери пакет</b> — оплата картой (МИР, Visa, Mastercard, СБП):",
+        parse_mode=ParseMode.HTML,
+        reply_markup=InlineKeyboardMarkup(buttons),
     )
 
 
@@ -488,9 +426,10 @@ async def buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
         price = round(pack["price"] * 0.8) if discounted else pack["price"]
 
         # Заказ резервируем до обращения к ЮKassa, чтобы повторное нажатие
-        # не создало второе списание.
+        # не создало второе списание. После оплаты возвращаемся на страницу статуса.
+        return_url = f"https://homotext.ru/pay?pack={pack_id}&paid=1"
         order_id, state, _, existing_url = await reserve_order(
-            db, user_id, pack_id, price, discounted, "https://homotext.ru"
+            db, user_id, pack_id, price, discounted, return_url
         )
     finally:
         await db.close()
@@ -502,7 +441,7 @@ async def buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             result = await asyncio.to_thread(
                 create_payment,
                 user_id,
-                "https://homotext.ru",
+                return_url,
                 pack_id,
                 discounted,
                 None,
@@ -526,36 +465,9 @@ async def buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 [[InlineKeyboardButton("💳 Оплатить", url=url)]]
             ),
         )
-    except Exception as e:
-        await query.edit_message_text(f"❌ Не удалось создать платёж: {e}")
-
-
-async def pre_checkout(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Confirm the checkout query."""
-    await update.pre_checkout_query.answer(ok=True)
-
-
-async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Credit tokens after Stars payment (по выбранному пакету)."""
-    payload = update.message.successful_payment.invoice_payload  # "stars:pack_id"
-    pack_id = payload.split(":", 1)[1] if ":" in payload else "pro"
-    pack = ALL_PACKS.get(pack_id)
-    tokens = pack["tokens"] if pack else PRO_TOKENS
-    stars = pack["stars"] if pack else PRO_PRICE_STARS
-
-    db = await get_db()
-    try:
-        user_id = await resolve_user(db, update)
-        is_sub = pack_id in SUBSCRIPTION_PACKS
-        await credit_tokens(db, user_id, tokens, stars, is_subscription=is_sub)
-        await db.commit()
-        label = f"{tokens:,} токенов подписки" if is_sub else f"{tokens:,} токенов"
-        await update.message.reply_text(
-            f"✅ Спасибо! Начислено <b>{label}</b>. Очеловечивай сколько угодно!",
-            parse_mode=ParseMode.HTML,
-        )
-    finally:
-        await db.close()
+    except Exception:
+        logging.exception("Не удалось создать платёж")
+        await query.edit_message_text("❌ Не удалось создать платёж. Попробуй ещё раз.")
 
 
 async def post_init(app: Application):
@@ -574,6 +486,13 @@ async def post_init(app: Application):
     # кнопка меню (гамбургер) открывает мини-апп во всех чатах с ботом
     await app.bot.set_chat_menu_button(
         menu_button=MenuButtonWebApp(text="📱 Приложение", web_app=WebAppInfo(url=MINIAPP_URL))
+    )
+
+
+async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
+    """Логировать необработанные исключения, а не терять их молча."""
+    logging.getLogger(__name__).error(
+        "Необработанная ошибка при update %s", update, exc_info=context.error
     )
 
 
@@ -601,15 +520,10 @@ def main():
     app.add_handler(CommandHandler("humanize", humanize_cmd))
     app.add_handler(CommandHandler("tone", tone_cmd))
     app.add_handler(CommandHandler("buy", buy))
-    app.add_handler(CallbackQueryHandler(pay_method_callback, pattern="^pay:"))
     app.add_handler(CallbackQueryHandler(buy_callback, pattern="^buy:"))
-    app.add_handler(CallbackQueryHandler(stars_callback, pattern="^stars:"))
     app.add_handler(CallbackQueryHandler(style_callback, pattern="^hstyle:"))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
-    app.add_handler(PreCheckoutQueryHandler(pre_checkout))
-    app.add_handler(
-        MessageHandler(filters.SUCCESSFUL_PAYMENT, successful_payment)
-    )
+    app.add_error_handler(error_handler)
 
     app.post_init = post_init
 
