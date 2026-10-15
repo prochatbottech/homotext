@@ -35,6 +35,7 @@ from lib.core import (
     TextTooLong,
 )
 from lib.database import get_db, init_db
+from lib.i18n import t, LANGS, DEFAULT_LANG, LANG_LABELS
 from lib.config import (
     BOT_TOKEN,
     FREE_LIMIT,
@@ -54,6 +55,34 @@ if not BOT_TOKEN:
 PRO_TOKENS = SUBSCRIPTION_PACKS["pro"]["tokens"]
 
 MINIAPP_URL = "https://homotext.ru/miniapp"
+
+# Эмодзи-префиксы кнопок одинаковы во всех языках — по ним и распознаём нажатие,
+# поэтому текст кнопки можно переводить, не ломая обработку.
+BUTTON_EMOJI = {
+    "humanize": "🔄",
+    "status": "📊",
+    "buy": "💎",
+    "login": "🔑",
+    "app": "📱",
+    "lang": "🌐",
+    "help": "ℹ️",
+}
+COMMAND_NAMES = ("start", "humanize", "tone", "status", "buy", "login", "lang", "help")
+
+
+def button_label(action: str, lang: str) -> str:
+    return f"{BUTTON_EMOJI[action]} {t(lang, f'btn.{action}')}"
+
+
+def button_action(text: str) -> str | None:
+    """Какая кнопка нажата (по любой локали) или None, если это обычный текст."""
+    if not text:
+        return None
+    for action in BUTTON_EMOJI:
+        for lang in LANGS:
+            if text == button_label(action, lang):
+                return action
+    return None
 
 
 class RotatingRequest(BaseRequest):
@@ -94,123 +123,208 @@ async def resolve_user(db, update: Update) -> str:
     )
 
 
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Handle /start — register user and show welcome."""
-    first_name = html.escape(update.effective_user.first_name or "")
+async def stored_lang(db, user_id: str) -> str | None:
+    """Сохранённый язык пользователя или None, если он ещё не выбирал."""
+    cursor = await db.execute("SELECT lang FROM users WHERE id = ?", (user_id,))
+    row = await cursor.fetchone()
+    value = (row["lang"] if row else "") or ""
+    return value if value in LANGS else None
+
+
+async def user_lang(db, user_id: str) -> str:
+    return await stored_lang(db, user_id) or DEFAULT_LANG
+
+
+async def lang_of(update: Update) -> str:
+    """Язык пользователя (создаёт запись при первом обращении)."""
     db = await get_db()
     try:
-        await resolve_user(db, update)
+        return await user_lang(db, await resolve_user(db, update))
     finally:
         await db.close()
 
-    keyboard = ReplyKeyboardMarkup(
+
+async def set_user_lang(db, user_id: str, lang: str) -> None:
+    await db.execute("UPDATE users SET lang = ? WHERE id = ?", (lang, user_id))
+    await db.commit()
+
+
+async def get_tone(db, user_id: str) -> str | None:
+    cursor = await db.execute("SELECT tone FROM users WHERE id = ?", (user_id,))
+    row = await cursor.fetchone()
+    value = (row["tone"] if row else "") or ""
+    return value or None
+
+
+async def set_tone(db, user_id: str, tone: str | None) -> None:
+    await db.execute("UPDATE users SET tone = ? WHERE id = ?", (tone or None, user_id))
+    await db.commit()
+
+
+def main_keyboard(lang: str) -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
         [
-            [KeyboardButton("🔄 Очеловечить"), KeyboardButton("📊 Статус")],
-            [KeyboardButton("💎 Купить токены"), KeyboardButton("🔑 Войти в аккаунт")],
-            [KeyboardButton("📱 Приложение", web_app=WebAppInfo(url=MINIAPP_URL))],
-            [KeyboardButton("ℹ️ Помощь")],
+            [KeyboardButton(button_label("humanize", lang)), KeyboardButton(button_label("status", lang))],
+            [KeyboardButton(button_label("buy", lang)), KeyboardButton(button_label("login", lang))],
+            [KeyboardButton(button_label("app", lang), web_app=WebAppInfo(url=MINIAPP_URL))],
+            [KeyboardButton(button_label("lang", lang)), KeyboardButton(button_label("help", lang))],
         ],
         resize_keyboard=True,
-        input_field_placeholder="Вставь текст или выбери команду",
+        input_field_placeholder=t(lang, "input.placeholder"),
     )
 
-    welcome = (
-        f"👋 Привет, {first_name}!\n\n"
-        f"Я <b>HomoText</b> — AI Text Humanizer.\n"
-        f"Отправь мне ChatGPT-текст, и я превращу его в живой человеческий.\n\n"
-        f"🎁 <b>{FREE_LIMIT} бесплатных попыток</b>.\n"
-        f"💎 <b>Пакет Pro</b> — {PRO_TOKENS:,} токенов за {SUBSCRIPTION_PACKS['pro']['price']}₽ (оплата картой).\n\n"
-        f"🚀 Весь сайт — во встроенном приложении: жми кнопку «📱 Приложение».\n\n"
-        f"👇 Жми на кнопки внизу или используй меню команд (кнопка «/»).\n\n"
-        f"Команды:\n"
-        f"/humanize <i>текст</i> — очеловечить текст\n"
-        f"/tone <i>инструкция</i> — своя инструкция к стилю\n"
-        f"/status — статистика и баланс токенов\n"
-        f"/buy — купить пакет токенов\n"
-        f"/help — помощь"
+
+def lang_keyboard() -> InlineKeyboardMarkup:
+    """Селектор языка: 2×2, подписи — на самом языке."""
+    codes = list(LANGS)
+    buttons = [
+        InlineKeyboardButton(LANG_LABELS[code], callback_data=f"lang:{code}") for code in codes
+    ]
+    rows = [buttons[i : i + 2] for i in range(0, len(buttons), 2)]
+    return InlineKeyboardMarkup(rows)
+
+
+def style_keyboard(lang: str) -> InlineKeyboardMarkup:
+    """2×2 сетка стилей очеловечивания (подписи локализованы)."""
+    buttons = [
+        InlineKeyboardButton(
+            f"{cfg['emoji']} {t(lang, f'style.{key}')}", callback_data=f"hstyle:{key}"
+        )
+        for key, cfg in STYLES.items()
+    ]
+    rows = [buttons[i : i + 2] for i in range(0, len(buttons), 2)]
+    return InlineKeyboardMarkup(rows)
+
+
+async def send_welcome(context: ContextTypes.DEFAULT_TYPE, chat_id: int, first_name: str, lang: str):
+    text = t(
+        lang,
+        "start.welcome",
+        name=html.escape(first_name or ""),
+        free=FREE_LIMIT,
+        tokens=f"{PRO_TOKENS:,}",
+        price=PRO_PRICE_RUB,
     )
-    await update.message.reply_text(welcome, parse_mode=ParseMode.HTML, reply_markup=keyboard)
+    await context.bot.send_message(
+        chat_id, text, parse_mode=ParseMode.HTML, reply_markup=main_keyboard(lang)
+    )
+
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Первый вход — выбор языка; дальше приветствие на выбранном языке."""
+    db = await get_db()
+    try:
+        user_id = await resolve_user(db, update)
+        lang = await stored_lang(db, user_id)
+    finally:
+        await db.close()
+
+    if not lang:
+        await update.message.reply_text(
+            t(DEFAULT_LANG, "lang.choose"),
+            parse_mode=ParseMode.HTML,
+            reply_markup=lang_keyboard(),
+        )
+        return
+
+    await send_welcome(context, update.effective_chat.id, update.effective_user.first_name or "", lang)
+
+
+async def lang_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Показать селектор языка (смена в «настройках»)."""
+    await update.message.reply_text(
+        t(DEFAULT_LANG, "lang.choose"),
+        parse_mode=ParseMode.HTML,
+        reply_markup=lang_keyboard(),
+    )
+
+
+async def lang_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Пользователь выбрал язык — сохраняем и показываем приветствие на нём."""
+    query = update.callback_query
+    await query.answer()
+    code = query.data.split(":", 1)[1] if ":" in (query.data or "") else ""
+    if code not in LANGS:
+        await query.edit_message_text(t(DEFAULT_LANG, "style.unknown"))
+        return
+
+    db = await get_db()
+    try:
+        user_id = await resolve_user(db, update)
+        await set_user_lang(db, user_id, code)
+    finally:
+        await db.close()
+
+    await query.edit_message_text(t(code, "lang.changed", label=LANG_LABELS[code]))
+    await send_welcome(
+        context,
+        query.message.chat_id,
+        update.effective_user.first_name or "",
+        code,
+    )
 
 
 async def help_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Показать справку по командам."""
-    text = (
-        "ℹ️ <b>HomoText — как пользоваться</b>\n\n"
-        "Просто отправь мне AI-текст — я его очеловечу.\n\n"
-        "<b>Команды:</b>\n"
-        "/humanize <i>текст</i> — очеловечить текст\n"
-        "/tone <i>инструкция</i> — своя инструкция к стилю\n"
-        "/status — статистика и баланс токенов\n"
-        "/buy — купить пакет токенов (картой)\n"
-        "/login — войти в аккаунт сайта\n"
-        "/help — эта справка\n\n"
-        "🎁 Первые 5 текстов — бесплатно.\n"
-        "💎 Дальше — токены: купи пакет через /buy (оплата картой ЮKassa).\n\n"
-        "🌐 Сайт: https://homotext.ru\n"
-        "🤝 Партнёрская программа: https://homotext.ru/partner"
-    )
-    await update.message.reply_text(text, parse_mode=ParseMode.HTML)
+    lang = await lang_of(update)
+    await update.message.reply_text(t(lang, "help.text"), parse_mode=ParseMode.HTML)
 
 
 async def login_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Направить на вход в Mini App (email+пароль и объединение аккаунтов там)."""
+    lang = await lang_of(update)
     await update.message.reply_text(
-        "🔑 Вход теперь в приложении.\n\n"
-        "Нажми кнопку ниже и войди по email+паролю — баланс сайта и бота объединится в один аккаунт.",
+        t(lang, "login.text"),
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(
-            [[InlineKeyboardButton("🔑 Войти в приложение", web_app=WebAppInfo(url=MINIAPP_URL))]]
+            [[InlineKeyboardButton(t(lang, "login.button"), web_app=WebAppInfo(url=MINIAPP_URL))]]
         ),
     )
 
 
 async def tone_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Задать или очистить свободную инструкцию к очеловечиванию."""
+    """Задать или очистить свободную инструкцию к очеловечиванию (хранится в БД)."""
     instruction = " ".join(context.args).strip() if context.args else ""
+
+    db = await get_db()
+    try:
+        user_id = await resolve_user(db, update)
+        lang = await user_lang(db, user_id)
+        await set_tone(db, user_id, instruction or None)
+    finally:
+        await db.close()
+
     if instruction:
-        context.user_data["tone"] = instruction
         await update.message.reply_text(
-            "🎯 <b>Инструкция сохранена:</b>\n"
-            f"<i>{html.escape(instruction)}</i>\n\n"
-            "Она будет применяться к каждому очеловечиванию поверх выбранного стиля.\n"
-            "Отправь <code>/tone</code> без текста, чтобы убрать её.",
+            t(lang, "tone.saved", instruction=html.escape(instruction)),
             parse_mode=ParseMode.HTML,
         )
     else:
-        context.user_data.pop("tone", None)
-        await update.message.reply_text(
-            "ℹ️ <b>Своя инструкция</b>\n\n"
-            "Задай её командой: <code>/tone сделай суше и без канцелярита</code>\n"
-            "Она дополнит выбранный стиль. Сейчас инструкция не задана.",
-            parse_mode=ParseMode.HTML,
-        )
+        await update.message.reply_text(t(lang, "tone.info"), parse_mode=ParseMode.HTML)
 
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
     db = await get_db()
     try:
         user_id = await resolve_user(db, update)
+        lang = await user_lang(db, user_id)
         used = await get_usage(db, user_id)
         balance = await get_balance(db, user_id)
+        tokens = f"{PRO_TOKENS:,}"
 
         if balance > 0:
-            msg = (
-                f"📊 Очеловечено: {used}\n"
-                f"💎 Баланс токенов: <b>{balance:,}</b>\n"
-                f"При исчерпании — /buy"
-            )
+            msg = t(lang, "status.balance", used=used, balance=f"{balance:,}")
         elif used < FREE_LIMIT:
-            msg = (
-                f"📊 Очеловечено: {used}/{FREE_LIMIT} (бесплатно)\n"
-                f"🎁 Осталось бесплатных: {FREE_LIMIT - used}\n"
-                f"💎 /buy — {PRO_TOKENS:,} токенов за {PRO_PRICE_RUB} ₽"
+            msg = t(
+                lang,
+                "status.free",
+                used=used,
+                free=FREE_LIMIT,
+                left=FREE_LIMIT - used,
+                tokens=tokens,
+                price=PRO_PRICE_RUB,
             )
         else:
-            msg = (
-                f"📊 Очеловечено: {used}\n"
-                f"🔒 Бесплатный лимит исчерпан, токенов нет.\n"
-                f"💎 /buy — {PRO_TOKENS:,} токенов за {PRO_PRICE_RUB} ₽"
-            )
+            msg = t(lang, "status.exhausted", used=used, tokens=tokens, price=PRO_PRICE_RUB)
         await update.message.reply_text(msg, parse_mode=ParseMode.HTML)
     finally:
         await db.close()
@@ -219,37 +333,22 @@ async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def humanize_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Handle /humanize command."""
     text = " ".join(context.args) if context.args else ""
+    lang = await lang_of(update)
 
     if not text:
-        await update.message.reply_text(
-            "ℹ️ Использование: <code>/humanize твой текст здесь</code>\n\n"
-            "Или просто отправь текст сообщением — я сам пойму.",
-            parse_mode=ParseMode.HTML,
-        )
+        await update.message.reply_text(t(lang, "humanize.usageHint"), parse_mode=ParseMode.HTML)
         return
 
-    await ask_style(update, context, text)
+    await ask_style(update, context, text, lang)
 
 
-def style_keyboard() -> InlineKeyboardMarkup:
-    """2×2 сетка стилей очеловечивания."""
-    buttons = [
-        InlineKeyboardButton(
-            f"{cfg['emoji']} {cfg['label']}", callback_data=f"hstyle:{key}"
-        )
-        for key, cfg in STYLES.items()
-    ]
-    rows = [buttons[i : i + 2] for i in range(0, len(buttons), 2)]
-    return InlineKeyboardMarkup(rows)
-
-
-async def ask_style(update: Update, context: ContextTypes.DEFAULT_TYPE, text: str):
+async def ask_style(update: Update, context: ContextTypes.DEFAULT_TYPE, text: str, lang: str):
     """Сохранить текст и попросить выбрать стиль."""
     context.user_data["pending_text"] = text
     await update.message.reply_text(
-        "🎭 <b>Выбери стиль очеловечивания:</b>",
+        t(lang, "style.ask"),
         parse_mode=ParseMode.HTML,
-        reply_markup=style_keyboard(),
+        reply_markup=style_keyboard(lang),
     )
 
 
@@ -258,53 +357,53 @@ async def style_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
     style = query.data.split(":", 1)[1] if ":" in (query.data or "") else ""
+    lang = await lang_of(update)
+
     if style not in STYLES:
-        await query.edit_message_text("❌ Неизвестный стиль.")
+        await query.edit_message_text(t(lang, "style.unknown"))
         return
 
     text = context.user_data.get("pending_text")
     if not text:
-        await query.edit_message_text(
-            "😕 Текст потерялся (возможно, бот перезапускался).\n"
-            "Отправь текст заново — я снова предложу выбрать стиль."
-        )
+        await query.edit_message_text(t(lang, "style.lost"))
         return
 
     context.user_data.pop("pending_text", None)
-    await process_humanize(
-        update, context, text, style, progress_label=STYLES[style]["label"]
-    )
+    await process_humanize(update, context, text, style, lang)
 
 
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Humanize any text message (или обработать кнопку)."""
-    text = update.message.text
+    text = update.message.text or ""
+    action = button_action(text)
 
-    if text == "🔄 Очеловечить":
-        await update.message.reply_text(
-            "Отправь мне текст, который нужно очеловечить — просто вставь его сообщением. 🙂"
-        )
-        return
-    if text == "📊 Статус":
+    if action == "status":
         await status(update, context)
         return
-    if text == "💎 Купить токены":
+    if action == "buy":
         await buy(update, context)
         return
-    if text == "ℹ️ Помощь":
+    if action == "help":
         await help_cmd(update, context)
         return
-    if text == "🔑 Войти в аккаунт":
+    if action == "login":
         await login_cmd(update, context)
+        return
+    if action == "lang":
+        await lang_cmd(update, context)
+        return
+
+    lang = await lang_of(update)
+
+    if action == "humanize":
+        await update.message.reply_text(t(lang, "humanize.sendText"))
         return
 
     if len(text) < 10:
-        await update.message.reply_text(
-            "⚠️ Текст слишком короткий. Нужно хотя бы 10 символов."
-        )
+        await update.message.reply_text(t(lang, "humanize.tooShort"))
         return
 
-    await ask_style(update, context, text)
+    await ask_style(update, context, text, lang)
 
 
 async def process_humanize(
@@ -312,57 +411,61 @@ async def process_humanize(
     context: ContextTypes.DEFAULT_TYPE,
     text: str,
     style: str,
-    progress_label: str | None = None,
+    lang: str,
 ):
     """Check limits/balance, humanize, log usage, deduct tokens, reply."""
     chat_id = update.effective_chat.id
     # Простой cooldown: не даём заваливать бот запросами чаще раза в 5 секунд.
     now = time.time()
     if now - context.user_data.get("last_humanize_ts", 0) < 5:
-        await context.bot.send_message(chat_id, "⏳ Не так быстро — попробуй через пару секунд.")
+        await context.bot.send_message(chat_id, t(lang, "humanize.cooldown"))
         return
     context.user_data["last_humanize_ts"] = now
-    progress = f"{STYLES[style]['emoji']} {progress_label}: ⏳ Очеловечиваю..." if progress_label else "⏳ Очеловечиваю..."
+
+    style_display = t(lang, f"style.{style}")
+    progress = f"{STYLES[style]['emoji']} {style_display}: {t(lang, 'humanize.progress')}"
     db = await get_db()
     try:
         user_id = await resolve_user(db, update)
+        tone = await get_tone(db, user_id)
 
         msg = await context.bot.send_message(chat_id, progress)
         try:
-            result = await humanize_for_user(
-                db, user_id, text, style, context.user_data.get("tone")
-            )
+            result = await humanize_for_user(db, user_id, text, style, tone)
         except LimitExceeded:
             await msg.delete()
             await context.bot.send_message(
-                chat_id,
-                f"🔒 Бесплатный лимит исчерпан ({FREE_LIMIT}/{FREE_LIMIT}), токенов нет.\n"
-                f"💎 Купи пакет токенов — /buy",
+                chat_id, t(lang, "humanize.limitExceeded", free=FREE_LIMIT)
             )
             return
         except TextTooLong as e:
             await msg.delete()
             hint = (
-                f"Бесплатная попытка — до {e.limit} знаков. На тарифе — до {PAID_TEXT_LIMIT}."
+                t(lang, "humanize.tooLongFree", limit=e.limit, paid=PAID_TEXT_LIMIT)
                 if e.free
-                else f"За одну обработку — не больше {e.limit} знаков."
+                else t(lang, "humanize.tooLongPaid", limit=e.limit)
             )
-            await context.bot.send_message(chat_id, f"⚠️ В тексте {e.length} знаков. {hint}")
+            await context.bot.send_message(
+                chat_id, t(lang, "humanize.tooLong", length=e.length, hint=hint)
+            )
             return
 
         await db.commit()
 
-        style_label = result.get("style_label")
         plain_tail = ""
         if result["tokens_balance"] is not None:
-            plain_tail = f"\n\n💎 Баланс токенов: {result['tokens_balance']:,}"
+            plain_tail = t(lang, "humanize.balanceTail", balance=f"{result['tokens_balance']:,}")
         elif result["free_remaining"] is not None:
-            plain_tail = f"\n\n🎁 Осталось бесплатных: {result['free_remaining']}"
+            plain_tail = t(lang, "humanize.freeTail", free=result["free_remaining"])
 
         # Telegram ограничивает сообщение ~4096 символами — длинный ответ слать файлом.
         if len(result["humanized"]) + len(plain_tail) > 4000:
             await msg.delete()
-            caption = f"🎭 Стиль: {style_label}" if style_label else "🎭 Готово"
+            caption = (
+                t(lang, "humanize.fileCaption", style=style_display)
+                if style_display
+                else t(lang, "humanize.fileCaptionDone")
+            )
             await context.bot.send_document(
                 chat_id,
                 document=io.BytesIO(result["humanized"].encode("utf-8")),
@@ -371,7 +474,7 @@ async def process_humanize(
             )
             return
 
-        head = f"🎭 Стиль: <b>{html.escape(style_label or '')}</b>\n\n" if style_label else ""
+        head = t(lang, "humanize.styleHead", style=html.escape(style_display))
         response = head + result["humanized"] + plain_tail
         try:
             await msg.edit_text(response, parse_mode=ParseMode.HTML)
@@ -381,24 +484,31 @@ async def process_humanize(
 
     except Exception:
         logging.exception("Ошибка при очеловечивании")
-        await context.bot.send_message(chat_id, "❌ Не удалось обработать текст. Попробуй ещё раз.")
+        await context.bot.send_message(chat_id, t(lang, "humanize.error"))
     finally:
         await db.close()
 
 
 async def buy(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Список пакетов — оплата картой (ЮKassa)."""
+    lang = await lang_of(update)
     buttons = [
         [
             InlineKeyboardButton(
-                f"{pack['name']} — {pack['price']}₽ · {pack['tokens']:,} токенов",
+                t(
+                    lang,
+                    "buy.packButton",
+                    name=t(lang, f"pack.{pack_id}"),
+                    price=pack["price"],
+                    tokens=f"{pack['tokens']:,}",
+                ),
                 callback_data=f"buy:{pack_id}",
             )
         ]
         for pack_id, pack in ALL_PACKS.items()
     ]
     await update.message.reply_text(
-        "💳 <b>Выбери пакет</b> — оплата картой (МИР, Visa, Mastercard, СБП):",
+        t(lang, "buy.choose"),
         parse_mode=ParseMode.HTML,
         reply_markup=InlineKeyboardMarkup(buttons),
     )
@@ -410,15 +520,17 @@ async def buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await query.answer()
 
     pack_id = query.data.split(":", 1)[1] if ":" in (query.data or "") else ""
-    if pack_id not in ALL_PACKS:
-        await query.edit_message_text("❌ Неизвестный пакет.")
-        return
-
-    pack = ALL_PACKS[pack_id]
 
     db = await get_db()
     try:
         user_id = await resolve_user(db, update)
+        lang = await user_lang(db, user_id)
+
+        if pack_id not in ALL_PACKS:
+            await query.edit_message_text(t(lang, "buy.unknownPack"))
+            return
+
+        pack = ALL_PACKS[pack_id]
         referred_by = await get_referred_by(db, user_id)
 
         # скидка −20% на доппакеты (не на подписку) для реферальных пользователей
@@ -454,38 +566,40 @@ async def buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             finally:
                 await db.close()
 
-        label = f"{pack['name']} — {price}₽ ({pack['tokens']:,} токенов)"
+        label = t(
+            lang,
+            "buy.packButton",
+            name=t(lang, f"pack.{pack_id}"),
+            price=price,
+            tokens=f"{pack['tokens']:,}",
+        )
         if discounted:
-            label += " · −20%"
+            label += t(lang, "buy.discount")
         await query.edit_message_text(
-            f"💳 <b>{label}</b>\n\n"
-            f"Нажми кнопку ниже, чтобы оплатить картой. После оплаты токены зачислятся автоматически.",
+            t(lang, "buy.pay", label=label),
             parse_mode=ParseMode.HTML,
             reply_markup=InlineKeyboardMarkup(
-                [[InlineKeyboardButton("💳 Оплатить", url=url)]]
+                [[InlineKeyboardButton(t(lang, "buy.payButton"), url=url)]]
             ),
         )
     except Exception:
         logging.exception("Не удалось создать платёж")
-        await query.edit_message_text("❌ Не удалось создать платёж. Попробуй ещё раз.")
+        await query.edit_message_text(t(lang, "buy.createFailed"))
 
 
 async def post_init(app: Application):
-    """Установить меню команд (кнопка «/») и кнопку мини-аппа внутри цикла бота."""
-    await app.bot.set_my_commands(
-        [
-            BotCommand("start", "👋 Начать"),
-            BotCommand("humanize", "🔄 Очеловечить текст"),
-            BotCommand("tone", "🎯 Своя инструкция"),
-            BotCommand("status", "📊 Статус и баланс"),
-            BotCommand("buy", "💳 Купить токены (картой)"),
-            BotCommand("login", "🔑 Войти в аккаунт"),
-            BotCommand("help", "ℹ️ Помощь"),
-        ]
-    )
+    """Меню команд (по языкам клиента) и кнопка мини-аппа внутри цикла бота."""
+    for lang in LANGS:
+        commands = [BotCommand(name, t(lang, f"cmd.{name}")) for name in COMMAND_NAMES]
+        try:
+            await app.bot.set_my_commands(commands, language_code=lang)
+        except Exception:
+            logging.exception("Не удалось установить команды для языка %s", lang)
     # кнопка меню (гамбургер) открывает мини-апп во всех чатах с ботом
     await app.bot.set_chat_menu_button(
-        menu_button=MenuButtonWebApp(text="📱 Приложение", web_app=WebAppInfo(url=MINIAPP_URL))
+        menu_button=MenuButtonWebApp(
+            text=t(DEFAULT_LANG, "btn.app"), web_app=WebAppInfo(url=MINIAPP_URL)
+        )
     )
 
 
@@ -520,6 +634,8 @@ def main():
     app.add_handler(CommandHandler("humanize", humanize_cmd))
     app.add_handler(CommandHandler("tone", tone_cmd))
     app.add_handler(CommandHandler("buy", buy))
+    app.add_handler(CommandHandler("lang", lang_cmd))
+    app.add_handler(CallbackQueryHandler(lang_callback, pattern="^lang:"))
     app.add_handler(CallbackQueryHandler(buy_callback, pattern="^buy:"))
     app.add_handler(CallbackQueryHandler(style_callback, pattern="^hstyle:"))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))

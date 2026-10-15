@@ -98,6 +98,12 @@ async def init_db():
         await db.execute("ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0")
     if cols and "yandex_id" not in cols:
         await db.execute("ALTER TABLE users ADD COLUMN yandex_id TEXT")
+    # Язык интерфейса бота и «своя инструкция» к очеловечиванию — переживают
+    # рестарт бота (в отличие от context.user_data).
+    if cols and "lang" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN lang TEXT")
+    if cols and "tone" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN tone TEXT")
 
     # Миграция: добавить payment_method_id в subscriptions (для автоплатежей).
     cursor = await db.execute("PRAGMA table_info(subscriptions)")
