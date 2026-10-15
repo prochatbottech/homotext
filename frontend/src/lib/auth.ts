@@ -27,6 +27,40 @@ export function clearToken() {
   window.localStorage.removeItem(TOKEN_KEY)
 }
 
+function base64ToUtf8(value: string): string {
+  const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/"))
+  const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0))
+  return new TextDecoder().decode(bytes)
+}
+
+/**
+ * Разобрать `#tgAuthResult=...` из редиректа Telegram.
+ *
+ * Формат зависит от потока: Login Widget отдаёт percent-encoded JSON, а
+ * OAuth-редирект (oauth.telegram.org) — base64url(JSON). Раньше здесь был
+ * только decodeURIComponent, из-за чего OAuth-возврат всегда падал с
+ * «Некорректные данные авторизации». Пробуем все варианты по очереди.
+ */
+export function parseTgAuthResult(raw: string): Record<string, unknown> | null {
+  const attempts: Array<() => unknown> = [
+    () => JSON.parse(raw),
+    () => JSON.parse(decodeURIComponent(raw)),
+    () => JSON.parse(base64ToUtf8(raw)),
+    () => JSON.parse(decodeURIComponent(base64ToUtf8(raw))),
+  ]
+  for (const attempt of attempts) {
+    try {
+      const value = attempt()
+      if (value && typeof value === "object" && !Array.isArray(value)) {
+        return value as Record<string, unknown>
+      }
+    } catch {
+      // пробуем следующий вариант
+    }
+  }
+  return null
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken()
   const headers: Record<string, string> = {

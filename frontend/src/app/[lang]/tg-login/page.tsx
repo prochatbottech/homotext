@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { getRef } from "@/lib/affiliate"
+import { parseTgAuthResult } from "@/lib/auth"
 import { useI18n } from "@/components/LocaleProvider"
 
 const BOT_ID = "8951912426"
@@ -36,10 +37,8 @@ export default function TgLoginPage() {
     const m = window.location.hash.match(/tgAuthResult=([^&]+)/)
     if (m) {
       window.location.hash = ""
-      let tgUser: Record<string, unknown>
-      try {
-        tgUser = JSON.parse(decodeURIComponent(m[1]))
-      } catch {
+      const tgUser = parseTgAuthResult(m[1])
+      if (!tgUser) {
         setError(t("tg.badData"))
         return
       }

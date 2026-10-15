@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useI18n } from "@/components/LocaleProvider"
+import { parseTgAuthResult } from "@/lib/auth"
 
 const BOT_ID = "8951912426"
 const ORIGIN = "https://homotext.ru/tg-link"
@@ -15,10 +16,8 @@ export default function TgLinkPage() {
     const m = window.location.hash.match(/tgAuthResult=([^&]+)/)
     if (!m) return
     window.location.hash = ""
-    let tgUser: Record<string, unknown>
-    try {
-      tgUser = JSON.parse(decodeURIComponent(m[1]))
-    } catch {
+    const tgUser = parseTgAuthResult(m[1])
+    if (!tgUser) {
       setError(t("tg.badData"))
       return
     }
