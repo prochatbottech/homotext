@@ -19,6 +19,10 @@ type AdminUser = {
   referrals_l1: number
   referrals_l2: number
   tokens_balance: number
+  /** Сколько раз пользователь запускал обработку. */
+  uses_count: number
+  /** Сколько токенов израсходовано за всё время (по таблице usage). */
+  tokens_spent: number
 }
 
 type Referral = {
@@ -34,6 +38,30 @@ type Referral = {
 function authHeaders(): Record<string, string> {
   const token = getToken()
   return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
+function formatTokens(value: number): string {
+  return value.toLocaleString("ru-RU")
+}
+
+/**
+ * created_at пишется SQLite как CURRENT_TIMESTAMP — это UTC без пометки зоны.
+ * Помечаем её явно и показываем по Москве, иначе время «уезжает» на 3 часа.
+ */
+function formatRegistered(value: string): string {
+  if (!value) return "—"
+  const iso = value.includes("T") ? value : value.replace(" ", "T")
+  const date = new Date(iso.endsWith("Z") ? iso : `${iso}Z`)
+  if (Number.isNaN(date.getTime())) return value
+  const text = date.toLocaleString("ru-RU", {
+    timeZone: "Europe/Moscow",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+  return `${text} МСК`
 }
 
 export default function AdminPanel() {
@@ -130,9 +158,6 @@ export default function AdminPanel() {
     )
   }
 
-  const display = (u: AdminUser) =>
-    u.email || u.first_name || u.username || `tg:${u.telegram_id}` || "—"
-
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <header className="flex items-center justify-between">
@@ -157,8 +182,12 @@ export default function AdminPanel() {
         <table className="w-full text-sm">
           <thead className="text-left text-xs text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700">
             <tr>
-              <th className="px-4 py-3 font-medium">Пользователь</th>
-              <th className="px-4 py-3 font-medium">Баланс</th>
+              <th className="px-4 py-3 font-medium">Почта</th>
+              <th className="px-4 py-3 font-medium">Telegram</th>
+              <th className="px-4 py-3 font-medium whitespace-nowrap">Регистрация</th>
+              <th className="px-4 py-3 font-medium whitespace-nowrap">Использований</th>
+              <th className="px-4 py-3 font-medium whitespace-nowrap">Израсходовано</th>
+              <th className="px-4 py-3 font-medium">Остаток</th>
               <th className="px-4 py-3 font-medium">Рефералы</th>
               <th className="px-4 py-3 font-medium">Админ</th>
             </tr>
@@ -172,7 +201,7 @@ export default function AdminPanel() {
                     className="text-left hover:text-accent transition-colors"
                   >
                     <div className="font-medium text-zinc-900 dark:text-zinc-100">
-                      {display(u)}
+                      {u.email || "—"}
                     </div>
                     <div className="text-xs text-zinc-400 dark:text-zinc-500">
                       {u.referred_by_email
@@ -183,7 +212,30 @@ export default function AdminPanel() {
                   </button>
                 </td>
                 <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
-                  {u.tokens_balance.toLocaleString("ru-RU")}
+                  {u.telegram_id ? (
+                    <>
+                      <div>{u.username ? `@${u.username}` : `id ${u.telegram_id}`}</div>
+                      {u.first_name && (
+                        <div className="text-xs text-zinc-400 dark:text-zinc-500">
+                          {u.first_name}
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-zinc-400 dark:text-zinc-500">—</span>
+                  )}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-zinc-700 dark:text-zinc-300">
+                  {formatRegistered(u.created_at)}
+                </td>
+                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                  {formatTokens(u.uses_count)}
+                </td>
+                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                  {formatTokens(u.tokens_spent)}
+                </td>
+                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                  {formatTokens(u.tokens_balance)}
                 </td>
                 <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
                   {u.referrals_l1} <span className="text-zinc-400">(+{u.referrals_l2})</span>

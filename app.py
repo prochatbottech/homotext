@@ -1332,8 +1332,14 @@ async def api_admin_users(authorization: str | None = Header(default=None)):
                    (SELECT COUNT(*) FROM users r WHERE r.referred_by = u.id) AS referrals_l1,
                    (SELECT COUNT(*) FROM users r2 WHERE r2.referred_by IN
                        (SELECT id FROM users WHERE referred_by = u.id)) AS referrals_l2,
-                   COALESCE((SELECT tokens_balance FROM subscriptions s WHERE s.user_id = u.id), 0) AS tokens_balance
+                   COALESCE((SELECT tokens_balance FROM subscriptions s WHERE s.user_id = u.id), 0) AS tokens_balance,
+                   COALESCE(agg.uses_count, 0) AS uses_count,
+                   COALESCE(agg.tokens_spent, 0) AS tokens_spent
             FROM users u
+            LEFT JOIN (
+                SELECT user_id, COUNT(*) AS uses_count, SUM(tokens_used) AS tokens_spent
+                FROM usage GROUP BY user_id
+            ) agg ON agg.user_id = u.id
             ORDER BY u.created_at DESC
         """)
         result = []
