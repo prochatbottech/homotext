@@ -4,13 +4,26 @@
 Это позволяет вызывающему накопить несколько операций в одной транзакции.
 """
 
-from lib.config import FREE_LIMIT, FREE_TEXT_LIMIT, PAID_TEXT_LIMIT
+from lib.config import FREE_LIMIT, FREE_TEXT_LIMIT, PAID_TEXT_LIMIT, DAILY_FREE_TOKEN_BUDGET
 from lib.yandexgpt import humanize, count_changes
 from lib.users import get_or_create_user_by_telegram
 
 
 class LimitExceeded(Exception):
     """Бесплатный лимит исчерпан, токенов нет."""
+
+
+class FreeTierPaused(Exception):
+    """Дневной потолок бесплатного тира исчерпан — бесплатные попытки на паузе.
+
+    Платный тир при этом работает: потолок защищает от накрутки новыми
+    аккаунтами, а не ограничивает тех, кто платит.
+    """
+
+    def __init__(self, spent: int, budget: int):
+        self.spent = spent
+        self.budget = budget
+        super().__init__(f"бесплатный тир за сутки: {spent} из {budget} токенов")
 
 
 class TextTooLong(Exception):
@@ -58,6 +71,15 @@ async def get_balance(db, user_id: str) -> int:
     return row["tokens_balance"] if row else 0
 
 
+async def free_tokens_today(db) -> int:
+    """Сколько токенов потрачено на бесплатные попытки за текущие сутки (UTC)."""
+    cursor = await db.execute(
+        "SELECT COALESCE(SUM(tokens_used), 0) FROM usage "
+        "WHERE kind = 'free' AND created_at >= date('now')"
+    )
+    return (await cursor.fetchone())[0]
+
+
 async def humanize_for_user(
     db,
     user_id: str,
@@ -80,6 +102,13 @@ async def humanize_for_user(
     # Бесплатная попытка короче платной: она показывает качество на абзаце,
     # но не заменяет покупку тому, кому нужен документ целиком.
     free_attempt = used < FREE_LIMIT
+
+    # Дневной потолок: накрутка новыми аккаунтами упирается в него, платные — нет.
+    if free_attempt:
+        spent_today = await free_tokens_today(db)
+        if spent_today >= DAILY_FREE_TOKEN_BUDGET:
+            raise FreeTierPaused(spent_today, DAILY_FREE_TOKEN_BUDGET)
+
     limit = FREE_TEXT_LIMIT if free_attempt else PAID_TEXT_LIMIT
     if len(text) > limit:
         raise TextTooLong(len(text), limit, free_attempt)
@@ -88,8 +117,8 @@ async def humanize_for_user(
     tokens_used = result["tokens_used"]
 
     await db.execute(
-        "INSERT INTO usage (user_id, input_length, tokens_used) VALUES (?, ?, ?)",
-        (user_id, len(text), tokens_used),
+        "INSERT INTO usage (user_id, input_length, tokens_used, kind) VALUES (?, ?, ?, ?)",
+        (user_id, len(text), tokens_used, "free" if free_attempt else "paid"),
     )
 
     free_remaining = None

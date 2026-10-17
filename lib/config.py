@@ -12,6 +12,11 @@ PAID_TEXT_LIMIT = int(os.getenv("PAID_TEXT_LIMIT", "8000"))
 # Анонимный teaser: сколько превью в час разрешено с одного IP, чтобы
 # бесплатную обработку нельзя было крутить скриптом в бесконечном цикле.
 PREVIEW_RATE_LIMIT = int(os.getenv("PREVIEW_RATE_LIMIT", "10"))
+# Дневной потолок бесплатного тира (в токенах). Защищает от накрутки новыми
+# регистрациями: когда за сутки бесплатные попытки съели больше — они ставятся
+# на паузу, а платный тир (токены/подписка) продолжает работать.
+# 2 млн токенов ≈ 170–340 ₽ себестоимости в зависимости от peak/off-peak.
+DAILY_FREE_TOKEN_BUDGET = int(os.getenv("DAILY_FREE_TOKEN_BUDGET", "2000000"))
 PRO_PRICE_RUB = int(os.getenv("PRO_PRICE_RUB", "490"))
 PRO_TOKENS = int(os.getenv("PRO_TOKENS", "100000"))
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")

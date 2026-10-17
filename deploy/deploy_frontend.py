@@ -30,11 +30,14 @@ if not PASSWORD:
 FRONTEND = os.path.join(BASE, "frontend")
 OUT = os.path.join(FRONTEND, "out")
 NGINX_CONF = os.path.join(BASE, "deploy", "nginx-homotext.conf")
+NGINX_LIMITS = os.path.join(BASE, "deploy", "nginx-limits.conf")
 TARBALL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend-out.tar.gz")
 REMOTE_TAR = "/tmp/frontend-out.tar.gz"
 REMOTE_STAGE = "/opt/homotext/frontend.new"
 REMOTE_LIVE = "/opt/homotext/frontend"
 REMOTE_CONF = "/etc/nginx/sites-available/homotext"
+# Зоны limit_req живут в http-контексте → отдельный файл в conf.d.
+REMOTE_LIMITS = "/etc/nginx/conf.d/homotext-limits.conf"
 
 # Маршруты для финальной проверки: (путь, ожидаемый HTTP-код, ожидаемый lang)
 LIVE_CHECKS = [
@@ -176,7 +179,9 @@ if __name__ == "__main__":
             sys.exit(f"STAGING FAILED: {err[:400]}")
         print("staging OK")
 
-        # 2. конфиг nginx + проверка синтаксиса ДО подмены
+        # 2. конфиг nginx + проверка синтаксиса ДО подмены.
+        #    Сначала зоны лимитов (conf.d), затем server-блок, который их использует.
+        sftp_put_with_retry(c, NGINX_LIMITS, REMOTE_LIMITS)
         sftp_put_with_retry(c, NGINX_CONF, REMOTE_CONF)
         code, out, err = run(c, "nginx -t 2>&1")
         print(out or err)

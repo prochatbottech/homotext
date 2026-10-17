@@ -112,3 +112,70 @@ async def test_tone_is_passed_to_model(db, make_user, monkeypatch):
 
     await core.humanize_for_user(db, uid, "текст", "student", extra="сделай суше")
     assert seen["extra"] == "сделай суше"
+
+# ── Дневной потолок бесплатного тира ──────────────────────────────────────
+
+
+async def test_free_budget_pauses_free_tier(db, make_user, patch_humanize, monkeypatch):
+    monkeypatch.setattr(core, "DAILY_FREE_TOKEN_BUDGET", 100)
+    patch_humanize(tokens_used=100)
+    uid = await make_user(balance=0)
+    await db.execute(
+        "INSERT INTO usage (user_id, input_length, tokens_used, kind) VALUES (?, ?, ?, ?)",
+        (uid, 10, 100, "free"),
+    )
+    await db.commit()
+
+    with pytest.raises(core.FreeTierPaused):
+        await core.humanize_for_user(db, uid, "текст", "student")
+
+
+async def test_paid_tier_ignores_free_budget(db, make_user, add_usage, patch_humanize, monkeypatch):
+    monkeypatch.setattr(core, "DAILY_FREE_TOKEN_BUDGET", 100)
+    patch_humanize(tokens_used=50)
+    uid = await make_user(balance=1000)
+    await add_usage(uid, FREE_LIMIT)
+    await db.execute(
+        "INSERT INTO usage (user_id, input_length, tokens_used, kind) VALUES (?, ?, ?, ?)",
+        (uid, 10, 9999, "free"),
+    )
+    await db.commit()
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+    assert result["tokens_balance"] == 950  # платный тир не упирается в потолок
+
+
+async def test_free_tokens_today_counts_only_free(db, make_user):
+    uid = await make_user(balance=0)
+    for kind, tokens in (("free", 100), ("free", 50), ("paid", 999), (None, 777)):
+        await db.execute(
+            "INSERT INTO usage (user_id, input_length, tokens_used, kind) VALUES (?, ?, ?, ?)",
+            (uid, 10, tokens, kind),
+        )
+    await db.commit()
+    assert await core.free_tokens_today(db) == 150
+
+
+async def test_free_attempt_is_recorded_as_free(db, make_user, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0)
+
+    await core.humanize_for_user(db, uid, "текст", "student")
+    await db.commit()
+
+    cursor = await db.execute("SELECT kind FROM usage WHERE user_id = ?", (uid,))
+    assert (await cursor.fetchone())["kind"] == "free"
+
+
+async def test_paid_attempt_is_recorded_as_paid(db, make_user, add_usage, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=1000)
+    await add_usage(uid, FREE_LIMIT)
+
+    await core.humanize_for_user(db, uid, "текст", "student")
+    await db.commit()
+
+    cursor = await db.execute(
+        "SELECT kind FROM usage WHERE user_id = ? ORDER BY id DESC LIMIT 1", (uid,)
+    )
+    assert (await cursor.fetchone())["kind"] == "paid"

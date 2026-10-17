@@ -120,6 +120,10 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "humanize.progress": "⏳ Очеловечиваю...",
         "humanize.cooldown": "⏳ Не так быстро — попробуй через пару секунд.",
+        "humanize.paused": (
+            "⏸ Бесплатные попытки временно приостановлены — дневной лимит сервиса.\n"
+            "💎 Тариф работает: купи пакет токенов — /buy"
+        ),
         "humanize.limitExceeded": (
             "🔒 Бесплатный лимит исчерпан ({free}/{free}), токенов нет.\n"
             "💎 Купи пакет токенов — /buy"
@@ -242,6 +246,10 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "humanize.progress": "⏳ Humanizing...",
         "humanize.cooldown": "⏳ Not so fast — try again in a couple of seconds.",
+        "humanize.paused": (
+            "⏸ Free runs are paused for today — the service's daily limit.\n"
+            "💎 Paid plans still work: buy a token pack — /buy"
+        ),
         "humanize.limitExceeded": (
             "🔒 Free limit is over ({free}/{free}) and there are no tokens.\n"
             "💎 Buy a token pack — /buy"
@@ -363,6 +371,10 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "humanize.progress": "⏳ Humanizando...",
         "humanize.cooldown": "⏳ No tan rápido — inténtalo en un par de segundos.",
+        "humanize.paused": (
+            "⏸ Las pasadas gratis están en pausa por hoy — límite diario del servicio.\n"
+            "💎 El plan de pago sigue funcionando: compra un paquete — /buy"
+        ),
         "humanize.limitExceeded": (
             "🔒 Se agotó el límite gratis ({free}/{free}) y no hay tokens.\n"
             "💎 Compra un paquete de tokens — /buy"
@@ -484,6 +496,10 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "humanize.progress": "⏳ Humanizando...",
         "humanize.cooldown": "⏳ Calma — tente de novo em alguns segundos.",
+        "humanize.paused": (
+            "⏸ As execuções grátis estão pausadas por hoje — limite diário do serviço.\n"
+            "💎 O plano pago continua funcionando: compre um pacote — /buy"
+        ),
         "humanize.limitExceeded": (
             "🔒 O limite grátis acabou ({free}/{free}) e não há tokens.\n"
             "💎 Compre um pacote de tokens — /buy"

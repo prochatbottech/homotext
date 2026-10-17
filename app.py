@@ -19,15 +19,19 @@ from lib.core import (
     get_balance,
     humanize_for_user,
     credit_tokens,
+    free_tokens_today,
     LimitExceeded,
+    FreeTierPaused,
     TextTooLong,
 )
 from lib.database import get_db, init_db
+from lib.disposable_email import is_disposable
 from lib.config import (
     FREE_LIMIT,
     FREE_TEXT_LIMIT,
     PAID_TEXT_LIMIT,
     PREVIEW_RATE_LIMIT,
+    DAILY_FREE_TOKEN_BUDGET,
     ALL_PACKS,
     TOKEN_PACKS,
     PRO_TOKENS,
@@ -247,6 +251,11 @@ async def api_register(req: RegisterRequest):
     email = req.email.strip().lower()
     if not EMAIL_RE.match(email):
         raise HTTPException(status_code=400, detail="Некорректный email")
+    if is_disposable(email):
+        raise HTTPException(
+            status_code=400,
+            detail="Одноразовые почты не принимаются — укажите постоянный email.",
+        )
     db = await get_db()
     try:
         cursor = await db.execute("SELECT id, email_verified FROM users WHERE email = ?", (email,))
@@ -776,6 +785,12 @@ async def api_humanize(req: HumanizeRequest, request: Request):
                 status_code=402,
                 detail="Лимит исчерпан. Купите пакет токенов.",
             )
+        except FreeTierPaused:
+            raise HTTPException(
+                status_code=503,
+                detail="Бесплатные попытки временно приостановлены — дневной лимит сервиса. "
+                "Тариф работает: купите пакет токенов.",
+            )
         except TextTooLong as e:
             if e.free:
                 detail = (
@@ -892,9 +907,18 @@ async def api_reveal_preview(
         if used >= FREE_LIMIT and balance <= 0:
             raise HTTPException(status_code=402, detail="Лимит исчерпан. Купите пакет токенов.")
 
+        kind = "free" if used < FREE_LIMIT else "paid"
+        if kind == "free":
+            spent_today = await free_tokens_today(db)
+            if spent_today >= DAILY_FREE_TOKEN_BUDGET:
+                raise HTTPException(
+                    status_code=503,
+                    detail="Бесплатные попытки временно приостановлены — дневной лимит сервиса.",
+                )
+
         await db.execute(
-            "INSERT INTO usage (user_id, input_length, tokens_used) VALUES (?, ?, ?)",
-            (user_id, preview["input_length"], preview["tokens_used"]),
+            "INSERT INTO usage (user_id, input_length, tokens_used, kind) VALUES (?, ?, ?, ?)",
+            (user_id, preview["input_length"], preview["tokens_used"], kind),
         )
 
         free_remaining = None

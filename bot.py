@@ -32,6 +32,7 @@ from lib.core import (
     get_balance,
     humanize_for_user,
     LimitExceeded,
+    FreeTierPaused,
     TextTooLong,
 )
 from lib.database import get_db, init_db
@@ -437,6 +438,10 @@ async def process_humanize(
             await context.bot.send_message(
                 chat_id, t(lang, "humanize.limitExceeded", free=FREE_LIMIT)
             )
+            return
+        except FreeTierPaused:
+            await msg.delete()
+            await context.bot.send_message(chat_id, t(lang, "humanize.paused"))
             return
         except TextTooLong as e:
             await msg.delete()

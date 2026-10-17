@@ -2,6 +2,8 @@ import aiosqlite
 import os
 import secrets
 
+from lib.config import FREE_LIMIT
+
 DB_PATH = os.path.join(os.path.dirname(__file__), "..", "homotext.db")
 
 
@@ -45,6 +47,7 @@ async def init_db():
             user_id TEXT NOT NULL,
             input_length INTEGER NOT NULL,
             tokens_used INTEGER NOT NULL,
+            kind TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
@@ -112,6 +115,22 @@ async def init_db():
         await db.execute("ALTER TABLE subscriptions ADD COLUMN payment_method_id TEXT")
     if sub_cols and "retry_count" not in sub_cols:
         await db.execute("ALTER TABLE subscriptions ADD COLUMN retry_count INTEGER NOT NULL DEFAULT 0")
+
+    # Тип запроса в usage: бесплатная попытка или оплаченная. Нужен для дневного
+    # потолка бесплатного тира — иначе накрутку не отличить от оплаченных прогонов.
+    cursor = await db.execute("PRAGMA table_info(usage)")
+    usage_cols = [row[1] for row in await cursor.fetchall()]
+    if usage_cols and "kind" not in usage_cols:
+        await db.execute("ALTER TABLE usage ADD COLUMN kind TEXT")
+        # Бэкфилл: первые FREE_LIMIT записей каждого пользователя — бесплатные.
+        await db.execute(
+            f"""UPDATE usage SET kind = CASE WHEN id IN (
+                    SELECT id FROM (
+                        SELECT id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY id) AS rn
+                        FROM usage
+                    ) WHERE rn <= {FREE_LIMIT}
+                ) THEN 'free' ELSE 'paid' END"""
+        )
 
     # Идемпотентность webhook: payment_id уже обработанных платежей.
     await db.execute("""

@@ -29,6 +29,7 @@ store/
 # Остальные скрипты содержат захардкоженный пароль root — им в репозиторий нельзя.
 deploy/*
 !deploy/nginx-homotext.conf
+!deploy/nginx-limits.conf
 !deploy/deploy_backend_full.py
 !deploy/deploy_frontend.py
 !deploy/backup_db.sh
