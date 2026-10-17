@@ -37,7 +37,8 @@ Web App (`/miniapp`) с общим аккаунтом и балансом.
 сквозным тестом.
 
 **Auth**: email+пароль (код подтверждения по SMTP), Telegram (Login Widget + Mini App),
-Яндекс OAuth (login / register / link), объединение аккаунтов.
+Яндекс OAuth (login / register / link), Google OAuth (для en/es/pt — вместо Яндекса),
+объединение аккаунтов.
 
 **Прочее**: расширение Chrome MV3, админка `/admin`, партнёрка 2 уровня (20% L1 / 10% L2),
 кабинет с подпиской и докупкой токенов, анонимное демо через teaser/gate
