@@ -1,0 +1,114 @@
+"""Сервисный слой: учёт бесплатных попыток, лимиты длины и списание токенов.
+
+Модель не вызывается — `lib.core.humanize` подменяется заглушкой, поэтому
+тесты быстрые и не ходят в сеть.
+"""
+
+import pytest
+
+from lib import core
+from lib.config import FREE_LIMIT, FREE_TEXT_LIMIT, PAID_TEXT_LIMIT
+
+
+@pytest.fixture
+def patch_humanize(monkeypatch):
+    """Заглушка модели: возвращает заданный ответ и число токенов."""
+
+    def _patch(tokens_used: int = 100, text: str = "живой текст"):
+        async def _fake(text_in, passes=2, style="student", extra=None):
+            return {"humanized": text, "tokens_used": tokens_used, "style": "Студенческий"}
+
+        monkeypatch.setattr(core, "humanize", _fake)
+        monkeypatch.setattr(core, "count_changes", lambda original, humanized: 3)
+
+    return _patch
+
+
+async def test_free_attempt_counts_down(db, make_user, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0)
+
+    result = await core.humanize_for_user(db, uid, "короткий текст", "student")
+    await db.commit()
+
+    assert result["free_remaining"] == FREE_LIMIT - 1
+    assert result["tokens_balance"] is None
+    assert await core.get_usage(db, uid) == 1
+
+
+async def test_last_free_attempt_reaches_zero(db, make_user, add_usage, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0)
+    await add_usage(uid, FREE_LIMIT - 1)
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+    assert result["free_remaining"] == 0
+
+
+async def test_limit_exceeded_without_tokens(db, make_user, add_usage, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0)
+    await add_usage(uid, FREE_LIMIT)
+
+    with pytest.raises(core.LimitExceeded):
+        await core.humanize_for_user(db, uid, "текст", "student")
+
+
+async def test_free_attempt_rejects_long_text(db, make_user, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0)
+
+    with pytest.raises(core.TextTooLong) as exc:
+        await core.humanize_for_user(db, uid, "а" * (FREE_TEXT_LIMIT + 1), "student")
+    assert exc.value.free is True
+    assert exc.value.limit == FREE_TEXT_LIMIT
+    # Неудачная попытка не должна тратить бесплатную.
+    assert await core.get_usage(db, uid) == 0
+
+
+async def test_paid_attempt_deducts_tokens(db, make_user, add_usage, patch_humanize):
+    patch_humanize(tokens_used=100)
+    uid = await make_user(balance=1000)
+    await add_usage(uid, FREE_LIMIT)
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+    await db.commit()
+
+    assert result["tokens_balance"] == 900
+    assert result["free_remaining"] is None
+    assert await core.get_balance(db, uid) == 900
+
+
+async def test_paid_attempt_rejects_too_long_text(db, make_user, add_usage, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=1000)
+    await add_usage(uid, FREE_LIMIT)
+
+    with pytest.raises(core.TextTooLong) as exc:
+        await core.humanize_for_user(db, uid, "а" * (PAID_TEXT_LIMIT + 1), "student")
+    assert exc.value.free is False
+    assert exc.value.limit == PAID_TEXT_LIMIT
+
+
+async def test_balance_never_goes_negative(db, make_user, add_usage, patch_humanize):
+    patch_humanize(tokens_used=500)
+    uid = await make_user(balance=200)
+    await add_usage(uid, FREE_LIMIT)
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+    assert result["tokens_balance"] == 0
+
+
+async def test_tone_is_passed_to_model(db, make_user, monkeypatch):
+    seen = {}
+
+    async def _fake(text_in, passes=2, style="student", extra=None):
+        seen["extra"] = extra
+        return {"humanized": "ок", "tokens_used": 10, "style": "x"}
+
+    monkeypatch.setattr(core, "humanize", _fake)
+    monkeypatch.setattr(core, "count_changes", lambda o, h: 1)
+    uid = await make_user(balance=0)
+
+    await core.humanize_for_user(db, uid, "текст", "student", extra="сделай суше")
+    assert seen["extra"] == "сделай суше"
