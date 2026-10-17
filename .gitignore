@@ -12,6 +12,8 @@ frontend/node_modules/
 
 # Бэкапы и временные каталоги
 _backup_*/
+# Локальные копии серверных бэкапов: внутри архивов .env с секретами.
+backups/
 .playwright-cli/
 .deploy_snapshot/
 
@@ -29,6 +31,8 @@ deploy/*
 !deploy/nginx-homotext.conf
 !deploy/deploy_backend_full.py
 !deploy/deploy_frontend.py
+!deploy/backup_db.sh
+!deploy/backup_pull.py
 !deploy/homotext-api.service
 !deploy/homotext-bot.service
 !deploy/setup_server.sh
