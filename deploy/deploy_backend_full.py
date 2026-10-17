@@ -1,10 +1,13 @@
 # -*- coding: utf-8 -*-
 """Полный деплой бэкенда: app.py, bot.py и ВСЕ lib/*.py с py_compile и рестартом обоих сервисов.
 
+Перед деплоем прогоняются тесты (`python -m pytest -q`): если они красные,
+скрипт останавливается и сервер не трогает. Аварийный обход — `--skip-tests`.
+
 (Старый deploy_api.py возил только app.py/auth.py/yandexgpt.py — из-за него
 Фазы 4-5 (yandex oauth, orders) так и не попали на сервер.)
 """
-import paramiko, sys, time, hashlib, os
+import paramiko, sys, time, hashlib, os, subprocess
 from dotenv import load_dotenv
 
 # Корень проекта — от расположения скрипта (deploy/ лежит внутри homotext/),
@@ -82,7 +85,34 @@ def upload(c, local, remote):
         sys.exit("MD5 MISMATCH — deploy прерван")
 
 
+def run_tests() -> None:
+    """Гейт: деплой не начинается, пока тесты красные."""
+    print("--- тесты (гейт перед деплоем) ---")
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q"],
+        cwd=BASE,
+        capture_output=True,
+        text=True,
+    )
+    if "No module named pytest" in (result.stderr or ""):
+        sys.exit("pytest не установлен: pip install -r requirements-dev.txt")
+
+    lines = [line for line in (result.stdout or "").splitlines() if line.strip()]
+    if result.returncode == 0:
+        print(lines[-1] if lines else "тесты зелёные")
+        return
+
+    # Красные тесты: показываем хвост вывода, чтобы сразу было видно, что упало.
+    print("\n".join(lines[-15:]) if lines else (result.stderr or "")[-800:])
+    sys.exit("ТЕСТЫ КРАСНЫЕ — деплой прерван (обойти: --skip-tests)")
+
+
 if __name__ == "__main__":
+    if "--skip-tests" in sys.argv:
+        print("⚠️  Тесты пропущены (--skip-tests) — гейт отключён вручную")
+    else:
+        run_tests()
+
     c = connect()
     try:
         code, out, _ = run(c, "cp /opt/homotext/app.py /opt/homotext/app.py.bak-phase45 && cp /opt/homotext/bot.py /opt/homotext/bot.py.bak-phase45 && echo BAK_OK")
