@@ -132,6 +132,13 @@ const pt: Dictionary = {
   "demo.freeRequiresLogin": "As execuções grátis liberam após vincular Telegram ou Yandex na sua conta.",
 
   // ─── Preços ─────────────────────────────────────────────────────────────
+  // ─── Programa de parceiros (página) ─────────────────────────────────────
+  "partner.title": "Programa de parceiros",
+  "partner.soon": "Em breve",
+  "partner.soonText":
+    "O programa abrirá para usuários internacionais em breve — estamos configurando os pagamentos de recompensas.",
+  "partner.backHome": "Voltar ao início",
+
   "pricing.badge": "Assinatura",
   "pricing.period": "mês",
   "pricing.pack.pro": "Assinatura Pro",

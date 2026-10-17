@@ -132,6 +132,13 @@ const en: Dictionary = {
   "demo.freeRequiresLogin": "Free runs unlock after you link Telegram or Yandex in your account.",
 
   // ─── Pricing ────────────────────────────────────────────────────────────
+  // ─── Partner program (page) ─────────────────────────────────────────────
+  "partner.title": "Partner program",
+  "partner.soon": "Soon",
+  "partner.soonText":
+    "The program will open for international users soon — we're setting up reward payouts.",
+  "partner.backHome": "Back home",
+
   "pricing.badge": "Subscription",
   "pricing.period": "month",
   "pricing.pack.pro": "Pro subscription",

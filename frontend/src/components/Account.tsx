@@ -358,47 +358,60 @@ export default function Account({
           <div className="text-left space-y-2 border-t border-zinc-100 dark:border-zinc-800 pt-3">
             <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
               {t("account.affiliate")}
+              {international && (
+                <span className="ml-2 text-[10px] uppercase tracking-wide text-accent-text">
+                  {t("partner.soon")}
+                </span>
+              )}
             </p>
-            <div className="flex items-center gap-2">
-              <input
-                readOnly
-                value={affiliate.referral_link}
-                className="flex-1 px-2 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 truncate"
-              />
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(affiliate.referral_link)
-                  setCopied(true)
-                  setTimeout(() => setCopied(false), 1500)
-                }}
-                className="shrink-0 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
-              >
-                {copied ? "✓" : t("account.copy")}
-              </button>
-            </div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-0.5">
-              <div>
-                {t("account.referrals", {
-                  l1: affiliate.referrals_l1,
-                  l2: affiliate.referrals_l2,
-                })}
-              </div>
-              <div>
-                {t("account.earned", {
-                  earned: affiliate.earned_total,
-                  unpaid: affiliate.balance_unpaid,
-                })}
-              </div>
-            </div>
-            <p className="text-[10px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
-              {t("account.affiliateNote")}
-            </p>
-            <a
-              href={href("/partner")}
-              className="block text-xs font-semibold text-accent hover:text-accent-hover"
-            >
-              {t("account.openPartner")}
-            </a>
+            {international ? (
+              <p className="text-[11px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
+                {t("partner.soonText")}
+              </p>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  <input
+                    readOnly
+                    value={affiliate.referral_link}
+                    className="flex-1 px-2 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 truncate"
+                  />
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(affiliate.referral_link)
+                      setCopied(true)
+                      setTimeout(() => setCopied(false), 1500)
+                    }}
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                  >
+                    {copied ? "✓" : t("account.copy")}
+                  </button>
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-0.5">
+                  <div>
+                    {t("account.referrals", {
+                      l1: affiliate.referrals_l1,
+                      l2: affiliate.referrals_l2,
+                    })}
+                  </div>
+                  <div>
+                    {t("account.earned", {
+                      earned: affiliate.earned_total,
+                      unpaid: affiliate.balance_unpaid,
+                    })}
+                  </div>
+                </div>
+                <p className="text-[10px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
+                  {t("account.affiliateNote")}
+                </p>
+                <a
+                  href={href("/partner")}
+                  className="block text-xs font-semibold text-accent hover:text-accent-hover"
+                >
+                  {t("account.openPartner")}
+                </a>
+              </>
+            )}
           </div>
         )}
 

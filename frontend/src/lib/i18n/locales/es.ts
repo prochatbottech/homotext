@@ -132,6 +132,13 @@ const es: Dictionary = {
   "demo.freeRequiresLogin": "Las pasadas gratis se abren al vincular Telegram o Yandex en tu cuenta.",
 
   // ─── Precios ────────────────────────────────────────────────────────────
+  // ─── Programa de socios (página) ────────────────────────────────────────
+  "partner.title": "Programa de socios",
+  "partner.soon": "Pronto",
+  "partner.soonText":
+    "El programa se abrirá para usuarios internacionales pronto — estamos configurando los pagos de recompensas.",
+  "partner.backHome": "Volver al inicio",
+
   "pricing.badge": "Suscripción",
   "pricing.period": "mes",
   "pricing.pack.pro": "Suscripción Pro",

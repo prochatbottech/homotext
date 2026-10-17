@@ -3,14 +3,23 @@
 import { useEffect, useState } from "react"
 import { getToken } from "@/lib/auth"
 import { fetchAffiliate, AffiliateStats } from "@/lib/affiliate"
+import { useI18n } from "@/components/LocaleProvider"
 
 export default function PartnerDashboard() {
+  const { locale, t, href } = useI18n()
+  // Партнёрка открыта только в RU. Для иностранных локалей — «Скоро»:
+  // нужно решить, как выплачивать вознаграждение за рубеж.
+  const enabled = locale === "ru"
   const [loggedIn, setLoggedIn] = useState(false)
   const [affiliate, setAffiliate] = useState<AffiliateStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false)
+      return
+    }
     if (!getToken()) {
       setLoggedIn(false)
       setLoading(false)
@@ -21,13 +30,35 @@ export default function PartnerDashboard() {
       .then(setAffiliate)
       .catch(() => {})
       .finally(() => setLoading(false))
-  }, [])
+  }, [enabled])
 
   const copy = () => {
     if (!affiliate) return
     navigator.clipboard.writeText(affiliate.referral_link)
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
+  }
+
+  if (!enabled) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-4">
+        <span className="inline-block px-3 py-1 rounded-full bg-accent-soft text-accent-text text-xs font-bold uppercase tracking-wide">
+          {t("partner.soon")}
+        </span>
+        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+          {t("partner.title")}
+        </h1>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
+          {t("partner.soonText")}
+        </p>
+        <a
+          href={href("/")}
+          className="inline-block px-6 py-3 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors"
+        >
+          {t("partner.backHome")}
+        </a>
+      </div>
+    )
   }
 
   if (loading) {
@@ -54,6 +85,9 @@ export default function PartnerDashboard() {
         >
           Войти на главной
         </a>
+        <div className="mt-10 text-left">
+          <PayoutsNotice />
+        </div>
       </div>
     )
   }
@@ -154,9 +188,27 @@ export default function PartnerDashboard() {
         <p>1. Поделись своей реферальной ссылкой.</p>
         <p>2. Покупатель по ссылке получает скидку 20% на пакет токенов.</p>
         <p>3. Ты получаешь 20% с его покупок и 10% с покупок тех, кого привёл он.</p>
-        <p>4. Выплаты производятся вручную — напиши нам на svjatoslav0312@gmail.com.</p>
+        <p>4. Вознаграждение копится на балансе и выплачивается вручную.</p>
       </section>
+
+      {/* Выплаты (RU) */}
+      <PayoutsNotice />
     </div>
+  )
+}
+
+/** Условия выплат — показываем и гостю, и партнёру (важно до регистрации). */
+function PayoutsNotice() {
+  return (
+    <section className="p-5 rounded-2xl border border-accent-border bg-accent-soft/40 space-y-1.5">
+      <h2 className="font-bold text-zinc-900 dark:text-zinc-100">Выплаты</h2>
+      <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+        Вознаграждение выплачивается на реквизиты <b>самозанятого, ИП или ООО</b>.
+      </p>
+      <p className="text-xs text-zinc-400 dark:text-zinc-500 leading-relaxed">
+        Выплаты производятся вручную — напиши на svjatoslav0312@gmail.com, согласуем детали.
+      </p>
+    </section>
   )
 }
 

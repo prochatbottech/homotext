@@ -81,6 +81,11 @@ export default function Landing() {
             className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
           >
             {t("footer.partners")}
+            {locale !== "ru" && (
+              <span className="ml-1 text-[10px] uppercase tracking-wide text-accent-text">
+                {t("partner.soon")}
+              </span>
+            )}
           </a>
           <a
             href={href("/requisites")}
