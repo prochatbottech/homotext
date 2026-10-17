@@ -39,7 +39,7 @@ const en: Dictionary = {
   "landing.pricingPrice": "{price}/month",
   "landing.pricingTail": " — 100,000 tokens, and unused tokens carry over.",
   "landing.tokenNote":
-    "Billing follows text volume: about 1 token per character. 100,000 tokens is roughly 30 runs on a 3,000-character text. A free run is shorter — up to 1,500 characters.",
+    "Billing follows text volume: about 1 token per character. 100,000 tokens is roughly 30 runs on a 3,000-character text. A free run is shorter — up to 1,500 characters. Free runs require signing in via Telegram or Yandex.",
 
   // ─── FAQ (visible block and FAQPage markup) ─────────────────────────────
   "faq.title": "Frequently asked questions",
@@ -125,7 +125,7 @@ const en: Dictionary = {
   "demo.copied": "Copied",
   "demo.teaserTitle": "Your text is ready!",
   "demo.teaserHint":
-    "Sign up to see the result. As a gift, you get 5 free runs.",
+    "Sign up to see the result. After signing in via Telegram or Yandex you get 5 free runs as a gift.",
   "demo.teaserButton": "Sign up",
   "demo.limitHint": "Up to {n} characters per run.",
   "demo.freeLimitHint": "Free runs left: {left}. Up to {n} characters per run.",

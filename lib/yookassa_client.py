@@ -2,7 +2,6 @@ import os
 import uuid
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
-import httpx
 from yookassa import Configuration, Payment
 from yookassa.domain.notification import WebhookNotification
 from lib.config import (
@@ -15,6 +14,7 @@ from lib.config import (
 )
 from lib.database import get_db
 from lib.orders import mark_order_paid
+from lib.telegram_send import send_message
 
 load_dotenv()
 
@@ -42,14 +42,8 @@ async def notify_user(user_id: str, text: str) -> None:
         await db.close()
     if not row or not row["telegram_id"]:
         return
-    try:
-        async with httpx.AsyncClient(timeout=10) as client:
-            await client.post(
-                f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
-                json={"chat_id": row["telegram_id"], "text": text},
-            )
-    except Exception:
-        pass  # уведомление не критично для платёжного потока
+    # Через общий транспорт: прямой api.telegram.org с сервера недоступен.
+    await send_message(row["telegram_id"], text)
 
 
 def create_payment(

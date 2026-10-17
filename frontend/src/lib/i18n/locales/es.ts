@@ -39,7 +39,7 @@ const es: Dictionary = {
   "landing.pricingPrice": "{price}/mes",
   "landing.pricingTail": " — 100 000 tokens, y los no usados se acumulan.",
   "landing.tokenNote":
-    "La facturación va por volumen de texto: aproximadamente 1 token por carácter. 100 000 tokens son unas 30 pasadas sobre un texto de 3000 caracteres. La pasada gratuita es más corta: hasta 1500 caracteres.",
+    "La facturación va por volumen de texto: aproximadamente 1 token por carácter. 100 000 tokens son unas 30 pasadas sobre un texto de 3000 caracteres. La pasada gratuita es más corta: hasta 1500 caracteres. Las pasadas gratis requieren entrar con Telegram o Yandex.",
 
   // ─── FAQ (bloque visible y marcado FAQPage) ─────────────────────────────
   "faq.title": "Preguntas frecuentes",
@@ -125,7 +125,7 @@ const es: Dictionary = {
   "demo.copied": "Copiado",
   "demo.teaserTitle": "¡Tu texto está listo!",
   "demo.teaserHint":
-    "Regístrate para ver el resultado. De regalo, obtienes 5 usos gratis.",
+    "Regístrate para ver el resultado. Tras entrar con Telegram o Yandex obtienes 5 pasadas gratis de regalo.",
   "demo.teaserButton": "Registrarse",
   "demo.limitHint": "Hasta {n} caracteres por pasada.",
   "demo.freeLimitHint": "Pasadas gratis restantes: {left}. Hasta {n} caracteres por pasada.",

@@ -39,7 +39,7 @@ const pt: Dictionary = {
   "landing.pricingPrice": "{price}/mês",
   "landing.pricingTail": " — 100.000 tokens, e os não usados se acumulam.",
   "landing.tokenNote":
-    "A cobrança é por volume de texto: cerca de 1 token por caractere. 100.000 tokens equivalem a umas 30 execuções num texto de 3.000 caracteres. A execução grátis é mais curta: até 1.500 caracteres.",
+    "A cobrança é por volume de texto: cerca de 1 token por caractere. 100.000 tokens equivalem a umas 30 execuções num texto de 3.000 caracteres. A execução grátis é mais curta: até 1.500 caracteres. As execuções grátis exigem entrar com Telegram ou Yandex.",
 
   // ─── FAQ (bloco visível e marcação FAQPage) ─────────────────────────────
   "faq.title": "Perguntas frequentes",
@@ -125,7 +125,7 @@ const pt: Dictionary = {
   "demo.copied": "Copiado",
   "demo.teaserTitle": "Seu texto está pronto!",
   "demo.teaserHint":
-    "Cadastre-se para ver o resultado. De presente, você ganha 5 execuções grátis.",
+    "Cadastre-se para ver o resultado. Após entrar com Telegram ou Yandex, você ganha 5 execuções grátis.",
   "demo.teaserButton": "Cadastrar-se",
   "demo.limitHint": "Até {n} caracteres por execução.",
   "demo.freeLimitHint": "Execuções grátis restantes: {left}. Até {n} caracteres por execução.",
