@@ -44,6 +44,9 @@ export default function HumanizeDemo() {
   // поэтому его сообщает бэкенд; до входа действует анонимный лимит teaser'а.
   const [textLimit, setTextLimit] = useState<number>(ANON_TEXT_LIMIT)
   const [freeLeft, setFreeLeft] = useState<number | null>(null)
+  // Бесплатные попытки требуют привязки Telegram/Яндекс — показываем это явно,
+  // иначе «осталось 0» выглядит как исчерпанный лимит.
+  const [freeRequiresLogin, setFreeRequiresLogin] = useState(false)
   // Анонимная обработка: результат спрятан за teaser до входа, preview_id
   // раскрывается через revealPreview после авторизации.
   const [teaser, setTeaser] = useState(false)
@@ -68,12 +71,14 @@ export default function HumanizeDemo() {
     if (!authed) {
       setTextLimit(ANON_TEXT_LIMIT)
       setFreeLeft(null)
+      setFreeRequiresLogin(false)
       return
     }
     fetchSubscriptionStatus()
       .then((s) => {
         setTextLimit(s.text_limit)
         setFreeLeft(s.free_remaining)
+        setFreeRequiresLogin(Boolean(s.free_requires_login))
       })
       .catch(() => {})
   }, [authed])
@@ -243,9 +248,11 @@ export default function HumanizeDemo() {
         {textLimit !== null && (
           <div className="flex items-center justify-between gap-3 text-[11px] text-zinc-400 dark:text-zinc-500">
             <span>
-              {freeLeft
-                ? t("demo.freeLimitHint", { n: n(textLimit), left: n(freeLeft) })
-                : t("demo.limitHint", { n: n(textLimit) })}
+              {freeRequiresLogin
+                ? t("demo.freeRequiresLogin")
+                : freeLeft
+                  ? t("demo.freeLimitHint", { n: n(textLimit), left: n(freeLeft) })
+                  : t("demo.limitHint", { n: n(textLimit) })}
             </span>
             <span className="shrink-0">
               {n(input.length)} / {n(textLimit)}

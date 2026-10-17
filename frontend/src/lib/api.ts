@@ -123,6 +123,8 @@ export type SubscriptionStatus = {
   free_remaining: number
   /** Сколько знаков можно обработать за раз следующей попыткой. */
   text_limit: number
+  /** Бесплатные попытки недоступны, пока не привязан Telegram или Яндекс. */
+  free_requires_login: boolean
 }
 
 export async function createPayment(

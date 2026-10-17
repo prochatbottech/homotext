@@ -129,6 +129,7 @@ const es: Dictionary = {
   "demo.teaserButton": "Registrarse",
   "demo.limitHint": "Hasta {n} caracteres por pasada.",
   "demo.freeLimitHint": "Pasadas gratis restantes: {left}. Hasta {n} caracteres por pasada.",
+  "demo.freeRequiresLogin": "Las pasadas gratis se abren al vincular Telegram o Yandex en tu cuenta.",
 
   // ─── Precios ────────────────────────────────────────────────────────────
   "pricing.badge": "Suscripción",

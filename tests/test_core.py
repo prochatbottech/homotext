@@ -179,3 +179,63 @@ async def test_paid_attempt_is_recorded_as_paid(db, make_user, add_usage, patch_
         "SELECT kind FROM usage WHERE user_id = ? ORDER BY id DESC LIMIT 1", (uid,)
     )
     assert (await cursor.fetchone())["kind"] == "paid"
+
+
+# ── Бесплатные попытки требуют привязки Telegram/Яндекс ──────────────────
+
+
+async def test_free_requires_social_login(db, make_user, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0, social=False)
+
+    with pytest.raises(core.SocialLoginRequired):
+        await core.humanize_for_user(db, uid, "текст", "student")
+
+
+async def test_social_linked_gets_free_attempt(db, make_user, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0, social=True)
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+    assert result["free_remaining"] == FREE_LIMIT - 1
+
+
+async def test_yandex_link_also_unlocks_free(db, make_user, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0, social=False)
+    await db.execute("UPDATE users SET yandex_id = 'ya-1' WHERE id = ?", (uid,))
+    await db.commit()
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+    assert result["free_remaining"] == FREE_LIMIT - 1
+
+
+async def test_unlinked_with_balance_spends_tokens(db, make_user, patch_humanize):
+    """Аккаунт без соцвхода, но с токенами — платит токенами, не блокируется."""
+    patch_humanize(tokens_used=100)
+    uid = await make_user(balance=1000, social=False)
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+    assert result["tokens_balance"] == 900
+
+
+async def test_budget_alert_fires_on_pause(db, make_user, patch_humanize, monkeypatch):
+    monkeypatch.setattr(core, "DAILY_FREE_TOKEN_BUDGET", 10)
+    patch_humanize()
+    calls: list[str] = []
+
+    async def fake_alert(text: str, key: str = "default") -> None:
+        calls.append(key)
+
+    monkeypatch.setattr(core, "alert_admin", fake_alert)
+
+    uid = await make_user(balance=0)
+    await db.execute(
+        "INSERT INTO usage (user_id, input_length, tokens_used, kind) VALUES (?, ?, ?, ?)",
+        (uid, 10, 999, "free"),
+    )
+    await db.commit()
+
+    with pytest.raises(core.FreeTierPaused):
+        await core.humanize_for_user(db, uid, "текст", "student")
+    assert calls == ["free-budget"]

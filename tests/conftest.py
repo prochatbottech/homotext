@@ -28,10 +28,15 @@ def make_user(db):
         user_id: str = "user-1",
         *,
         email: str | None = None,
-        telegram_id: str | None = None,
+        telegram_id: str | None | object = ...,
         balance: int = 0,
         status: str = "free",
+        social: bool = True,
     ) -> str:
+        # По умолчанию аккаунт привязан к Telegram: бесплатные попытки требуют
+        # соцвхода (FREE_TIER_REQUIRES_SOCIAL). social=False — «только email».
+        if telegram_id is ...:
+            telegram_id = f"tg-{user_id}" if social else None
         await db.execute(
             "INSERT INTO users (id, email, telegram_id, referral_code) VALUES (?, ?, ?, ?)",
             (user_id, email, telegram_id, "ref" + user_id[-4:]),

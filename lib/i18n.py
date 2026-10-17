@@ -124,6 +124,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "⏸ Бесплатные попытки временно приостановлены — дневной лимит сервиса.\n"
             "💎 Тариф работает: купи пакет токенов — /buy"
         ),
+        "humanize.socialRequired": (
+            "🔗 Бесплатные попытки — после привязки Telegram или Яндекса.\n"
+            "Это защита от накрутки. Привяжи в аккаунте на homotext.ru — и 5 попыток твои."
+        ),
         "humanize.limitExceeded": (
             "🔒 Бесплатный лимит исчерпан ({free}/{free}), токенов нет.\n"
             "💎 Купи пакет токенов — /buy"
@@ -250,6 +254,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "⏸ Free runs are paused for today — the service's daily limit.\n"
             "💎 Paid plans still work: buy a token pack — /buy"
         ),
+        "humanize.socialRequired": (
+            "🔗 Free runs require a linked Telegram or Yandex account.\n"
+            "It's anti-abuse protection. Link one in your account at homotext.ru — and your 5 runs are yours."
+        ),
         "humanize.limitExceeded": (
             "🔒 Free limit is over ({free}/{free}) and there are no tokens.\n"
             "💎 Buy a token pack — /buy"
@@ -375,6 +383,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "⏸ Las pasadas gratis están en pausa por hoy — límite diario del servicio.\n"
             "💎 El plan de pago sigue funcionando: compra un paquete — /buy"
         ),
+        "humanize.socialRequired": (
+            "🔗 Las pasadas gratis requieren una cuenta de Telegram o Yandex vinculada.\n"
+            "Es protección antabuso. Vincúlala en tu cuenta en homotext.ru — y tus 5 pasadas son tuyas."
+        ),
         "humanize.limitExceeded": (
             "🔒 Se agotó el límite gratis ({free}/{free}) y no hay tokens.\n"
             "💎 Compra un paquete de tokens — /buy"
@@ -499,6 +511,10 @@ STRINGS: dict[str, dict[str, str]] = {
         "humanize.paused": (
             "⏸ As execuções grátis estão pausadas por hoje — limite diário do serviço.\n"
             "💎 O plano pago continua funcionando: compre um pacote — /buy"
+        ),
+        "humanize.socialRequired": (
+            "🔗 As execuções grátis exigem uma conta de Telegram ou Yandex vinculada.\n"
+            "É proteção antabuso. Vincule na sua conta em homotext.ru — e as 5 execuções são suas."
         ),
         "humanize.limitExceeded": (
             "🔒 O limite grátis acabou ({free}/{free}) e não há tokens.\n"

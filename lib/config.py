@@ -17,6 +17,12 @@ PREVIEW_RATE_LIMIT = int(os.getenv("PREVIEW_RATE_LIMIT", "10"))
 # на паузу, а платный тир (токены/подписка) продолжает работать.
 # 2 млн токенов ≈ 170–340 ₽ себестоимости в зависимости от peak/off-peak.
 DAILY_FREE_TOKEN_BUDGET = int(os.getenv("DAILY_FREE_TOKEN_BUDGET", "2000000"))
+# Бесплатные попытки только у аккаунтов с привязанным Telegram или Яндексом.
+# Причина: фермить соцаккаунты кратно дороже, чем одноразовые почты. Аккаунт
+# с токенами/подпиской работает всегда — правило ограничивает только «бесплатно».
+FREE_TIER_REQUIRES_SOCIAL = os.getenv("FREE_TIER_REQUIRES_SOCIAL", "1") == "1"
+# Telegram-id владельца для алертов (срабатывание потолка и т.п.). Пусто — алерты выключены.
+ALERT_TELEGRAM_ID = os.getenv("ALERT_TELEGRAM_ID", "").strip()
 PRO_PRICE_RUB = int(os.getenv("PRO_PRICE_RUB", "490"))
 PRO_TOKENS = int(os.getenv("PRO_TOKENS", "100000"))
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")

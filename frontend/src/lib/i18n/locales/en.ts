@@ -129,6 +129,7 @@ const en: Dictionary = {
   "demo.teaserButton": "Sign up",
   "demo.limitHint": "Up to {n} characters per run.",
   "demo.freeLimitHint": "Free runs left: {left}. Up to {n} characters per run.",
+  "demo.freeRequiresLogin": "Free runs unlock after you link Telegram or Yandex in your account.",
 
   // ─── Pricing ────────────────────────────────────────────────────────────
   "pricing.badge": "Subscription",

@@ -129,6 +129,7 @@ const pt: Dictionary = {
   "demo.teaserButton": "Cadastrar-se",
   "demo.limitHint": "Até {n} caracteres por execução.",
   "demo.freeLimitHint": "Execuções grátis restantes: {left}. Até {n} caracteres por execução.",
+  "demo.freeRequiresLogin": "As execuções grátis liberam após vincular Telegram ou Yandex na sua conta.",
 
   // ─── Preços ─────────────────────────────────────────────────────────────
   "pricing.badge": "Assinatura",

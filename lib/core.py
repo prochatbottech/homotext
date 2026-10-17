@@ -4,9 +4,16 @@
 Это позволяет вызывающему накопить несколько операций в одной транзакции.
 """
 
-from lib.config import FREE_LIMIT, FREE_TEXT_LIMIT, PAID_TEXT_LIMIT, DAILY_FREE_TOKEN_BUDGET
+from lib.config import (
+    FREE_LIMIT,
+    FREE_TEXT_LIMIT,
+    PAID_TEXT_LIMIT,
+    DAILY_FREE_TOKEN_BUDGET,
+    FREE_TIER_REQUIRES_SOCIAL,
+)
 from lib.yandexgpt import humanize, count_changes
 from lib.users import get_or_create_user_by_telegram
+from lib.alerts import alert_admin
 
 
 class LimitExceeded(Exception):
@@ -24,6 +31,14 @@ class FreeTierPaused(Exception):
         self.spent = spent
         self.budget = budget
         super().__init__(f"бесплатный тир за сутки: {spent} из {budget} токенов")
+
+
+class SocialLoginRequired(Exception):
+    """Бесплатные попытки — только с привязанным Telegram или Яндексом.
+
+    Так дешевле защищаться от накрутки: фермить соцаккаунты кратно дороже
+    одноразовых почт. Оплаченные токены и подписка работают независимо.
+    """
 
 
 class TextTooLong(Exception):
@@ -80,6 +95,55 @@ async def free_tokens_today(db) -> int:
     return (await cursor.fetchone())[0]
 
 
+async def has_social_login(db, user_id: str) -> bool:
+    """Привязан ли к аккаунту Telegram или Яндекс."""
+    cursor = await db.execute(
+        "SELECT telegram_id, yandex_id FROM users WHERE id = ?", (user_id,)
+    )
+    row = await cursor.fetchone()
+    if not row:
+        return False
+    return bool(row["telegram_id"]) or bool(row["yandex_id"])
+
+
+async def attempt_kind(db, user_id: str) -> tuple[str, int, int]:
+    """Чем будет оплачена следующая попытка: ('free' | 'paid', used, balance).
+
+    Бросает LimitExceeded, если тратить нечем, и SocialLoginRequired, если
+    бесплатные недоступны ТОЛЬКО из-за отсутствия привязки Telegram/Яндекса —
+    тогда клиент покажет действие, а не «лимит исчерпан».
+    """
+    used = await get_usage(db, user_id)
+    balance = await get_balance(db, user_id)
+    social_ok = (not FREE_TIER_REQUIRES_SOCIAL) or await has_social_login(db, user_id)
+
+    if used < FREE_LIMIT and social_ok:
+        return "free", used, balance
+    if balance > 0:
+        return "paid", used, balance
+    if used < FREE_LIMIT and not social_ok:
+        raise SocialLoginRequired()
+    raise LimitExceeded()
+
+
+async def ensure_free_budget(db) -> None:
+    """Дневной потолок бесплатного тира.
+
+    Бросает FreeTierPaused и раз в сутки уведомляет владельца. Алерт живёт здесь,
+    потому что проверка вызывается на каждый запрос — иначе был бы спам.
+    """
+    spent_today = await free_tokens_today(db)
+    if spent_today < DAILY_FREE_TOKEN_BUDGET:
+        return
+    await alert_admin(
+        "⏸ HomoText: достигнут дневной потолок бесплатного тира — "
+        f"{spent_today:,} из {DAILY_FREE_TOKEN_BUDGET:,} токенов. "
+        "Бесплатные попытки на паузе, платные работают.",
+        key="free-budget",
+    )
+    raise FreeTierPaused(spent_today, DAILY_FREE_TOKEN_BUDGET)
+
+
 async def humanize_for_user(
     db,
     user_id: str,
@@ -94,20 +158,15 @@ async def humanize_for_user(
     Возвращает словарь: humanized / changes_made / tokens_used /
     free_remaining / tokens_balance / style_label.
     """
-    used = await get_usage(db, user_id)
-    balance = await get_balance(db, user_id)
-    if used >= FREE_LIMIT and balance <= 0:
-        raise LimitExceeded()
+    kind, used, balance = await attempt_kind(db, user_id)
 
     # Бесплатная попытка короче платной: она показывает качество на абзаце,
     # но не заменяет покупку тому, кому нужен документ целиком.
-    free_attempt = used < FREE_LIMIT
+    free_attempt = kind == "free"
 
     # Дневной потолок: накрутка новыми аккаунтами упирается в него, платные — нет.
     if free_attempt:
-        spent_today = await free_tokens_today(db)
-        if spent_today >= DAILY_FREE_TOKEN_BUDGET:
-            raise FreeTierPaused(spent_today, DAILY_FREE_TOKEN_BUDGET)
+        await ensure_free_budget(db)
 
     limit = FREE_TEXT_LIMIT if free_attempt else PAID_TEXT_LIMIT
     if len(text) > limit:
@@ -123,7 +182,7 @@ async def humanize_for_user(
 
     free_remaining = None
     new_balance = None
-    if used >= FREE_LIMIT:
+    if kind == "paid":
         new_balance = max(0, balance - tokens_used)
         await db.execute(
             "UPDATE subscriptions SET tokens_balance = ? WHERE user_id = ?",

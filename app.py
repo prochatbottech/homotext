@@ -19,9 +19,12 @@ from lib.core import (
     get_balance,
     humanize_for_user,
     credit_tokens,
-    free_tokens_today,
+    attempt_kind,
+    ensure_free_budget,
+    has_social_login,
     LimitExceeded,
     FreeTierPaused,
+    SocialLoginRequired,
     TextTooLong,
 )
 from lib.database import get_db, init_db
@@ -31,7 +34,7 @@ from lib.config import (
     FREE_TEXT_LIMIT,
     PAID_TEXT_LIMIT,
     PREVIEW_RATE_LIMIT,
-    DAILY_FREE_TOKEN_BUDGET,
+    FREE_TIER_REQUIRES_SOCIAL,
     ALL_PACKS,
     TOKEN_PACKS,
     PRO_TOKENS,
@@ -791,6 +794,12 @@ async def api_humanize(req: HumanizeRequest, request: Request):
                 detail="Бесплатные попытки временно приостановлены — дневной лимит сервиса. "
                 "Тариф работает: купите пакет токенов.",
             )
+        except SocialLoginRequired:
+            raise HTTPException(
+                status_code=403,
+                detail="Бесплатные попытки — после привязки Telegram или Яндекса. "
+                "Привяжите в аккаунте (или купите пакет токенов).",
+            )
         except TextTooLong as e:
             if e.free:
                 detail = (
@@ -904,13 +913,21 @@ async def api_reveal_preview(
                 free_remaining=max(0, FREE_LIMIT - used),
             )
 
-        if used >= FREE_LIMIT and balance <= 0:
+        try:
+            kind, used, balance = await attempt_kind(db, user_id)
+        except SocialLoginRequired:
+            raise HTTPException(
+                status_code=403,
+                detail="Бесплатные попытки — после привязки Telegram или Яндекса. "
+                "Привяжите в аккаунте — результат сразу откроется.",
+            )
+        except LimitExceeded:
             raise HTTPException(status_code=402, detail="Лимит исчерпан. Купите пакет токенов.")
 
-        kind = "free" if used < FREE_LIMIT else "paid"
         if kind == "free":
-            spent_today = await free_tokens_today(db)
-            if spent_today >= DAILY_FREE_TOKEN_BUDGET:
+            try:
+                await ensure_free_budget(db)
+            except FreeTierPaused:
                 raise HTTPException(
                     status_code=503,
                     detail="Бесплатные попытки временно приостановлены — дневной лимит сервиса.",
@@ -923,7 +940,7 @@ async def api_reveal_preview(
 
         free_remaining = None
         new_balance = None
-        if used >= FREE_LIMIT:
+        if kind == "paid":
             new_balance = max(0, balance - preview["tokens_used"])
             await db.execute(
                 "UPDATE subscriptions SET tokens_balance = ? WHERE user_id = ?",
@@ -1198,10 +1215,15 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
         spent = (await cursor.fetchone())[0]
 
         used = await get_usage(db, user_id)
-        free_remaining = max(0, FREE_LIMIT - used)
+        # Бесплатные попытки — только с привязкой Telegram/Яндекс (lib/core.py:
+        # attempt_kind). Иначе клиент обещал бы то, чего сервер не даст.
+        social_ok = (not FREE_TIER_REQUIRES_SOCIAL) or await has_social_login(db, user_id)
+        free_available = used < FREE_LIMIT and social_ok
+        free_remaining = max(0, FREE_LIMIT - used) if social_ok else 0
         # Каким лимитом длины ограничена следующая обработка: бесплатная
         # попытка короче платной (см. lib/core.py).
-        text_limit = FREE_TEXT_LIMIT if used < FREE_LIMIT else PAID_TEXT_LIMIT
+        text_limit = FREE_TEXT_LIMIT if free_available else PAID_TEXT_LIMIT
+        free_requires_login = FREE_TIER_REQUIRES_SOCIAL and not social_ok
 
         if not sub:
             return {
@@ -1215,6 +1237,7 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
                 "spent": spent,
                 "free_remaining": free_remaining,
                 "text_limit": text_limit,
+                "free_requires_login": free_requires_login,
             }
 
         # Подписка активна, пока идёт оплаченный период. После отмены доступ
@@ -1233,6 +1256,7 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
             "spent": spent,
             "free_remaining": free_remaining,
             "text_limit": text_limit,
+            "free_requires_login": free_requires_login,
         }
     finally:
         await db.close()
