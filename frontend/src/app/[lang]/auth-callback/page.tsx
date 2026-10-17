@@ -4,11 +4,18 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { getRef } from "@/lib/affiliate"
 import { useI18n } from "@/components/LocaleProvider"
-import type { TranslationKey } from "@/lib/i18n"
+import {
+  isLocale,
+  localePath,
+  t as translate,
+  type Locale,
+  type TranslationKey,
+} from "@/lib/i18n"
 
 const STATE_KEY = "homotext_oauth_state"
 const MODE_KEY = "homotext_oauth_mode"
 const PROVIDER_KEY = "homotext_oauth_provider"
+const LANG_KEY = "homotext_oauth_lang"
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || ""
 
 type AuthMode = "login" | "register" | "link"
@@ -25,6 +32,10 @@ function parseProvider(value: string | null | undefined): Provider {
   return PROVIDERS.includes(value as Provider) ? (value as Provider) : "yandex"
 }
 
+function parseLocale(value: string | null | undefined): Locale | null {
+  return value && isLocale(value) ? value : null
+}
+
 /** Статус по режиму и провайдеру (привязка упоминает конкретного провайдера). */
 function statusKey(provider: Provider, mode: AuthMode): TranslationKey {
   if (mode === "link") {
@@ -34,7 +45,14 @@ function statusKey(provider: Provider, mode: AuthMode): TranslationKey {
 }
 
 export default function AuthCallbackPage() {
-  const { t, href } = useI18n()
+  const { locale: buildLocale } = useI18n()
+  // Возврат от Google/Яндекса приходит на redirect_uri без языкового префикса,
+  // поэтому nginx отдаёт русскую сборку. Язык старта запоминаем в sessionStorage
+  // и используем его для текстов, чтобы на en/es/pt не мелькал русский.
+  const [lang, setLang] = useState<Locale>(buildLocale)
+  // Тексты показываем только когда язык определён (см. ниже): иначе первый кадр
+  // русской сборки на возврате от OAuth мелькал бы русским на en/es/pt.
+  const [ready, setReady] = useState(false)
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
   const [provider, setProvider] = useState<Provider>("yandex")
@@ -61,6 +79,7 @@ export default function AuthCallbackPage() {
         sessionStorage.setItem(STATE_KEY, fullState)
         sessionStorage.setItem(MODE_KEY, initialMode)
         sessionStorage.setItem(PROVIDER_KEY, urlProvider)
+        sessionStorage.setItem(LANG_KEY, buildLocale)
       } catch {}
       window.location.replace(
         `${API_BASE}/api/${urlProvider}-auth/start?state=${encodeURIComponent(fullState)}`
@@ -71,32 +90,37 @@ export default function AuthCallbackPage() {
     let expected = ""
     let storedMode: string | null = null
     let storedProvider: string | null = null
+    let storedLang: string | null = null
     try {
       expected = sessionStorage.getItem(STATE_KEY) || ""
       storedMode = sessionStorage.getItem(MODE_KEY)
       storedProvider = sessionStorage.getItem(PROVIDER_KEY)
+      storedLang = sessionStorage.getItem(LANG_KEY)
     } catch {}
+
+    // Язык старта переживает редирект; иначе берём язык сборки этой страницы.
+    const activeLang = parseLocale(storedLang) ?? buildLocale
+    setLang(activeLang)
+    setReady(true)
 
     if (expected && state && expected !== state) {
       const raf = requestAnimationFrame(() => {
         setStatus("")
-        setError(t("auth.stateFailed"))
+        setError(translate(activeLang, "auth.stateFailed"))
       })
       return () => cancelAnimationFrame(raf)
     }
 
-    // Провайдер и режим пережили редирект через sessionStorage (в возвратном
-    // URL их нет — OAuth-сервер приходит на redirect_uri без query).
     const activeProvider = parseProvider(storedProvider ?? urlProvider)
     const mode = parseMode(state.split(".")[0]) ?? parseMode(storedMode) ?? "login"
     setProvider(activeProvider)
 
     const exchange = async () => {
-      setStatus(t(statusKey(activeProvider, mode)))
+      setStatus(translate(activeLang, statusKey(activeProvider, mode)))
       try {
         const token = mode === "link" ? localStorage.getItem("homotext_token") || "" : ""
         if (mode === "link" && !token) {
-          throw new Error(t("auth.loginFirst"))
+          throw new Error(translate(activeLang, "auth.loginFirst"))
         }
         const headers: Record<string, string> = {
           "Content-Type": "application/json",
@@ -119,7 +143,10 @@ export default function AuthCallbackPage() {
           const e = await res.json().catch(() => ({}))
           const err = new Error(
             e.detail ||
-              t(activeProvider === "google" ? "auth.googleFailed" : "auth.yandexFailed")
+              translate(
+                activeLang,
+                activeProvider === "google" ? "auth.googleFailed" : "auth.yandexFailed"
+              )
           ) as Error & { status?: number }
           err.status = res.status
           throw err
@@ -129,6 +156,7 @@ export default function AuthCallbackPage() {
           sessionStorage.removeItem(STATE_KEY)
           sessionStorage.removeItem(MODE_KEY)
           sessionStorage.removeItem(PROVIDER_KEY)
+          sessionStorage.removeItem(LANG_KEY)
         } catch {}
 
         // Попап: отдаём результат родительскому окну и закрываемся — вкладка
@@ -148,10 +176,11 @@ export default function AuthCallbackPage() {
         if (mode !== "link") {
           localStorage.setItem("homotext_token", data.token)
         }
-        setStatus(t("auth.done"))
+        setStatus(translate(activeLang, "auth.done"))
         setTimeout(() => window.location.replace("/"), 600)
       } catch (e) {
-        const message = e instanceof Error ? e.message : t("auth.error")
+        const message =
+          e instanceof Error ? e.message : translate(activeLang, "auth.error")
         const statusCode = (e as Error & { status?: number }).status
         setStatus("")
         setError(message)
@@ -180,17 +209,21 @@ export default function AuthCallbackPage() {
         HomoText
       </h1>
       <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
-        {t(provider === "google" ? "auth.googleTitle" : "auth.title")}
+        {ready
+          ? translate(lang, provider === "google" ? "auth.googleTitle" : "auth.title")
+          : "\u00a0"}
       </p>
 
       {status && <p className="text-sm text-accent">{status}</p>}
       {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
-      <Link
-        href={href("/")}
-        className="mt-6 text-sm text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
-      >
-        {t("auth.backHome")}
-      </Link>
+      {ready && (
+        <Link
+          href={localePath(lang, "/")}
+          className="mt-6 text-sm text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+        >
+          {translate(lang, "auth.backHome")}
+        </Link>
+      )}
     </div>
   )
 }

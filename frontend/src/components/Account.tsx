@@ -132,8 +132,10 @@ export default function Account({
     const top = window.screenY + Math.max(0, (window.outerHeight - height) / 2)
     const url =
       provider === "telegram"
-        ? "/tg-login?popup=1"
-        : `/auth-callback?provider=${provider}&mode=${authMode}`
+        ? `${href("/tg-login")}?popup=1`
+        : // Локаль в пути: иначе nginx отдаёт русскую сборку страницы и в
+          // попапе мелькает русский текст на en/es/pt.
+          `${href("/auth-callback")}?provider=${provider}&mode=${authMode}`
     const popup = window.open(
       url,
       "homotext_auth",

@@ -57,6 +57,14 @@ export default function Header() {
     window.dispatchEvent(new Event("homotext:auth-changed"))
   }, [user])
 
+  // Служебные окна (OAuth-попап, привязка, Telegram-логин) — без шапки сайта:
+  // попап транзиентный, а возврат от OAuth приходит на путь без языкового
+  // префикса, и шапка успевала мелькнуть русской на en/es/pt.
+  const bare = pathname.replace(/^\/(ru|en|es|pt)(?=\/|$)/, "")
+  if (bare === "/auth-callback" || bare === "/tg-login" || bare === "/tg-link") {
+    return null
+  }
+
   return (
     <>
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-zinc-900/80 backdrop-blur border-b border-zinc-100 dark:border-zinc-800">

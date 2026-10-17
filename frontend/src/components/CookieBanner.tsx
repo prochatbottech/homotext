@@ -1,12 +1,14 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
 import { useT } from "@/components/LocaleProvider"
 
 const CONSENT_KEY = "homotext_cookie_consent"
 
 export default function CookieBanner() {
   const t = useT()
+  const pathname = usePathname() || "/"
   const [visible, setVisible] = useState(true)
 
   useEffect(() => {
@@ -26,6 +28,13 @@ export default function CookieBanner() {
   }
 
   if (!visible) return null
+
+  // В служебных окнах (OAuth-попап и т.п.) баннер не нужен — он ещё и мешал бы
+  // локализации: возврат от OAuth приходит на путь без языкового префикса.
+  const bare = pathname.replace(/^\/(ru|en|es|pt)(?=\/|$)/, "")
+  if (bare === "/auth-callback" || bare === "/tg-login" || bare === "/tg-link") {
+    return null
+  }
 
   return (
     <div
