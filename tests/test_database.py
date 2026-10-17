@@ -49,7 +49,7 @@ async def test_users_have_migrated_columns(fresh_db):
     finally:
         await conn.close()
     # lang/tone добавлены миграцией (язык бота и своя инструкция).
-    assert {"id", "email", "telegram_id", "is_admin", "lang", "tone"} <= columns
+    assert {"id", "email", "telegram_id", "yandex_id", "google_id", "is_admin", "lang", "tone"} <= columns
 
 
 async def test_subscriptions_have_retry_columns(fresh_db):

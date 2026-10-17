@@ -14,8 +14,9 @@ import {
   logout,
 } from "@/lib/auth"
 import { captureRef, getRef, fetchAffiliate, AffiliateStats } from "@/lib/affiliate"
-import { TelegramIcon, YandexIcon } from "@/components/icons"
+import { GoogleIcon, TelegramIcon, YandexIcon } from "@/components/icons"
 import { useI18n } from "@/components/LocaleProvider"
+import { isInternational } from "@/lib/pricing"
 import SubscriptionStatusPanel from "@/components/SubscriptionStatus"
 import TokenPacks from "@/components/TokenPacks"
 
@@ -24,6 +25,7 @@ const BOT_USERNAME = "homotext_ai_bot"
 type AuthMessage = {
   type?: string
   mode?: "login" | "register" | "link"
+  provider?: "yandex" | "google"
   token?: string
   user?: User
   error?: string
@@ -35,7 +37,9 @@ export default function Account({
 }: {
   onAuthChange?: (user: User | null) => void
 }) {
-  const { t, href } = useI18n()
+  const { t, href, locale } = useI18n()
+  // Международные локали: вместо Яндекса показываем Google. RU — Яндекс.
+  const international = isInternational(locale)
   const [user, setUser] = useState<User | null>(null)
   const [mode, setMode] = useState<"login" | "register" | "profile">("login")
   const [step, setStep] = useState<"form" | "code">("form")
@@ -82,7 +86,13 @@ export default function Account({
           setUser(data.user)
           setMode("profile")
           setError("")
-          setMsg(t("account.yandexLinked"))
+          setMsg(
+            t(
+              data.provider === "google"
+                ? "account.googleLinked"
+                : "account.yandexLinked"
+            )
+          )
         } else if (data.error) {
           setError(String(data.error))
         }
@@ -113,8 +123,8 @@ export default function Account({
   }, [])
 
   const openAuth = (
-    provider: "telegram" | "yandex",
-    yandexMode: "login" | "register" | "link" = "login"
+    provider: "telegram" | "yandex" | "google",
+    authMode: "login" | "register" | "link" = "login"
   ) => {
     const width = 480
     const height = 640
@@ -123,7 +133,7 @@ export default function Account({
     const url =
       provider === "telegram"
         ? "/tg-login?popup=1"
-        : `/auth-callback?provider=yandex&mode=${yandexMode}`
+        : `/auth-callback?provider=${provider}&mode=${authMode}`
     const popup = window.open(
       url,
       "homotext_auth",
@@ -308,7 +318,24 @@ export default function Account({
           </div>
         )}
 
-        {user.yandex_id ? (
+        {international ? (
+          user.google_id ? (
+            <p className="text-xs text-emerald-600">{t("account.googleLinked")}</p>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                {t("account.googlePrompt")}
+              </p>
+              <button
+                onClick={() => openAuth("google", "link")}
+                className="w-full py-3 px-3 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors min-h-[44px] flex items-center justify-center gap-2"
+              >
+                <GoogleIcon className="w-5 h-5 shrink-0" />
+                {t("account.googleLink")}
+              </button>
+            </div>
+          )
+        ) : user.yandex_id ? (
           <p className="text-xs text-emerald-600">{t("account.yandexLinked")}</p>
         ) : (
           <div className="space-y-2">
@@ -494,11 +521,20 @@ export default function Account({
               Telegram
             </button>
             <button
-              onClick={() => openAuth("yandex", mode === "register" ? "register" : "login")}
+              onClick={() =>
+                openAuth(
+                  international ? "google" : "yandex",
+                  mode === "register" ? "register" : "login"
+                )
+              }
               className="w-full py-3 px-3 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors min-h-[44px] flex items-center justify-center gap-2"
             >
-              <YandexIcon className="w-5 h-5 shrink-0" />
-              {t("account.yandex")}
+              {international ? (
+                <GoogleIcon className="w-5 h-5 shrink-0" />
+              ) : (
+                <YandexIcon className="w-5 h-5 shrink-0" />
+              )}
+              {international ? t("account.google") : t("account.yandex")}
             </button>
           </div>
         </>

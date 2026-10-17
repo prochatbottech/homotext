@@ -65,6 +65,13 @@ YANDEX_OAUTH_REDIRECT_URI = os.getenv(
     "YANDEX_OAUTH_REDIRECT_URI", "https://homotext.ru/auth-callback"
 )
 
+# Быстрый вход через Google — для международных пользователей (en/es/pt).
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "")
+GOOGLE_REDIRECT_URI = os.getenv(
+    "GOOGLE_REDIRECT_URI", "https://homotext.ru/auth-callback"
+)
+
 # --- Robokassa: международные (разовые) платежи для en/es/pt ---
 # Robokassa рассчитывается в рублях: USD на сайте — только отображение,
 # списание идёт по фиксированному курсу ROBOKASSA_USD_RATE.

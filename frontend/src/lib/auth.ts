@@ -6,6 +6,7 @@ export type User = {
   email: string | null
   telegram_id: string | null
   yandex_id: string | null
+  google_id: string | null
   username: string | null
   first_name: string | null
   tokens_balance: number

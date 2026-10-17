@@ -57,12 +57,20 @@ from lib.users import (
     attach_yandex,
     register_by_yandex,
     login_by_yandex,
+    attach_google,
+    register_by_google,
+    login_by_google,
     apply_referral,
     get_referred_by,
     generate_referral_code,
     merge_users,
 )
 from lib.yandex_oauth import build_authorize_url, fetch_yandex_profile, yandex_configured
+from lib.google_oauth import (
+    build_authorize_url as build_google_authorize_url,
+    fetch_google_profile,
+    google_configured,
+)
 from lib.email import send_verification_code
 
 @asynccontextmanager
@@ -176,6 +184,16 @@ class LinkYandexRequest(BaseModel):
     code: str
 
 
+class GoogleAuthRequest(BaseModel):
+    code: str
+    mode: Literal["login", "register"] = "login"
+    ref: str | None = None
+
+
+class LinkGoogleRequest(BaseModel):
+    code: str
+
+
 class CreatePaymentRequest(BaseModel):
     pack: str = "pro"
     return_url: str = "https://homotext.ru"
@@ -215,6 +233,7 @@ def user_payload(row, balance: int) -> dict:
         "referred": bool(row["referred_by"]),
         "avatar_url": row["avatar_url"] or "",
         "yandex_id": row["yandex_id"] or "",
+        "google_id": row["google_id"] or "",
         "is_admin": bool(row["is_admin"]),
     }
 
@@ -761,6 +780,115 @@ async def api_link_yandex(req: LinkYandexRequest, authorization: str | None = He
             await merge_users(db, user_id, row["id"])
 
         await attach_yandex(db, user_id, yandex_id, first_name=first_name, overwrite=True)
+        await db.commit()
+
+        user = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return user_payload(user, balance)
+    finally:
+        await db.close()
+
+
+@app.get("/api/google-auth/start")
+def api_google_auth_start(state: str = ""):
+    """Редирект на страницу согласия Google (используется попапом входа)."""
+    if not google_configured():
+        raise HTTPException(status_code=503, detail="Вход через Google не настроен")
+    return RedirectResponse(build_google_authorize_url(state))
+
+
+async def _google_profile(code: str) -> tuple[str, str, str]:
+    """Обменять код на профиль. Возвращает (google_id, email, first_name)."""
+    try:
+        profile = await fetch_google_profile(code.strip())
+    except Exception:
+        raise HTTPException(status_code=400, detail="Google не подтвердил вход")
+
+    google_id = str(profile.get("sub", "")).strip()
+    if not google_id:
+        raise HTTPException(status_code=400, detail="В профиле Google нет id")
+
+    email = (profile.get("email") or "").strip()
+    first_name = (profile.get("given_name") or profile.get("name") or "").strip()
+    return google_id, email, first_name
+
+
+@app.post("/api/google-auth")
+async def api_google_auth(req: GoogleAuthRequest):
+    """Вход (mode=login) или регистрация (mode=register) через Google.
+
+    login никогда не создаёт аккаунт: нет совпадения по google_id или email → 404.
+    register при совпадении email привязывает Google к существующему аккаунту.
+    """
+    if not google_configured():
+        raise HTTPException(status_code=503, detail="Вход через Google не настроен")
+
+    google_id, email, first_name = await _google_profile(req.code)
+
+    db = await get_db()
+    try:
+        user_id = await login_by_google(db, google_id, email, first_name)
+
+        if user_id is None:
+            if req.mode == "login":
+                raise HTTPException(
+                    status_code=404, detail="Аккаунт не найден — зарегистрируйтесь"
+                )
+            user_id = await register_by_google(db, google_id, email, first_name, req.ref)
+
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, user_id),
+        )
+        await db.commit()
+
+        user = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return {"token": token, "user": user_payload(user, balance)}
+    except sqlite3.IntegrityError:
+        await db.rollback()
+        if req.mode == "register":
+            user_id = await login_by_google(db, google_id, email, first_name)
+            if user_id:
+                token = new_session_token()
+                await db.execute(
+                    "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+                    (token, user_id),
+                )
+                await db.commit()
+                user = await get_user(db, user_id)
+                balance = await get_balance(db, user_id)
+                return {"token": token, "user": user_payload(user, balance)}
+        raise HTTPException(
+            status_code=409, detail="Этот Google уже привязан к другому аккаунту"
+        )
+    finally:
+        await db.close()
+
+
+@app.post("/api/link-google")
+async def api_link_google(req: LinkGoogleRequest, authorization: str | None = Header(default=None)):
+    """Привязать Google к текущему аккаунту. Новый токен не выдаётся."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    if not google_configured():
+        raise HTTPException(status_code=503, detail="Вход через Google не настроен")
+
+    google_id, _email, first_name = await _google_profile(req.code)
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+
+        cursor = await db.execute("SELECT id FROM users WHERE google_id = ?", (google_id,))
+        row = await cursor.fetchone()
+        if row and row["id"] != user_id:
+            await merge_users(db, user_id, row["id"])
+
+        await attach_google(db, user_id, google_id, first_name=first_name, overwrite=True)
         await db.commit()
 
         user = await get_user(db, user_id)

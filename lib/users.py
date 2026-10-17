@@ -139,6 +139,92 @@ async def login_by_yandex(
     return user_id
 
 
+async def find_by_google_id(db, google_id: str) -> str | None:
+    cursor = await db.execute("SELECT id FROM users WHERE google_id = ?", (google_id,))
+    row = await cursor.fetchone()
+    return row["id"] if row else None
+
+
+async def attach_google(
+    db,
+    user_id: str,
+    google_id: str,
+    email: str = "",
+    first_name: str = "",
+    overwrite: bool = False,
+    verify_email: bool = False,
+) -> None:
+    """Привязать google_id (и, если можно, email) к аккаунту. Зеркало attach_yandex."""
+    cursor = await db.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    row = await cursor.fetchone()
+    if not row:
+        return
+
+    email = normalize_email(email)
+    sets: list[str] = []
+    values: list = []
+
+    current_google = (row["google_id"] or "").strip()
+    if not current_google or overwrite or current_google == google_id:
+        sets.append("google_id = ?")
+        values.append(google_id)
+
+    if email and not (row["email"] or "").strip():
+        sets.append("email = ?")
+        values.append(email)
+        sets.append("email_verified = 1")
+    if verify_email and email and normalize_email(row["email"]) == email:
+        sets.append("email_verified = 1")
+
+    if first_name and not (row["first_name"] or "").strip():
+        sets.append("first_name = ?")
+        values.append(first_name)
+
+    if not sets:
+        return
+    values.append(user_id)
+    await db.execute(f"UPDATE users SET {', '.join(sets)} WHERE id = ?", tuple(values))
+
+
+async def register_by_google(
+    db, google_id: str, email: str = "", first_name: str = "", ref_code: str | None = None
+) -> str:
+    """Создать аккаунт по данным Google. Возвращает users.id. Без commit."""
+    email = normalize_email(email)
+    user_id = str(uuid.uuid4())
+    # Email из Google уже подтверждён провайдером.
+    await db.execute(
+        """INSERT INTO users (id, google_id, email, first_name, referral_code, email_verified)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (user_id, google_id, email or None, first_name, generate_referral_code(), 1 if email else 0),
+    )
+    await db.execute(
+        "INSERT OR IGNORE INTO subscriptions (user_id) VALUES (?)", (user_id,)
+    )
+    await apply_referral(db, user_id, ref_code)
+    return user_id
+
+
+async def login_by_google(
+    db, google_id: str, email: str = "", first_name: str = ""
+) -> str | None:
+    """Найти аккаунт для этого Google. None — не найден (не создаёт!).
+
+    Сначала по google_id; иначе по совпадающему email — тогда привязываем
+    google_id к найденному аккаунту. Без commit — вызывающий коммитит.
+    """
+    user_id = await find_by_google_id(db, google_id)
+    if user_id:
+        return user_id
+
+    user_id = await find_by_email(db, email)
+    if not user_id:
+        return None
+
+    await attach_google(db, user_id, google_id, email, first_name, verify_email=True)
+    return user_id
+
+
 async def get_user_id_from_token(db, token: str) -> str | None:
     cursor = await db.execute(
         "SELECT user_id FROM sessions WHERE token = ? AND expires_at > CURRENT_TIMESTAMP",

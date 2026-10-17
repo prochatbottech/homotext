@@ -32,6 +32,7 @@ async def init_db():
             password_hash TEXT,
             telegram_id TEXT UNIQUE,
             yandex_id TEXT UNIQUE,
+            google_id TEXT UNIQUE,
             username TEXT,
             first_name TEXT,
             email_verified INTEGER NOT NULL DEFAULT 0,
@@ -101,6 +102,8 @@ async def init_db():
         await db.execute("ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0")
     if cols and "yandex_id" not in cols:
         await db.execute("ALTER TABLE users ADD COLUMN yandex_id TEXT")
+    if cols and "google_id" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN google_id TEXT")
     # Язык интерфейса бота и «своя инструкция» к очеловечиванию — переживают
     # рестарт бота (в отличие от context.user_data).
     if cols and "lang" not in cols:
@@ -189,6 +192,10 @@ async def init_db():
     # Уникальность yandex_id — тот же приём, что и с referral_code.
     await db.execute(
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_yandex_id ON users(yandex_id)"
+    )
+    # Уникальность google_id — для входа через Google.
+    await db.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id)"
     )
 
     # Бэкфилл: выдать реферальный код всем старым пользователям без кода.

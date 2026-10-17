@@ -210,6 +210,16 @@ async def test_yandex_link_also_unlocks_free(db, make_user, patch_humanize):
     assert result["free_remaining"] == FREE_LIMIT - 1
 
 
+async def test_google_link_also_unlocks_free(db, make_user, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0, social=False)
+    await db.execute("UPDATE users SET google_id = 'g-1' WHERE id = ?", (uid,))
+    await db.commit()
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+    assert result["free_remaining"] == FREE_LIMIT - 1
+
+
 async def test_unlinked_with_balance_spends_tokens(db, make_user, patch_humanize):
     """Аккаунт без соцвхода, но с токенами — платит токенами, не блокируется."""
     patch_humanize(tokens_used=100)

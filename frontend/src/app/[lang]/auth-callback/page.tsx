@@ -6,29 +6,38 @@ import { getRef } from "@/lib/affiliate"
 import { useI18n } from "@/components/LocaleProvider"
 import type { TranslationKey } from "@/lib/i18n"
 
-const STATE_KEY = "homotext_yandex_state"
-const MODE_KEY = "homotext_yandex_mode"
+const STATE_KEY = "homotext_oauth_state"
+const MODE_KEY = "homotext_oauth_mode"
+const PROVIDER_KEY = "homotext_oauth_provider"
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || ""
 
-type YandexMode = "login" | "register" | "link"
+type AuthMode = "login" | "register" | "link"
+type Provider = "yandex" | "google"
 
-const MODES: YandexMode[] = ["login", "register", "link"]
+const MODES: AuthMode[] = ["login", "register", "link"]
+const PROVIDERS: Provider[] = ["yandex", "google"]
 
-function parseMode(value: string | null | undefined): YandexMode | null {
-  return MODES.includes(value as YandexMode) ? (value as YandexMode) : null
+function parseMode(value: string | null | undefined): AuthMode | null {
+  return MODES.includes(value as AuthMode) ? (value as AuthMode) : null
 }
 
-/** Ключ статуса на каждый режим. Текст берётся из словаря, не из литерала. */
-const STATUS_KEY: Record<YandexMode, TranslationKey> = {
-  login: "auth.statusLogin",
-  register: "auth.statusRegister",
-  link: "auth.statusLink",
+function parseProvider(value: string | null | undefined): Provider {
+  return PROVIDERS.includes(value as Provider) ? (value as Provider) : "yandex"
+}
+
+/** Статус по режиму и провайдеру (привязка упоминает конкретного провайдера). */
+function statusKey(provider: Provider, mode: AuthMode): TranslationKey {
+  if (mode === "link") {
+    return provider === "google" ? "auth.statusLinkGoogle" : "auth.statusLink"
+  }
+  return mode === "register" ? "auth.statusRegister" : "auth.statusLogin"
 }
 
 export default function AuthCallbackPage() {
   const { t, href } = useI18n()
   const [status, setStatus] = useState("")
   const [error, setError] = useState("")
+  const [provider, setProvider] = useState<Provider>("yandex")
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -38,10 +47,11 @@ export default function AuthCallbackPage() {
     const initialMode =
       parseMode(params.get("mode")) ??
       (params.get("link") === "1" ? "link" : "login")
+    const urlProvider = parseProvider(params.get("provider"))
 
     if (!code) {
-      // Старт: режим кодируем первым сегментом state — Яндекс возвращает его
-      // дословно, поэтому режим переживает редирект через oauth.yandex.ru.
+      // Старт: режим кодируем первым сегментом state — провайдер возвращает его
+      // дословно, поэтому режим переживает редирект через OAuth-сервер.
       const nonce =
         typeof crypto !== "undefined" && crypto.randomUUID
           ? crypto.randomUUID().replace(/-/g, "")
@@ -50,16 +60,21 @@ export default function AuthCallbackPage() {
       try {
         sessionStorage.setItem(STATE_KEY, fullState)
         sessionStorage.setItem(MODE_KEY, initialMode)
+        sessionStorage.setItem(PROVIDER_KEY, urlProvider)
       } catch {}
       window.location.replace(
-        `${API_BASE}/api/yandex-auth/start?state=${encodeURIComponent(fullState)}`
+        `${API_BASE}/api/${urlProvider}-auth/start?state=${encodeURIComponent(fullState)}`
       )
       return
     }
 
     let expected = ""
+    let storedMode: string | null = null
+    let storedProvider: string | null = null
     try {
       expected = sessionStorage.getItem(STATE_KEY) || ""
+      storedMode = sessionStorage.getItem(MODE_KEY)
+      storedProvider = sessionStorage.getItem(PROVIDER_KEY)
     } catch {}
 
     if (expected && state && expected !== state) {
@@ -70,16 +85,14 @@ export default function AuthCallbackPage() {
       return () => cancelAnimationFrame(raf)
     }
 
-    // Режим берём из state (если браузер восстановил вкладку — из sessionStorage),
-    // и только из белого списка.
-    let storedMode: string | null = null
-    try {
-      storedMode = sessionStorage.getItem(MODE_KEY)
-    } catch {}
+    // Провайдер и режим пережили редирект через sessionStorage (в возвратном
+    // URL их нет — OAuth-сервер приходит на redirect_uri без query).
+    const activeProvider = parseProvider(storedProvider ?? urlProvider)
     const mode = parseMode(state.split(".")[0]) ?? parseMode(storedMode) ?? "login"
+    setProvider(activeProvider)
 
     const exchange = async () => {
-      setStatus(t(STATUS_KEY[mode]))
+      setStatus(t(statusKey(activeProvider, mode)))
       try {
         const token = mode === "link" ? localStorage.getItem("homotext_token") || "" : ""
         if (mode === "link" && !token) {
@@ -92,26 +105,30 @@ export default function AuthCallbackPage() {
 
         const res =
           mode === "link"
-            ? await fetch(`${API_BASE}/api/link-yandex`, {
+            ? await fetch(`${API_BASE}/api/link-${activeProvider}`, {
                 method: "POST",
                 headers,
                 body: JSON.stringify({ code }),
               })
-            : await fetch(`${API_BASE}/api/yandex-auth`, {
+            : await fetch(`${API_BASE}/api/${activeProvider}-auth`, {
                 method: "POST",
                 headers,
                 body: JSON.stringify({ code, mode, ref: getRef() || undefined }),
               })
         if (!res.ok) {
           const e = await res.json().catch(() => ({}))
-          const err = new Error(e.detail || t("auth.yandexFailed"))
-          ;(err as Error & { status?: number }).status = res.status
+          const err = new Error(
+            e.detail ||
+              t(activeProvider === "google" ? "auth.googleFailed" : "auth.yandexFailed")
+          ) as Error & { status?: number }
+          err.status = res.status
           throw err
         }
         const data = await res.json()
         try {
           sessionStorage.removeItem(STATE_KEY)
           sessionStorage.removeItem(MODE_KEY)
+          sessionStorage.removeItem(PROVIDER_KEY)
         } catch {}
 
         // Попап: отдаём результат родительскому окну и закрываемся — вкладка
@@ -120,7 +137,7 @@ export default function AuthCallbackPage() {
           window.opener.postMessage(
             mode === "link"
               ? // В режиме привязки токен НЕ передаём: родитель сохраняет свой.
-                { type: "homotext-auth", mode: "link", user: data }
+                { type: "homotext-auth", mode: "link", provider: activeProvider, user: data }
               : { type: "homotext-auth", mode, token: data.token, user: data.user },
             window.location.origin
           )
@@ -144,6 +161,7 @@ export default function AuthCallbackPage() {
             {
               type: "homotext-auth",
               mode,
+              provider: activeProvider,
               error: message,
               code: statusCode === 404 ? "no_account" : undefined,
             },
@@ -162,7 +180,7 @@ export default function AuthCallbackPage() {
         HomoText
       </h1>
       <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
-        {t("auth.title")}
+        {t(provider === "google" ? "auth.googleTitle" : "auth.title")}
       </p>
 
       {status && <p className="text-sm text-accent">{status}</p>}
