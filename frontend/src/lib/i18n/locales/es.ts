@@ -68,9 +68,10 @@ const es: Dictionary = {
   // ─── Cookies ────────────────────────────────────────────────────────────
   "cookie.aria": "Consentimiento de cookies",
   "cookie.text":
-    "Usamos cookies para que el sitio funcione correctamente. Puedes aceptarlas o rechazarlas.",
+    "Usamos cookies para que el sitio funcione y estadísticas anónimas de Google Analytics para saber qué mejorar. Sin consentimiento, la analítica funciona sin cookies: ninguna función del sitio queda bloqueada.",
   "cookie.accept": "Aceptar",
   "cookie.decline": "Rechazar",
+  "cookie.more": "Más información",
 
   // ─── Ejemplos antes / después ───────────────────────────────────────────
   "examples.title": "Antes y después",

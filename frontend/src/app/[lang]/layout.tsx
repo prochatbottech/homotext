@@ -7,6 +7,7 @@ import CookieBanner from "@/components/CookieBanner"
 import { LocaleProvider } from "@/components/LocaleProvider"
 import { DEFAULT_LOCALE, LOCALES, isLocale, t } from "@/lib/i18n"
 import {
+  GA_CONSENT_DEFAULTS,
   GA_MEASUREMENT_ID,
   METRICA_ENABLED,
   YM_COUNTER_ID,
@@ -70,6 +71,16 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-zinc-950">
+        {/* Consent Mode v2: по умолчанию всё запрещено. Должно выполниться
+            РАНЬШЕ gtag('config'), иначе Google успеет поставить cookie, поэтому
+            стратегия beforeInteractive — инлайн-скрипт уходит в <head> ещё до
+            гидратации, а баннер применяет выбор пользователя позже. В режиме
+            advanced пинги без cookie продолжают уходить: конверсии не теряются. */}
+        <Script id="ga4-consent-default" strategy="beforeInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', ${JSON.stringify(GA_CONSENT_DEFAULTS)});`}
+        </Script>
         {/* GA4. strategy="afterInteractive" — скрипт грузится после гидратации,
             основной поток и LCP он не держит; сам gtag.js ещё и async. */}
         <Script

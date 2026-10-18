@@ -31,12 +31,74 @@ export const YM_INIT_OPTIONS = {
 export const GA_EVENT_HUMANIZE = "humanize_click"
 export const GA_EVENT_PAY = "pay_click"
 
-type GtagFn = (
-  command: "event",
-  name: string,
-  params?: Record<string, unknown>
-) => void
+/**
+ * Ключ localStorage с выбором пользователя в cookie-баннере:
+ * "accepted" | "declined". Читается и баннером, и Consent Mode.
+ */
+export const CONSENT_KEY = "homotext_cookie_consent"
+
+export type ConsentChoice = "accepted" | "declined"
+
+/** Сигналы Consent Mode v2, когда пользователь разрешил статистику. */
+const CONSENT_GRANTED = {
+  ad_storage: "granted",
+  ad_user_data: "granted",
+  ad_personalization: "granted",
+  analytics_storage: "granted",
+} as const
+
+/** Сигналы по умолчанию: до выбора пользователя всё запрещено. */
+const CONSENT_DENIED = {
+  ad_storage: "denied",
+  ad_user_data: "denied",
+  ad_personalization: "denied",
+  analytics_storage: "denied",
+} as const
+
+/**
+ * Начальное согласие для inline-скрипта в layout. Ставится ДО `gtag('config')`,
+ * поэтому в режиме advanced Google не пишет cookie, пока пользователь не
+ * согласился, но продолжает слать обезличенные пинги (конверсии не теряются).
+ * `wait_for_update` даёт вернувшемуся пользователю 500 мс, чтобы применить
+ * сохранённый выбор до отправки первого хита.
+ */
+export const GA_CONSENT_DEFAULTS = { ...CONSENT_DENIED, wait_for_update: 500 }
+
+type GtagFn = (command: string, ...args: unknown[]) => void
 type YmFn = (id: number, method: string, ...args: unknown[]) => void
+
+/** Выбор пользователя из localStorage. null — ещё не выбрано. */
+export function readConsentChoice(): ConsentChoice | null {
+  if (typeof window === "undefined") return null
+  try {
+    const raw = window.localStorage.getItem(CONSENT_KEY)
+    return raw === "accepted" || raw === "declined" ? raw : null
+  } catch {
+    return null
+  }
+}
+
+function zone() {
+  const w = window as unknown as { gtag?: GtagFn; dataLayer?: unknown[] }
+  return w
+}
+
+/**
+ * Применить согласие: `gtag('consent','update', …)`. Вызывается из баннера при
+ * выборе и при загрузке страницы (если выбор уже сохранён).
+ */
+export function applyConsent(choice: ConsentChoice): void {
+  if (typeof window === "undefined") return
+  const w = zone()
+  const signals = choice === "accepted" ? CONSENT_GRANTED : CONSENT_DENIED
+  if (typeof w.gtag === "function") {
+    w.gtag("consent", "update", signals)
+    return
+  }
+  // gtag.js ещё не загрузился — команда в том же формате встанет в очередь.
+  w.dataLayer = w.dataLayer || []
+  w.dataLayer.push(["consent", "update", signals])
+}
 
 /**
  * Отправить событие. Основной канал — GA4, Метрика вызывается только если её
@@ -46,7 +108,7 @@ type YmFn = (id: number, method: string, ...args: unknown[]) => void
 export function trackEvent(name: string, params?: Record<string, unknown>): void {
   if (typeof window === "undefined") return
 
-  const w = window as unknown as {
+  const w = zone() as unknown as {
     gtag?: GtagFn
     dataLayer?: unknown[]
     ym?: YmFn
