@@ -75,12 +75,18 @@ export default function Landing() {
         <span className="block sm:inline">HomoText</span>
         <span className="hidden sm:inline"> &middot; </span>
         <span className="block sm:inline">DeepSeek V4 Pro</span>
-        <div className="mt-3 flex items-center justify-center gap-4">
+        <div className="mt-3 flex items-center justify-center gap-4 flex-wrap">
           <a
             href={href("/students")}
             className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
           >
             {t("footer.students")}
+          </a>
+          <a
+            href={href("/seo-copywriting")}
+            className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          >
+            {t("footer.seo")}
           </a>
           <a
             href={href("/partner")}

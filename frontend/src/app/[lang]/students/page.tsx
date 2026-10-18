@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
+import ClusterCta from "@/components/ClusterCta"
 import Faq from "@/components/Faq"
 import HumanizeDemo from "@/components/HumanizeDemo"
-import StudentsCta from "@/components/StudentsCta"
 import { studentsFaqItems } from "@/lib/faq"
-import { buildMetadata, studentsJsonLd } from "@/lib/seo"
+import { buildMetadata, faqJsonLd } from "@/lib/seo"
 import { DEFAULT_LOCALE, isLocale, localePath, t, type Locale } from "@/lib/i18n"
 
 /**
@@ -41,13 +41,14 @@ export default async function StudentsPage({
 }) {
   const { lang } = await params
   const locale: Locale = isLocale(lang) ? lang : DEFAULT_LOCALE
+  const faq = studentsFaqItems(locale)
 
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(studentsJsonLd(locale)),
+          __html: JSON.stringify(faqJsonLd(locale, "/students", faq)),
         }}
       />
 
@@ -128,22 +129,32 @@ export default async function StudentsPage({
 
       {/* FAQ: видимый блок и FAQPage-разметка из одного источника */}
       <section className="flex flex-col items-center px-4 sm:px-6 pb-20 sm:pb-28">
-        <Faq
-          items={studentsFaqItems(locale)}
-          title={t(locale, "students.faq.title")}
-        />
+        <Faq items={faq} title={t(locale, "students.faq.title")} />
       </section>
 
       {/* CTA */}
-      <StudentsCta />
+      <ClusterCta
+        title={t(locale, "students.cta.title")}
+        text={t(locale, "students.cta.text")}
+        button={t(locale, "students.cta.button")}
+        demoId="students-demo"
+      />
 
       <footer className="mt-auto py-6 px-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
-        <a
-          href={localePath(locale, "/")}
-          className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
-        >
-          {t(locale, "students.backHome")}
-        </a>
+        <div className="flex items-center justify-center gap-4 flex-wrap">
+          <a
+            href={localePath(locale, "/")}
+            className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          >
+            {t(locale, "students.backHome")}
+          </a>
+          <a
+            href={localePath(locale, "/seo-copywriting")}
+            className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          >
+            {t(locale, "footer.seo")}
+          </a>
+        </div>
       </footer>
     </>
   )

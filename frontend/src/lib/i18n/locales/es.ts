@@ -352,6 +352,75 @@ const es: Dictionary = {
   "students.cta.button": "Empezar gratis",
   "students.backHome": "← Volver al inicio",
   "footer.students": "Para estudiantes",
+
+  // ─── Clúster «SEO y copywriters» (/seo-copywriting) ─────────────────────
+  "meta.seo.title": "Humanizar texto de IA para SEO — superar los detectores | HomoText",
+  "meta.seo.description":
+    "Humanizador de textos de IA para especialistas SEO y copywriters. Elimina las marcas de ChatGPT, reduce la densidad de palabras clave y protege tu web de los filtros de Google.",
+
+  "seo.h1": "Humanizar texto de IA para SEO y superar los detectores",
+  "seo.subtitle":
+    "Eliminamos las “marcas de agua” de ChatGPT y Claude. Hacemos que los textos suenen naturales, sin relleno ni spam de keywords: contenido que los algoritmos de Google y Yandex premian.",
+  "seo.demoPlaceholder":
+    "Pega tu artículo SEO o post generado (hasta 1000 caracteres)...",
+
+  "seo.pain.title": "Por qué Google y los clientes rechazan el ChatGPT en bruto",
+  "seo.pain.text":
+    "Los modelos de lenguaje escriben con alta previsibilidad (perplexity baja) y un ritmo uniforme (burstiness baja). Los sistemas de contenido útil de Google y los clasificadores de spam detectan esos patrones y penalizan la página. En el mercado freelance los clientes usan detectores (Originality.ai, Copyleaks, GPTZero, Text.ru) y se niegan a pagar por textos robóticos con relleno y palabras clave repetidas.",
+
+  "seo.table.title": "La diferencia que ven los algoritmos",
+  "seo.table.col1": "Parámetro",
+  "seo.table.col2": "ChatGPT en bruto",
+  "seo.table.col3": "HomoText",
+  "seo.table.r1.name": "Estilo y ritmo",
+  "seo.table.r1.bad": "Frases plantilla, oraciones de la misma longitud",
+  "seo.table.r1.good": "Ritmo variado, expresiones naturales, cadencia humana",
+  "seo.table.r2.name": "Detectores de IA",
+  "seo.table.r2.bad": "90–100 % de probabilidad de IA",
+  "seo.table.r2.good": "0–10 % — se lee como humano",
+  "seo.table.r3.name": "Relleno y densidad",
+  "seo.table.r3.bad": "Exceso de fórmulas (“Cabe destacar…”, “En conclusión…”)",
+  "seo.table.r3.good": "Texto sobrio, léxico LSI, foco en la intención",
+  "seo.table.r4.name": "Riesgo de filtros SEO",
+  "seo.table.r4.bad": "Crítico",
+  "seo.table.r4.good": "Ninguno",
+
+  "seo.cards.title": "Un humanizador pensado para profesionales",
+  "seo.cards.1.title": "Palabras clave y LSI intactas",
+  "seo.cards.1.text":
+    "No destrozamos tu semántica. El algoritmo trata con cuidado las keywords comerciales e informativas y reescribe solo lo que las rodea.",
+  "seo.cards.2.title": "Escala contigo",
+  "seo.cards.2.text":
+    "Pensado para redes de sitios y producción masiva de artículos, donde importan plazos y volumen.",
+  "seo.cards.3.title": "Supera Text.ru y Turgenov",
+  "seo.cards.3.text":
+    "Bajamos la densidad de palabras clave y quitamos los clichés estilísticos.",
+
+  "seo.reviews.title": "Casos de webmasters",
+  "seo.review1.text":
+    "«Monté una red de 10 sitios con contenido de GPT-4. Un mes después 7 cayeron en el filtro de páginas de bajo valor de Yandex. Pasé los 3 restantes por HomoText: el tráfico subió y no hay filtros.»",
+  "seo.review1.author": "Ilya, SEO Team Lead",
+  "seo.review2.text":
+    "«Los clientes empezaron a exigir la comprobación de IA en Text.ru. Estaba harta de reescribir a mano. Esto me ahorra horas: lo pego, 15 segundos y el texto está vivo.»",
+  "seo.review2.author": "Elena, copywriter comercial",
+
+  "seo.faq.title": "Preguntas de los webmasters",
+  "seo.faq.1.q": "¿Afecta la humanización a la densidad de palabras clave?",
+  "seo.faq.1.a":
+    "La semántica básica se mantiene. HomoText se centra en reconstruir la sintaxis y sustituir las construcciones de relleno. Recomendamos revisar el resultado en tu analizador SEO antes de publicar.",
+  "seo.faq.2.q": "¿El texto pasa Originality.ai y otros detectores estrictos?",
+  "seo.faq.2.a":
+    "Sí. El algoritmo está ajustado para superar los detectores anti-IA modernos elevando la entropía — la imprevisibilidad — del texto.",
+  "seo.faq.3.q": "¿Tenéis API para procesamiento masivo?",
+  "seo.faq.3.a":
+    "Todavía no hay API pública: el procesamiento va por la web, el bot de Telegram y la extensión de Chrome. Si necesitas volúmenes industriales, escribe a @homotext_support y lo vemos.",
+
+  "seo.cta.title": "Protege tu contenido de los filtros",
+  "seo.cta.text":
+    "Regístrate y recibe tus primeros límites gratis. Humaniza tu texto y pásalo por cualquier detector.",
+  "seo.cta.button": "Empezar",
+  "seo.backHome": "← Volver al inicio",
+  "footer.seo": "Para SEO y copywriters",
 }
 
 export default es

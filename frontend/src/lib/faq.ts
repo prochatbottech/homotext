@@ -29,3 +29,13 @@ export function studentsFaqItems(locale: Locale): FaqItem[] {
     answer: t(locale, `students.faq.${n}.a`),
   }))
 }
+
+/** FAQ кластера «Копирайтеры и SEO» (/seo-copywriting) — тот же принцип. */
+export const SEO_FAQ_KEYS = [1, 2, 3] as const
+
+export function seoFaqItems(locale: Locale): FaqItem[] {
+  return SEO_FAQ_KEYS.map((n) => ({
+    question: t(locale, `seo.faq.${n}.q`),
+    answer: t(locale, `seo.faq.${n}.a`),
+  }))
+}

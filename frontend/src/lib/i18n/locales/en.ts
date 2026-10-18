@@ -352,6 +352,75 @@ const en: Dictionary = {
   "students.cta.button": "Start for free",
   "students.backHome": "← Back to home",
   "footer.students": "For students",
+
+  // ─── SEO & copywriters cluster (/seo-copywriting) ───────────────────────
+  "meta.seo.title": "Humanize AI text for SEO — get past AI detectors | HomoText",
+  "meta.seo.description":
+    "AI text humanizer for SEO specialists and copywriters. Strip ChatGPT's watermarks, cut keyword density and protect your site from Google's Helpful Content signals.",
+
+  "seo.h1": "Humanize AI text for SEO and get past detectors",
+  "seo.subtitle":
+    "We strip the watermarks of ChatGPT and Claude. We make copy read naturally, without filler or keyword spam — content that Google's and Yandex's algorithms reward.",
+  "seo.demoPlaceholder":
+    "Paste your generated SEO article or post (up to 1000 characters)...",
+
+  "seo.pain.title": "Why search engines and clients reject raw ChatGPT output",
+  "seo.pain.text":
+    "Language models write with high predictability (low perplexity) and an even rhythm (low burstiness). Google's Helpful Content system and spam classifiers pick those patterns up and demote the page. Freelance clients meanwhile run AI detectors (Originality.ai, Copyleaks, GPTZero, Text.ru) and refuse to pay for robotic copy full of filler and keyword repetition.",
+
+  "seo.table.title": "The difference algorithms can see",
+  "seo.table.col1": "Metric",
+  "seo.table.col2": "Raw ChatGPT",
+  "seo.table.col3": "HomoText",
+  "seo.table.r1.name": "Style and rhythm",
+  "seo.table.r1.bad": "Templated phrases, sentences of identical length",
+  "seo.table.r1.good": "Varied rhythm, natural phrasing, human cadence",
+  "seo.table.r2.name": "AI detectors",
+  "seo.table.r2.bad": "90–100% AI probability",
+  "seo.table.r2.good": "0–10% AI probability — reads as human",
+  "seo.table.r3.name": "Filler and keyword density",
+  "seo.table.r3.bad": "Piles of lead-ins (“It is important to note…”, “In conclusion…”)",
+  "seo.table.r3.good": "Lean copy, LSI vocabulary, intent-first",
+  "seo.table.r4.name": "SEO filter risk",
+  "seo.table.r4.bad": "Critical",
+  "seo.table.r4.good": "None",
+
+  "seo.cards.title": "A text humanizer built for professionals",
+  "seo.cards.1.title": "Keywords and LSI preserved",
+  "seo.cards.1.text":
+    "We don't wreck your semantics. The algorithm handles commercial and informational keywords carefully and rewrites only the wording around them.",
+  "seo.cards.2.title": "Scales with you",
+  "seo.cards.2.text":
+    "Built for site networks and bulk article production, where deadlines and volume matter.",
+  "seo.cards.3.title": "Passes Text.ru and Turgenov",
+  "seo.cards.3.text":
+    "We cut academic keyword density and remove stylistic clichés.",
+
+  "seo.reviews.title": "Webmaster case studies",
+  "seo.review1.text":
+    "“I built a network of 10 sites on GPT-4 content. A month later 7 of them landed in Yandex's low-value pages filter. I ran the remaining 3 through HomoText — traffic went up, no filters.”",
+  "seo.review1.author": "Ilya, SEO Team Lead",
+  "seo.review2.text":
+    "“Clients started demanding AI checks in Text.ru. I was sick of rewriting by hand. This saves me hours: paste it, 15 seconds, the text is alive.”",
+  "seo.review2.author": "Elena, commercial copywriter",
+
+  "seo.faq.title": "Webmaster FAQ",
+  "seo.faq.1.q": "Will humanizing affect keyword density?",
+  "seo.faq.1.a":
+    "The core semantics stay. HomoText focuses on rebuilding syntax and replacing lead-in constructions. We recommend checking the result in your SEO analyser before publishing.",
+  "seo.faq.2.q": "Does the text pass Originality.ai and other strict detectors?",
+  "seo.faq.2.a":
+    "Yes. The algorithm is tuned to get past modern anti-AI detectors by raising the entropy — the unpredictability — of the text.",
+  "seo.faq.3.q": "Do you offer an API for bulk processing?",
+  "seo.faq.3.a":
+    "There is no public API yet: processing runs through the website, the Telegram bot and the Chrome extension. If you need industrial volumes, message @homotext_support and we'll discuss access.",
+
+  "seo.cta.title": "Protect your content from filters",
+  "seo.cta.text":
+    "Sign up and get your first limits for free. Humanize your text and run it through any detector.",
+  "seo.cta.button": "Get started",
+  "seo.backHome": "← Back to home",
+  "footer.seo": "For SEO & copywriters",
 }
 
 export default en
