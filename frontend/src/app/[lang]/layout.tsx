@@ -6,7 +6,12 @@ import Header from "@/components/Header"
 import CookieBanner from "@/components/CookieBanner"
 import { LocaleProvider } from "@/components/LocaleProvider"
 import { DEFAULT_LOCALE, LOCALES, isLocale, t } from "@/lib/i18n"
-import { YM_COUNTER_ID, YM_INIT_OPTIONS } from "@/lib/analytics"
+import {
+  GA_MEASUREMENT_ID,
+  METRICA_ENABLED,
+  YM_COUNTER_ID,
+  YM_INIT_OPTIONS,
+} from "@/lib/analytics"
 import "../globals.css"
 
 const geistSans = Geist({
@@ -65,9 +70,22 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-zinc-950">
-        {/* Яндекс.Метрика. Рендерится только когда задан номер счётчика
-            (NEXT_PUBLIC_YM_COUNTER_ID на сборке); webvisor включён. */}
-        {YM_COUNTER_ID && (
+        {/* GA4. strategy="afterInteractive" — скрипт грузится после гидратации,
+            основной поток и LCP он не держит; сам gtag.js ещё и async. */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="ga4-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_MEASUREMENT_ID}');`}
+        </Script>
+        {/* Яндекс.Метрика — ЗАМОРОЖЕНА (серверы Яндекса недоступны). Код не
+            удалён: включение — METRICA_ENABLED = true в lib/analytics.ts плюс
+            NEXT_PUBLIC_YM_COUNTER_ID на сборке. webvisor включён в опциях. */}
+        {METRICA_ENABLED && YM_COUNTER_ID && (
           <>
             <Script id="yandex-metrika" strategy="beforeInteractive">
               {`(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");ym(${YM_COUNTER_ID},"init",${JSON.stringify(

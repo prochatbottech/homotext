@@ -10,7 +10,7 @@ import {
   type HumanizeResponse,
 } from "@/lib/api"
 import { getToken } from "@/lib/auth"
-import { reachGoal, YM_GOAL_HUMANIZE } from "@/lib/analytics"
+import { trackEvent, GA_EVENT_HUMANIZE } from "@/lib/analytics"
 import Markdown from "@/components/Markdown"
 import { useI18n } from "@/components/LocaleProvider"
 import { CheckIcon, CopyIcon, HumanizeIcon, SpinnerIcon } from "@/components/icons"
@@ -168,8 +168,8 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
 
   const handleHumanize = async () => {
     if (!input.trim() || input.trim().length < 10) return
-    // Цель Метрики: клик по «Очеловечить» (гость или аккаунт).
-    reachGoal(YM_GOAL_HUMANIZE, { mode: authed ? "account" : "guest" })
+    // Событие GA4: клик по «Очеловечить» (гость или аккаунт).
+    trackEvent(GA_EVENT_HUMANIZE, { mode: authed ? "account" : "guest" })
     setElapsed(0)
     setLoading(true)
     setError("")
