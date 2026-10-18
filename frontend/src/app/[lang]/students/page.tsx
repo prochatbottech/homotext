@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import ClusterCta from "@/components/ClusterCta"
+import ClusterFooter from "@/components/ClusterFooter"
 import Faq from "@/components/Faq"
 import HumanizeDemo from "@/components/HumanizeDemo"
 import { studentsFaqItems } from "@/lib/faq"
@@ -140,22 +141,19 @@ export default async function StudentsPage({
         demoId="students-demo"
       />
 
-      <footer className="mt-auto py-6 px-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
-        <div className="flex items-center justify-center gap-4 flex-wrap">
-          <a
-            href={localePath(locale, "/")}
-            className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
-          >
-            {t(locale, "students.backHome")}
-          </a>
-          <a
-            href={localePath(locale, "/seo-copywriting")}
-            className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
-          >
-            {t(locale, "footer.seo")}
-          </a>
-        </div>
-      </footer>
+      <ClusterFooter
+        links={[
+          { href: localePath(locale, "/"), label: t(locale, "students.backHome") },
+          {
+            href: localePath(locale, "/seo-copywriting"),
+            label: t(locale, "footer.seo"),
+          },
+          {
+            href: localePath(locale, "/chatgpt-bypass"),
+            label: t(locale, "footer.bypass"),
+          },
+        ]}
+      />
     </>
   )
 }

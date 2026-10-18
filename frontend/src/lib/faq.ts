@@ -39,3 +39,13 @@ export function seoFaqItems(locale: Locale): FaqItem[] {
     answer: t(locale, `seo.faq.${n}.a`),
   }))
 }
+
+/** FAQ кластера «Антидетектор ChatGPT» (/chatgpt-bypass). */
+export const BYPASS_FAQ_KEYS = [1, 2, 3] as const
+
+export function bypassFaqItems(locale: Locale): FaqItem[] {
+  return BYPASS_FAQ_KEYS.map((n) => ({
+    question: t(locale, `bypass.faq.${n}.q`),
+    answer: t(locale, `bypass.faq.${n}.a`),
+  }))
+}

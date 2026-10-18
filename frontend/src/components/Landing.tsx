@@ -89,6 +89,12 @@ export default function Landing() {
             {t("footer.seo")}
           </a>
           <a
+            href={href("/chatgpt-bypass")}
+            className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          >
+            {t("footer.bypass")}
+          </a>
+          <a
             href={href("/partner")}
             className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
           >

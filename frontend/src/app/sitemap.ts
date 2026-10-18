@@ -10,7 +10,7 @@ export const dynamic = "force-static"
 const CONTENT_ONLY_RU = ["/privacy", "/oferta", "/requisites", "/partner"]
 
 /** Переведённые страницы: "/" — главная, дальше — кластеры под запросы. */
-const LOCALIZED_PATHS = ["/", "/students", "/seo-copywriting"]
+const LOCALIZED_PATHS = ["/", "/students", "/seo-copywriting", "/chatgpt-bypass"]
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date()

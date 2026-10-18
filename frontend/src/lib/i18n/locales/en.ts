@@ -421,6 +421,62 @@ const en: Dictionary = {
   "seo.cta.button": "Get started",
   "seo.backHome": "← Back to home",
   "footer.seo": "For SEO & copywriters",
+
+  // ─── ChatGPT anti-detector cluster (/chatgpt-bypass) ────────────────────
+  "meta.bypass.title":
+    "ChatGPT AI text humanizer — remove AI watermarks & bypass ZeroGPT | HomoText",
+  "meta.bypass.description":
+    "Tired of the ChatGPT style? HomoText rewrites AI text, strips the filler and the machine fingerprint. Get past AI detectors in one click.",
+
+  "bypass.h1": "Bypass AI detectors: erase the trail of ChatGPT and Claude",
+  "bypass.subtitle":
+    "We turn synthetic text into natural human writing. Out go the AI tells, the stock phrases and the predictable sentence structure of OpenAI and Anthropic models.",
+  "bypass.demoPlaceholder":
+    "Paste a reply from ChatGPT or Claude (up to 1000 characters)...",
+
+  "bypass.pain.title": "Why AI text is so easy to spot",
+  "bypass.pain.text":
+    "Modern models such as GPT-4o or Claude 3.5 Sonnet write correctly but algorithmically. They reuse the same lead-ins (“It is important to note…”, “In conclusion…”), keep sentences the same length and show low lexical entropy. Model vendors also embed invisible statistical watermarks in word choice. Any detector — ZeroGPT, GPTZero, Yandex systems — flags the pattern in a second.",
+
+  "bypass.cards.title": "How the AI text humanizer works",
+  "bypass.cards.1.title": "AI markers destroyed",
+  "bypass.cards.1.text":
+    "We remove the phrasing ChatGPT leans on and rebuild paragraph structure while keeping the original meaning.",
+  "bypass.cards.2.title": "Burstiness",
+  "bypass.cards.2.text":
+    "Humans write unevenly: short sentences alternate with long ones. HomoText reproduces that rhythm.",
+  "bypass.cards.3.title": "Works across models",
+  "bypass.cards.3.text":
+    "The algorithm masks text from ChatGPT, Claude, Gemini, DeepSeek and YandexGPT alike.",
+  "bypass.cards.4.title": "Meaning stays intact",
+  "bypass.cards.4.text":
+    "Unlike cheap paraphrasers, we never swap your facts, numbers and terminology for absurd synonyms.",
+
+  "bypass.reviews.title": "Trusted by writers and content creators",
+  "bypass.review1.text":
+    "“I write Telegram posts with Claude. Readers used to complain about the plastic tone. I started running them through HomoText — engagement and reach went up, the text came alive.”",
+  "bypass.review1.author": "Maxim, SMM manager",
+  "bypass.review2.text":
+    "“A great anti-detector. I used it on a cover letter. ZeroGPT scored it 100% AI; after processing it dropped to 4%.”",
+  "bypass.review2.author": "Anna, marketer",
+
+  "bypass.faq.title": "FAQ about getting past AI detectors",
+  "bypass.faq.1.q": "Does it work with the newest models (GPT-4o, Claude 3.5)?",
+  "bypass.faq.1.a":
+    "Yes. The system keeps analysing how new language models generate text, so it strips the machine trail even from the most advanced versions.",
+  "bypass.faq.2.q": "Which languages does HomoText support?",
+  "bypass.faq.2.a":
+    "The algorithm clears AI detection in Russian, English, Spanish and Portuguese.",
+  "bypass.faq.3.q": "Are you just swapping words for synonyms?",
+  "bypass.faq.3.a":
+    "No. Plain synonymising breaks the logic of the text and is easy to detect. We use a proprietary rewriting system that changes the syntax and rhythm themselves.",
+
+  "bypass.cta.title": "Get rid of AI templates right now",
+  "bypass.cta.text":
+    "Make your text 100% unique and human. Sign up to get your first free attempts.",
+  "bypass.cta.button": "Humanize text",
+  "bypass.backHome": "← Back to home",
+  "footer.bypass": "ChatGPT anti-detector",
 }
 
 export default en
