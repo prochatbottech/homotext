@@ -40,6 +40,10 @@ export function generateStaticParams() {
  * Заголовок и описание — на языке страницы, иначе в выдаче будет русский текст.
  * Статический `export const metadata` здесь недопустим: Next запрещает держать
  * его вместе с `generateMetadata` в одном файле.
+ *
+ * `verification.google` — подтверждение владения в Google Search Console:
+ * рендерится как `<meta name="google-site-verification" …>` на всех страницах.
+ * Токен публичный (он и так лежит в HTML), поэтому хранится в коде.
  */
 export async function generateMetadata({
   params,
@@ -51,6 +55,9 @@ export async function generateMetadata({
   return {
     title: t(locale, "meta.title"),
     description: t(locale, "meta.description"),
+    verification: {
+      google: "-VglXl3SoOCuj2myIMF0T7oVO-vS0snZC-Ndkjn-T7g",
+    },
   }
 }
 
