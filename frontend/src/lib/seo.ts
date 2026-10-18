@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { DEFAULT_LOCALE, LOCALES, t, type Locale } from "@/lib/i18n"
-import { faqItems } from "@/lib/faq"
+import { faqItems, studentsFaqItems } from "@/lib/faq"
 
 export const SITE_URL = "https://homotext.ru"
 
@@ -128,6 +128,30 @@ export function homeJsonLd(locale: Locale) {
         "@type": "FAQPage",
         inLanguage: locale,
         mainEntity: faqItems(locale).map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      },
+    ],
+  }
+}
+
+/**
+ * JSON-LD кластера «Студенты» (/students): только FAQPage по вопросам этой
+ * страницы. `SoftwareApplication` здесь не дублируем — он уже размечен на
+ * главной, а вторая сущность на подстранице размывает сигнал.
+ */
+export function studentsJsonLd(locale: Locale) {
+  const url = `${SITE_URL}${publicPath(locale, "/students")}`
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        inLanguage: locale,
+        mainEntity: studentsFaqItems(locale).map((item) => ({
           "@type": "Question",
           name: item.question,
           acceptedAnswer: { "@type": "Answer", text: item.answer },

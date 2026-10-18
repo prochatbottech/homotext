@@ -294,6 +294,64 @@ const en: Dictionary = {
   "tg.linking": "Linking…",
   "tg.linkFailed": "Linking failed",
   "tg.linked": "Telegram linked! Taking you back…",
+
+  // ─── Students cluster (/students) ───────────────────────────────────────
+  "meta.students.title":
+    "Bypass AI detection online — raise your thesis & coursework originality | HomoText",
+  "meta.students.description":
+    "How to get past AI detectors in your coursework or thesis? HomoText strips AI markers and lifts originality above 90% in one click. Pass your university check without manual rewriting.",
+
+  "students.h1": "How to bypass AI detection in 2026 with neural text humanization",
+  "students.subtitle":
+    "We lift the originality of coursework, theses and essays above 90% in a single click. We strip ChatGPT's “watermarks”. No hidden characters, no letter swaps — only deep semantic rewriting.",
+  "students.demoPlaceholder":
+    "Paste the introduction of your coursework or essay (up to 1000 characters)...",
+
+  "students.pain.title": "Why synonym swapping and hidden text no longer work",
+  "students.pain.text":
+    "Modern academic systems use paraphrase detection and cross-institution databases (Antiplagiat.VUZ, Turnitin, GPTZero). Their algorithms recognise the templated style of ChatGPT and cheap synonymising. Swap a few words or paste invisible characters and your document gets flagged as “suspicious” — the teacher rejects it.",
+  "students.pain.conclusion":
+    "The only way through is to change sentence structure, rhythm and style the way a real student would write.",
+
+  "students.solution.title": "The AI-detector killer: how we raise thesis originality",
+  "students.solution.1.title": "Humanize AI algorithm",
+  "students.solution.1.text":
+    "We don't just replace words — we rebuild the logic of paragraphs. The system gets past text.ru detectors and the AI-paraphrase module.",
+  "students.solution.2.title": "Student style",
+  "students.solution.2.text":
+    "The text stays academic but loses the “robotic” feel — filler, bureaucratese and repetition typical of language models.",
+  "students.solution.3.title": "Privacy",
+  "students.solution.3.text":
+    "We never publish your coursework. Your text never ends up in another university's database.",
+  "students.solution.4.title": "Instant result",
+  "students.solution.4.text":
+    "Humanizing AI text takes about 15 seconds. Forget sleepless nights of manual rewriting.",
+
+  "students.reviews.title": "They already passed their exams with HomoText",
+  "students.review1.text":
+    "“I generated my thesis in Claude, the professor checked it — 32% originality. I ran it through this humanizer and got 88%. Passed the review board, thank you!”",
+  "students.review1.author": "Alex, 4th year",
+  "students.review2.text":
+    "“I was trying to figure out how to hide that the text was written by AI. Ordinary paraphrasers produced nonsense. HomoText really rewrote it like a human — I got an A on my coursework.”",
+  "students.review2.author": "Maria, university student",
+
+  "students.faq.title": "Frequently asked questions about passing AI checks",
+  "students.faq.1.q": "Will the official detector let my text through?",
+  "students.faq.1.a":
+    "Yes. Our algorithm is tuned specifically to get past AI-paraphrase detection. The text is recognised as human-written and the document keeps a “clean” status.",
+  "students.faq.2.q": "Will the meaning of my coursework or thesis change?",
+  "students.faq.2.a":
+    "No. HomoText preserves the facts, terminology and core meaning. Only the rhythm and sentence structure change, to raise originality.",
+  "students.faq.3.q": "Will my formatting be preserved?",
+  "students.faq.3.a":
+    "You paste plain text without formatting. After humanizing, paste it back into your Word document so the original styles and fonts are kept.",
+
+  "students.cta.title": "Ready to raise your originality score?",
+  "students.cta.text":
+    "Sign up now and get free limits to test the ChatGPT anti-detector on your own work.",
+  "students.cta.button": "Start for free",
+  "students.backHome": "← Back to home",
+  "footer.students": "For students",
 }
 
 export default en

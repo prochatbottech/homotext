@@ -15,3 +15,17 @@ export function faqItems(locale: Locale): FaqItem[] {
     answer: t(locale, `faq.${n}.a`),
   }))
 }
+
+/**
+ * FAQ кластера «Студенты» (/students). Лежит здесь же, чтобы видимый блок и
+ * разметка FAQPage собирались из одного источника — иначе сниппет в поиске
+ * начнёт расходиться с тем, что на странице.
+ */
+export const STUDENTS_FAQ_KEYS = [1, 2, 3] as const
+
+export function studentsFaqItems(locale: Locale): FaqItem[] {
+  return STUDENTS_FAQ_KEYS.map((n) => ({
+    question: t(locale, `students.faq.${n}.q`),
+    answer: t(locale, `students.faq.${n}.a`),
+  }))
+}

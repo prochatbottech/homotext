@@ -27,7 +27,12 @@ type StoredState = {
   instruction: string
 }
 
-export default function HumanizeDemo() {
+/**
+ * `placeholder` — текст-подсказка в поле ввода. По умолчанию общий
+ * (`demo.placeholder`), но кластерные страницы подставляют свой, чтобы
+ * человек сразу видел, что от него ждут (например, введение курсовой).
+ */
+export default function HumanizeDemo({ placeholder }: { placeholder?: string } = {}) {
   const { t, n } = useI18n()
   const [input, setInput] = useState("")
   const [output, setOutput] = useState("")
@@ -241,7 +246,7 @@ export default function HumanizeDemo() {
         <textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={t("demo.placeholder")}
+          placeholder={placeholder ?? t("demo.placeholder")}
           maxLength={textLimit ?? undefined}
           className="w-full h-36 sm:h-40 p-4 sm:p-5 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 placeholder:text-zinc-300 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:ring-0 focus:border-accent-border dark:focus:border-accent-border text-sm sm:text-base leading-relaxed transition-colors"
         />

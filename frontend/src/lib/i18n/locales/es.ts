@@ -294,6 +294,64 @@ const es: Dictionary = {
   "tg.linking": "Vinculando…",
   "tg.linkFailed": "Error al vincular",
   "tg.linked": "¡Telegram vinculado! Volviendo…",
+
+  // ─── Clúster «Estudiantes» (/students) ──────────────────────────────────
+  "meta.students.title":
+    "Evitar la detección de IA online — sube la originalidad de tu TFG y tesis | HomoText",
+  "meta.students.description":
+    "¿Cómo superar los detectores de IA en tu trabajo o tesis? HomoText elimina las marcas de IA y eleva la originalidad por encima del 90 % en un clic. Pasa la revisión de tu universidad sin reescribir a mano.",
+
+  "students.h1": "Cómo evitar la detección de IA en 2026 con humanización neuronal del texto",
+  "students.subtitle":
+    "Elevamos la originalidad de trabajos, TFG y tesis por encima del 90 % con un clic. Eliminamos las “marcas de agua” de ChatGPT. Sin caracteres ocultos ni cambios de letras: solo una reescritura semántica profunda.",
+  "students.demoPlaceholder":
+    "Pega la introducción de tu trabajo o TFG (hasta 1000 caracteres)...",
+
+  "students.pain.title": "Por qué cambiar sinónimos y ocultar texto ya no funciona",
+  "students.pain.text":
+    "Los sistemas académicos modernos usan detección de paráfrasis y bases de datos entre universidades (Antiplagiat.VUZ, Turnitin, GPTZero). Sus algoritmos reconocen el estilo plantilla de ChatGPT y el sinonimizado barato. Si solo cambias palabras o pegas caracteres invisibles, tu documento se marca como “sospechoso” y el profesor lo rechaza.",
+  "students.pain.conclusion":
+    "La única forma de pasar es cambiar la estructura de las frases, el ritmo y el estilo tal como lo haría un estudiante real.",
+
+  "students.solution.title": "El asesino de detectores de IA: cómo subimos la originalidad de tu tesis",
+  "students.solution.1.title": "Algoritmo Humanize AI",
+  "students.solution.1.text":
+    "No solo cambiamos palabras: reconstruimos la lógica de los párrafos. El sistema supera los detectores de text.ru y el módulo de paráfrasis con IA.",
+  "students.solution.2.title": "Estilo de estudiante",
+  "students.solution.2.text":
+    "El texto sigue siendo académico pero pierde el aire “robótico”: relleno, burocracia y repeticiones típicas de los modelos de lenguaje.",
+  "students.solution.3.title": "Privacidad",
+  "students.solution.3.text":
+    "No publicamos tus trabajos. Tu texto nunca acaba en la base de datos de otra universidad.",
+  "students.solution.4.title": "Resultado instantáneo",
+  "students.solution.4.text":
+    "Humanizar un texto de IA lleva unos 15 segundos. Olvídate de las noches sin dormir reescribiendo a mano.",
+
+  "students.reviews.title": "Ya aprobaron sus exámenes con HomoText",
+  "students.review1.text":
+    "«Generé mi tesis en Claude, el profesor la revisó: 32 % de originalidad. La pasé por este humanizador y subió al 88 %. Aprobé el tribunal, ¡gracias!»",
+  "students.review1.author": "Alex, 4.º curso",
+  "students.review2.text":
+    "«Pensaba cómo ocultar que el texto lo había escrito una IA. Los sinonimizadores normales hacían un desastre. HomoText lo reescribió como una persona: saqué sobresaliente en el trabajo.»",
+  "students.review2.author": "María, universidad",
+
+  "students.faq.title": "Preguntas frecuentes sobre pasar los controles de IA",
+  "students.faq.1.q": "¿El detector oficial dejará pasar mi texto?",
+  "students.faq.1.a":
+    "Sí. Nuestro algoritmo está ajustado precisamente para superar la detección de paráfrasis con IA. El texto se reconoce como escrito por una persona y el documento mantiene el estado “limpio”.",
+  "students.faq.2.q": "¿Cambiará el sentido de mi trabajo o tesis?",
+  "students.faq.2.a":
+    "No. HomoText conserva los datos, la terminología y la idea principal. Solo cambian el ritmo y la estructura sintáctica de las frases para elevar la originalidad.",
+  "students.faq.3.q": "¿Se conservará el formato?",
+  "students.faq.3.a":
+    "Pegas texto plano sin formato. Después de humanizarlo, vuelve a pegarlo en tu documento de Word para mantener los estilos y las fuentes originales.",
+
+  "students.cta.title": "¿Listo para subir tu porcentaje de originalidad?",
+  "students.cta.text":
+    "Regístrate ahora y obtén límites gratuitos para probar el antidetector de ChatGPT con tu propio trabajo.",
+  "students.cta.button": "Empezar gratis",
+  "students.backHome": "← Volver al inicio",
+  "footer.students": "Para estudiantes",
 }
 
 export default es

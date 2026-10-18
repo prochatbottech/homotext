@@ -50,11 +50,16 @@ LIVE_CHECKS = [
     ("/miniapp", 200, "ru"),
     ("/en/miniapp", 200, "en"),
     ("/oferta", 200, "ru"),
+    ("/students", 200, "ru"),
+    ("/en/students", 200, "en"),
+    ("/es/students", 200, "es"),
+    ("/pt/students", 200, "pt"),
     ("/pay", 200, "ru"),
     ("/pay-fail", 200, "ru"),
     ("/en/pay-fail", 200, "en"),
     ("/en/", 301, None),
     ("/privacy/", 301, None),
+    ("/students/", 301, None),
     ("/ru/privacy", 301, None),
 ]
 
