@@ -492,6 +492,39 @@ const pt: Dictionary = {
   "topup.login": "Entrar no site",
   "topup.error": "Não foi possível carregar os dados. Atualize a página.",
   "topup.back": "← Voltar ao início",
+
+  // ─── Suporte (/support) ─────────────────────────────────────────────────
+  "meta.support.title": "Suporte — HomoText",
+  "meta.support.description":
+    "Como falar com o suporte do HomoText: Telegram e email. Ajudamos com confirmação de e-mail, compra de tokens e acesso pela extensão.",
+  "support.title": "Suporte",
+  "support.intro":
+    "Escreva por qualquer canal — normalmente respondemos em um dia útil. Conte o que aconteceu e anexe uma captura: assim resolvemos mais rápido.",
+  "support.tgLabel": "Telegram",
+  "support.tgValue": "@homotext_support",
+  "support.tgNote": "Canal mais rápido, respondido por uma pessoa.",
+  "support.emailLabel": "Email",
+  "support.emailValue": "svjatoslav0312@gmail.com",
+  "support.emailNote": "Se precisar de resposta oficial ou anexar documentos.",
+  "support.faqTitle": "Pedidos frequentes",
+  "support.f1q": "O e-mail com o código de confirmação não chega",
+  "support.f1a":
+    "Verifique a pasta de spam e se o endereço está sem erros. O código vale 10 minutos; peça outro em «Enviar código novamente». Se nada chegar em uma hora, fale com a gente no Telegram e confirmamos o endereço manualmente.",
+  "support.f2q": "Paguei tokens e o saldo não mudou",
+  "support.f2a":
+    "Envie a data, o valor e os 4 últimos dígitos do cartão (nunca precisamos do número completo). Vamos checar o pagamento com o provedor e creditar os tokens manualmente se a notificação se perdeu.",
+  "support.f3q": "A extensão não entra na conta",
+  "support.f3a":
+    "Com email e senha, confira o layout do teclado e o Caps Lock. Com Telegram ou Google, garanta que o bloqueador de pop-ups não está cortando a janela. Uma captura do texto do erro ajuda.",
+  "support.f4q": "Como excluo minha conta e meus dados",
+  "support.f4a":
+    "Escreva para o suporte a partir do endereço cadastrado. Excluímos a conta, o histórico de processamento e as vinculações, e confirmamos por e-mail. Normalmente leva até 30 dias.",
+  "support.dataTitle": "Dados pessoais",
+  "support.dataText":
+    "Como armazenamos e tratamos os dados está na política de privacidade e na oferta.",
+  "support.privacy": "Política de privacidade",
+  "support.oferta": "Oferta",
+  "support.back": "← Voltar ao início",
 }
 
 export default pt

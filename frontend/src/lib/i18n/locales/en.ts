@@ -492,6 +492,39 @@ const en: Dictionary = {
   "topup.login": "Sign in on the site",
   "topup.error": "Could not load the data. Please refresh the page.",
   "topup.back": "← Back to home",
+
+  // ─── Support (/support) ─────────────────────────────────────────────────
+  "meta.support.title": "Support — HomoText",
+  "meta.support.description":
+    "How to reach HomoText support: Telegram and email. We help with email confirmation, token purchases and extension sign-in.",
+  "support.title": "Support",
+  "support.intro":
+    "Message either channel — we usually reply within one business day. Describe what happened and attach a screenshot: it makes troubleshooting faster.",
+  "support.tgLabel": "Telegram",
+  "support.tgValue": "@homotext_support",
+  "support.tgNote": "Fastest channel, answered by a human.",
+  "support.emailLabel": "Email",
+  "support.emailValue": "svjatoslav0312@gmail.com",
+  "support.emailNote": "For an official reply or when you need to attach documents.",
+  "support.faqTitle": "Common requests",
+  "support.f1q": "The confirmation email never arrives",
+  "support.f1a":
+    "Check the spam folder and that the address has no typos. A code stays valid for 10 minutes; request a new one with “Resend code”. If nothing arrives within an hour, message us on Telegram and we will confirm the address manually.",
+  "support.f2q": "I paid for tokens but the balance did not change",
+  "support.f2a":
+    "Send the date, the amount and the last four digits of the card (we never need the full number). We will check the payment with the provider and credit the tokens manually if the notification was lost.",
+  "support.f3q": "The extension cannot sign in",
+  "support.f3a":
+    "With email and password, check the keyboard layout and Caps Lock. With Telegram or Google, make sure a popup blocker is not swallowing the window. A screenshot of the error text helps.",
+  "support.f4q": "How do I delete my account and data",
+  "support.f4a":
+    "Write to support from the registered address. We delete the account, the processing history and the linked providers, and confirm by email. This usually takes up to 30 days.",
+  "support.dataTitle": "Personal data",
+  "support.dataText":
+    "How we store and process data is described in the privacy policy and the terms.",
+  "support.privacy": "Privacy policy",
+  "support.oferta": "Terms",
+  "support.back": "← Back to home",
 }
 
 export default en

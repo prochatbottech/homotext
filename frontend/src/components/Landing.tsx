@@ -123,6 +123,12 @@ export default function Landing() {
           >
             {t("footer.privacy")}
           </a>
+          <a
+            href={href("/support")}
+            className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          >
+            {t("support.title")}
+          </a>
         </div>
       </footer>
     </div>

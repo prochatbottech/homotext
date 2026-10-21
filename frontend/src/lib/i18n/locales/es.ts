@@ -492,6 +492,39 @@ const es: Dictionary = {
   "topup.login": "Iniciar sesión en el sitio",
   "topup.error": "No se pudieron cargar los datos. Actualiza la página.",
   "topup.back": "← Volver al inicio",
+
+  // ─── Soporte (/support) ─────────────────────────────────────────────────
+  "meta.support.title": "Soporte — HomoText",
+  "meta.support.description":
+    "Cómo contactar con el soporte de HomoText: Telegram y email. Ayudamos con la confirmación del correo, la compra de tokens y el acceso desde la extensión.",
+  "support.title": "Soporte",
+  "support.intro":
+    "Escribe por cualquiera de los dos canales: normalmente respondemos en un día laborable. Cuéntanos qué pasó y adjunta una captura, así lo resolvemos antes.",
+  "support.tgLabel": "Telegram",
+  "support.tgValue": "@homotext_support",
+  "support.tgNote": "El canal más rápido, responde una persona.",
+  "support.emailLabel": "Email",
+  "support.emailValue": "svjatoslav0312@gmail.com",
+  "support.emailNote": "Si necesitas una respuesta oficial o adjuntar documentos.",
+  "support.faqTitle": "Consultas frecuentes",
+  "support.f1q": "No llega el correo con el código de confirmación",
+  "support.f1a":
+    "Revisa la carpeta de spam y que la dirección no tenga errores. El código vale 10 minutos; puedes pedir otro con «Enviar código de nuevo». Si no llega nada en una hora, escríbenos por Telegram y confirmamos la dirección manualmente.",
+  "support.f2q": "Pagué tokens y el saldo no cambió",
+  "support.f2a":
+    "Envíanos la fecha, el importe y los últimos 4 dígitos de la tarjeta (nunca necesitamos el número completo). Comprobaremos el pago con el proveedor y abonaremos los tokens manualmente si la notificación se perdió.",
+  "support.f3q": "La extensión no inicia sesión",
+  "support.f3a":
+    "Con email y contraseña, comprueba la distribución del teclado y Bloq Mayús. Con Telegram o Google, asegúrate de que el bloqueador de ventanas emergentes no corta la ventana. Una captura del texto del error ayuda.",
+  "support.f4q": "Cómo elimino mi cuenta y mis datos",
+  "support.f4a":
+    "Escribe al soporte desde la dirección registrada. Eliminamos la cuenta, el historial de procesamiento y las vinculaciones, y lo confirmamos por correo. Suele tardar hasta 30 días.",
+  "support.dataTitle": "Datos personales",
+  "support.dataText":
+    "Cómo almacenamos y tratamos los datos está en la política de privacidad y en la oferta.",
+  "support.privacy": "Política de privacidad",
+  "support.oferta": "Oferta",
+  "support.back": "← Volver al inicio",
 }
 
 export default es
