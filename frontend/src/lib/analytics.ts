@@ -13,19 +13,33 @@ export const GA_MEASUREMENT_ID = (
   process.env.NEXT_PUBLIC_GA_ID || "G-877830MVVZ"
 ).trim()
 
-/** Заморозка Яндекс.Метрики: код остаётся на месте, отправки нет. */
-export const METRICA_ENABLED = false
+/** Заморозка Яндекс.Метрики снята 21.10.2026: серверы Яндекса снова отвечают. */
+export const METRICA_ENABLED = true
 
-/** Номер счётчика Метрики. Нужен только при METRICA_ENABLED = true. */
-export const YM_COUNTER_ID = (process.env.NEXT_PUBLIC_YM_COUNTER_ID || "").trim()
+/** Номер счётчика Метрики. Переопределяется NEXT_PUBLIC_YM_COUNTER_ID. */
+export const YM_COUNTER_ID = (
+  process.env.NEXT_PUBLIC_YM_COUNTER_ID || "113723337"
+).trim()
 
-/** Опции init Метрики. `webvisor: true` обязателен — запись действий посетителя. */
+/**
+ * Опции init Метрики. `webvisor` — запись действий посетителя, `ssr` — сообщает
+ * счётчику, что страница отрендерена на сервере (иначе Вебвизор путает
+ * повторные загрузки одного URL).
+ */
 export const YM_INIT_OPTIONS = {
+  ssr: true,
   clickmap: true,
   trackLinks: true,
   accurateTrackBounce: true,
   webvisor: true,
 } as const
+
+/**
+ * Событие «пользователь изменил решение по cookie». Его слушает компонент
+ * Metrica: у Метрики нет режима согласия, как у GA4, поэтому тег подключается
+ * только после согласия — через это событие, а не при загрузке страницы.
+ */
+export const CONSENT_EVENT = "homotext:consent"
 
 /** Имена событий GA4. Совпадают с прежними именами целей Метрики. */
 export const GA_EVENT_HUMANIZE = "humanize_click"
@@ -93,11 +107,14 @@ export function applyConsent(choice: ConsentChoice): void {
   const signals = choice === "accepted" ? CONSENT_GRANTED : CONSENT_DENIED
   if (typeof w.gtag === "function") {
     w.gtag("consent", "update", signals)
-    return
+  } else {
+    // gtag.js ещё не загрузился — команда в том же формате встанет в очередь.
+    w.dataLayer = w.dataLayer || []
+    w.dataLayer.push(["consent", "update", signals])
   }
-  // gtag.js ещё не загрузился — команда в том же формате встанет в очередь.
-  w.dataLayer = w.dataLayer || []
-  w.dataLayer.push(["consent", "update", signals])
+  // Метрика не умеет режим согласия: её тег подключается только по этому
+  // событию, поэтому сигналим о решении явно.
+  window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }))
 }
 
 /**
