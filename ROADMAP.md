@@ -95,17 +95,18 @@ observability (Sentry/алерты), капчи, PostgreSQL, ботов MAX/VK/O
    **бесплатные только с привязкой Telegram/Яндекс** (`FREE_TIER_REQUIRES_SOCIAL`).
    Капчи нет — сознательно отложена (стоит конверсии).
 3. **Observability** ❌ — Sentry, метрики, алерты не подключены.
-4. **Тесты + CI** 🟡 — pytest-набор (47 тестов): подпись Telegram/initData, учёт
-   попыток и токенов, заказы, i18n-словари, схема и миграции БД. Запуск:
-   `python -m pytest -q` (≈4 с). Код лежит на GitHub (`gptpotsha/homotext`,
-   приватный), workflow `.github/workflows/ci.yml` есть, но **GitHub Actions
-   заблокированы на аккаунте** (непрошедший платёж / лимит расходов) — падает
-   даже `echo ok` в чистом репозитории. Поэтому вместо hosted-CI работает
+4. **Тесты + CI** 🟢 — pytest-набор (83 теста): подпись Telegram/initData, OAuth
+   Яндекса и Google, учёт попыток и токенов, заказы, i18n-словари, схема и
+   миграции БД. Запуск: `python -m pytest -q` (≈5 с). Код лежит на GitHub
+   (`prochatbottech/homotext`, приватный — перенесён 21.10.2026), workflow
+   `.github/workflows/ci.yml` **работает** (прогон ~30 с). Дополнительно остаётся
    **гейт на деплое**: `deploy_backend_full.py` прогоняет тесты и не пускает
    деплой при красных (`--skip-tests` — аварийный обход).
-5. **Аналитика** 🟡 — Яндекс.Метрика встроена (`webvisor`, цели `humanize_click` и `pay_click`),
-   но **счётчик не заведён**: код подключается только при заданном `NEXT_PUBLIC_YM_COUNTER_ID`.
-   Отчёты по воронке/удержанию — в интерфейсе Метрики.
+5. **Аналитика** 🟢 — GA4 (`G-877830MVVZ`) с **Consent Mode v2** (по умолчанию всё
+   запрещено, баннер управляет `gtag('consent','update')`); цели `humanize_click`
+   и `pay_click` переведены с `ym(...)` на `gtag('event', …)`. Яндекс.Метрика
+   **заморожена** флагом `METRICA_ENABLED = false` в `lib/analytics.ts` (код не
+   удалён: вернуть = флаг + `NEXT_PUBLIC_YM_COUNTER_ID` + пересборка).
 
 ---
 
