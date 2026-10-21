@@ -16,7 +16,22 @@ const STATE_KEY = "homotext_oauth_state"
 const MODE_KEY = "homotext_oauth_mode"
 const PROVIDER_KEY = "homotext_oauth_provider"
 const LANG_KEY = "homotext_oauth_lang"
+/** id расширения Chrome, если вход начат из попапа расширения. */
+const EXT_KEY = "homotext_oauth_ext"
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || ""
+
+/** id расширения Chrome — 32 символа из диапазона a..p. Чужой id не принимаем. */
+const EXT_ID_RE = /^[a-p]{32}$/
+
+type ChromeRuntimeApi = {
+  runtime?: {
+    sendMessage: (
+      extensionId: string,
+      message: unknown,
+      callback?: (response?: unknown) => void
+    ) => void
+  }
+}
 
 type AuthMode = "login" | "register" | "link"
 type Provider = "yandex" | "google"
@@ -75,11 +90,16 @@ export default function AuthCallbackPage() {
           ? crypto.randomUUID().replace(/-/g, "")
           : `${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`
       const fullState = `${initialMode}.${nonce}`
+      // ?ext=<id> приходит из попапа расширения. В адресе возврата его уже не
+      // будет (redirect_uri фиксированный), поэтому запоминаем в sessionStorage.
+      const ext = params.get("ext") || ""
       try {
         sessionStorage.setItem(STATE_KEY, fullState)
         sessionStorage.setItem(MODE_KEY, initialMode)
         sessionStorage.setItem(PROVIDER_KEY, urlProvider)
         sessionStorage.setItem(LANG_KEY, buildLocale)
+        if (EXT_ID_RE.test(ext)) sessionStorage.setItem(EXT_KEY, ext)
+        else sessionStorage.removeItem(EXT_KEY)
       } catch {}
       window.location.replace(
         `${API_BASE}/api/${urlProvider}-auth/start?state=${encodeURIComponent(fullState)}`
@@ -91,11 +111,13 @@ export default function AuthCallbackPage() {
     let storedMode: string | null = null
     let storedProvider: string | null = null
     let storedLang: string | null = null
+    let storedExt: string | null = null
     try {
       expected = sessionStorage.getItem(STATE_KEY) || ""
       storedMode = sessionStorage.getItem(MODE_KEY)
       storedProvider = sessionStorage.getItem(PROVIDER_KEY)
       storedLang = sessionStorage.getItem(LANG_KEY)
+      storedExt = sessionStorage.getItem(EXT_KEY)
     } catch {}
 
     // Язык старта переживает редирект; иначе берём язык сборки этой страницы.
@@ -157,7 +179,25 @@ export default function AuthCallbackPage() {
           sessionStorage.removeItem(MODE_KEY)
           sessionStorage.removeItem(PROVIDER_KEY)
           sessionStorage.removeItem(LANG_KEY)
+          sessionStorage.removeItem(EXT_KEY)
         } catch {}
+
+        // Вход из попапа расширения: отдаём токен в service worker через
+        // externally_connectable и остаёмся на странице — окно закроет
+        // пользователь (закрывать самим можно, но текст «вернитесь в
+        // расширение» ему полезнее).
+        const extId = storedExt && EXT_ID_RE.test(storedExt) ? storedExt : ""
+        const chromeApi = (globalThis as { chrome?: ChromeRuntimeApi }).chrome
+        if (extId && chromeApi?.runtime?.sendMessage) {
+          if (mode !== "link") localStorage.setItem("homotext_token", data.token)
+          chromeApi.runtime.sendMessage(
+            extId,
+            { type: "homotext-auth", token: data.token, user: data.user },
+            () => {}
+          )
+          setStatus(translate(activeLang, "auth.extDone"))
+          return
+        }
 
         // Попап: отдаём результат родительскому окну и закрываемся — вкладка
         // пользователя не перезагружается и не теряет состояние.

@@ -29,7 +29,9 @@ async function api(path, options = {}) {
     } catch {
       detail = `Ошибка ${res.status}`
     }
-    throw new Error(detail)
+    const error = new Error(detail)
+    error.status = res.status
+    throw error
   }
   return res.json()
 }
@@ -48,6 +50,7 @@ const codeEl = document.getElementById("code")
 const verifyBtn = document.getElementById("verifyBtn")
 const resendBtn = document.getElementById("resendBtn")
 const telegramBtn = document.getElementById("telegramBtn")
+const googleBtn = document.getElementById("googleBtn")
 const authError = document.getElementById("authError")
 const authMsg = document.getElementById("authMsg")
 const codeEmail = document.getElementById("codeEmail")
@@ -64,6 +67,7 @@ const resultBlock = document.getElementById("resultBlock")
 const resultEl = document.getElementById("result")
 const statsEl = document.getElementById("stats")
 const copyBtn = document.getElementById("copyBtn")
+const limitHint = document.getElementById("limitHint")
 const styleButtons = Array.from(document.querySelectorAll(".style-btn"))
 
 let mode = "login"
@@ -203,19 +207,28 @@ resendBtn.addEventListener("click", async () => {
   }
 })
 
-// Telegram login: открываем remote-страницу с виджетом.
-// Передаём id расширения — у окна, созданного chrome.windows.create, нет
-// window.opener, поэтому результат приходит в service worker через
-// chrome.runtime.sendMessage (см. externally_connectable в манифесте).
+// Вход через провайдера: открываем окно на сайте. У окна, созданного
+// chrome.windows.create, нет window.opener, поэтому токен возвращается в
+// service worker через chrome.runtime.sendMessage (externally_connectable),
+// а попап забирает его по chrome.storage.onChanged.
+//   /tg-login — страница сайта с виджетом Telegram (маршрут Next, НЕ .html);
+//   /auth-callback?provider=google&ext=… — сама запускает OAuth и отдаёт токен.
 telegramBtn.addEventListener("click", () => {
-  const url = `${API_BASE}/tg-login.html?ext=${chrome.runtime.id}`
-  chrome.windows.create({ url, type: "popup", width: 420, height: 520 })
+  const url = `${API_BASE}/tg-login?ext=${chrome.runtime.id}`
+  chrome.windows.create({ url, type: "popup", width: 420, height: 560 })
 })
 
-// Слушаем postMessage от tg-login.html (remote page → opener)
+googleBtn.addEventListener("click", () => {
+  const url = `${API_BASE}/auth-callback?provider=google&ext=${chrome.runtime.id}`
+  chrome.windows.create({ url, type: "popup", width: 460, height: 640 })
+})
+
+// Резервный канал: попап сайта присылает результат и через postMessage.
+// Тип сообщения — homotext-auth (исторический tgAuth оставлен для совместимости).
 window.addEventListener("message", async (event) => {
   if (event.origin !== API_BASE) return
-  if (event.data?.type === "tgAuth" && event.data.token) {
+  const type = event.data?.type
+  if ((type === "homotext-auth" || type === "tgAuth") && event.data.token) {
     await storageSet({ token: event.data.token, user: event.data.user })
     showMain(event.data.user)
   }
@@ -236,6 +249,7 @@ async function showMain(user) {
   authScreen.classList.add("hidden")
   mainScreen.classList.remove("hidden")
   renderAccount(user)
+  refreshStatus()
 }
 
 function renderAccount(user) {
@@ -266,10 +280,69 @@ logoutBtn.addEventListener("click", async () => {
   showEmailForm()
 })
 
+// ---------- лимиты и баланс ----------
+// Сервер отдаёт text_limit (1500 знаков бесплатно / 8000 на тарифе), остаток
+// бесплатных попыток и баланс. Держим статус в памяти попапа, чтобы показать
+// лимит заранее и не отправлять заведомо отклоняемый запрос.
+let statusCache = null
+
+async function refreshStatus() {
+  try {
+    statusCache = await api("/api/subscription-status")
+    if (statusCache.text_limit) input.maxLength = statusCache.text_limit
+    updateLimit()
+  } catch {}
+}
+
+function updateLimit() {
+  if (!statusCache) return
+  const limit = statusCache.text_limit || 1500
+  const parts = [`${input.value.length} / ${limit} знаков`]
+  if (statusCache.free_requires_login) {
+    parts.push("бесплатные попытки — после привязки Telegram или Google")
+  } else if (typeof statusCache.free_remaining === "number") {
+    parts.push(`бесплатных попыток: ${statusCache.free_remaining}`)
+  }
+  if (statusCache.tokens_balance) {
+    parts.push(`баланс: ${statusCache.tokens_balance.toLocaleString("ru-RU")}`)
+  }
+  limitHint.textContent = parts.join(" · ")
+}
+
+/**
+ * Открыть личный кабинет на сайте. Токен передаём во фрагменте адреса: он не
+ * уходит на сервер, а страница сразу убирает его из строки браузера.
+ */
+async function openAccount() {
+  const token = await storageGet("token")
+  const url = token
+    ? `${API_BASE}/account#token=${encodeURIComponent(token)}`
+    : `${API_BASE}/account`
+  chrome.tabs.create({ url })
+}
+
+/** Закончились и токены, и бесплатные попытки. */
+function isOutOfFunds() {
+  if (!statusCache) return false
+  const balance = statusCache.tokens_balance || 0
+  const free = statusCache.free_remaining || 0
+  return balance === 0 && free === 0
+}
+
+input.addEventListener("input", updateLimit)
+
 // ---------- humanize ----------
 btn.addEventListener("click", async () => {
   const text = input.value.trim()
   if (text.length < 10) { errorEl.textContent = "Текст слишком короткий (минимум 10 символов)"; errorEl.classList.remove("hidden"); return }
+
+  // Не отправляем запрос, который сервер всё равно отклонит: сразу в кабинет.
+  if (isOutOfFunds()) {
+    openAccount()
+    errorEl.textContent = "Токены и бесплатные попытки закончились — открыл личный кабинет, там можно докупить пакет."
+    errorEl.classList.remove("hidden")
+    return
+  }
 
   btn.disabled = true
   btn.textContent = "Очеловечиваю..."
@@ -303,10 +376,14 @@ btn.addEventListener("click", async () => {
       await storageSet({ user })
       renderAccount(user)
     }
+    refreshStatus()
   } catch (e) {
-    if (e.message.includes("исчерпан")) {
-      // показать сообщение о лимите
-      errorEl.textContent = e.message + " Купите пакет токенов на homotext.ru"
+    if (e.status === 402 || /исчерпан/i.test(e.message)) {
+      // Предложений о покупке в попапе нет: уводим в личный кабинет на сайте.
+      openAccount()
+      errorEl.textContent = "Лимит исчерпан — открыл личный кабинет, там можно докупить пакет токенов."
+    } else if (e.status === 403) {
+      errorEl.textContent = `${e.message} Привяжите Telegram или Google на homotext.ru.`
     } else {
       errorEl.textContent = e.message
     }

@@ -280,6 +280,7 @@ const en: Dictionary = {
   "auth.googleFailed": "Could not sign in with Google",
   "auth.statusLinkGoogle": "Linking Google…",
   "auth.done": "Done! Taking you back…",
+  "auth.extDone": "Done! Head back to the extension — you're signed in.",
   "auth.error": "Sign-in error",
   "auth.backHome": "← Back to home",
 
@@ -478,6 +479,19 @@ const en: Dictionary = {
   "bypass.cta.button": "Humanize text",
   "bypass.backHome": "← Back to home",
   "footer.bypass": "ChatGPT anti-detector",
+
+  // ─── Account (/account) ─────────────────────────────────────────────────
+  "meta.account.title": "Account — HomoText",
+  "meta.account.description":
+    "Token balance, free attempts left and token top-up packs.",
+  "topup.title": "Account",
+  "topup.balance": "Balance: {n} tokens",
+  "topup.free": "Free attempts left: {n}",
+  "topup.packs": "Top up tokens",
+  "topup.needLogin": "Sign in on the site to see your balance and top up tokens.",
+  "topup.login": "Sign in on the site",
+  "topup.error": "Could not load the data. Please refresh the page.",
+  "topup.back": "← Back to home",
 }
 
 export default en

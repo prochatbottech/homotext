@@ -280,6 +280,7 @@ const pt: Dictionary = {
   "auth.googleFailed": "Não foi possível entrar com o Google",
   "auth.statusLinkGoogle": "Vinculando o Google…",
   "auth.done": "Pronto! Voltando…",
+  "auth.extDone": "Pronto! Volte para a extensão — a sessão já está iniciada.",
   "auth.error": "Erro de login",
   "auth.backHome": "← Voltar ao início",
 
@@ -478,6 +479,19 @@ const pt: Dictionary = {
   "bypass.cta.button": "Humanizar texto",
   "bypass.backHome": "← Voltar ao início",
   "footer.bypass": "Antidetector de ChatGPT",
+
+  // ─── Conta (/account) ───────────────────────────────────────────────────
+  "meta.account.title": "Conta — HomoText",
+  "meta.account.description":
+    "Saldo de tokens, tentativas grátis restantes e pacotes para recarregar.",
+  "topup.title": "Conta",
+  "topup.balance": "Saldo: {n} tokens",
+  "topup.free": "Tentativas grátis: {n}",
+  "topup.packs": "Recarregar tokens",
+  "topup.needLogin": "Entre no site para ver seu saldo e recarregar tokens.",
+  "topup.login": "Entrar no site",
+  "topup.error": "Não foi possível carregar os dados. Atualize a página.",
+  "topup.back": "← Voltar ao início",
 }
 
 export default pt

@@ -285,6 +285,7 @@ const ru = {
   "auth.googleFailed": "Не удалось войти через Google",
   "auth.statusLinkGoogle": "Привязываем Google…",
   "auth.done": "Готово! Возвращаемся…",
+  "auth.extDone": "Готово! Вернитесь в расширение — вход выполнен.",
   "auth.error": "Ошибка входа",
   "auth.backHome": "← На главную",
 
@@ -484,6 +485,19 @@ const ru = {
   "bypass.cta.button": "Очеловечить текст",
   "bypass.backHome": "← На главную",
   "footer.bypass": "Антидетектор ChatGPT",
+
+  // ─── Личный кабинет (/account) ──────────────────────────────────────────
+  "meta.account.title": "Личный кабинет — HomoText",
+  "meta.account.description":
+    "Баланс токенов, остаток бесплатных попыток и докупка пакетов токенов.",
+  "topup.title": "Личный кабинет",
+  "topup.balance": "Баланс: {n} токенов",
+  "topup.free": "Бесплатных попыток: {n}",
+  "topup.packs": "Докупить токены",
+  "topup.needLogin": "Войдите на сайте, чтобы увидеть баланс и докупить токены.",
+  "topup.login": "Войти на сайте",
+  "topup.error": "Не удалось загрузить данные. Обновите страницу.",
+  "topup.back": "← На главную",
 }
 
 export default ru

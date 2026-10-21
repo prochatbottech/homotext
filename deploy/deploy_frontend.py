@@ -62,6 +62,8 @@ LIVE_CHECKS = [
     ("/en/chatgpt-bypass", 200, "en"),
     ("/es/chatgpt-bypass", 200, "es"),
     ("/pt/chatgpt-bypass", 200, "pt"),
+    ("/account", 200, "ru"),
+    ("/en/account", 200, "en"),
     ("/humanize-ai-text", 301, None),
     ("/humanize-ai-text/", 301, None),
     ("/en/humanize-ai-text/", 301, None),

@@ -1,9 +1,10 @@
-// Background service worker — relay tg-auth messages from tg-login page to popup.
-// tg-login.html calls chrome.runtime.sendMessage, but popup may not be open.
-// We store the result so popup can read it on next open.
-
+// Background service worker — принимает результат входа со страниц сайта
+// (/tg-login и /auth-callback). Они открываются через chrome.windows.create,
+// где нет window.opener, поэтому токен приходит runtime-сообщением
+// (externally_connectable), а попап забирает его из storage.
+// Тип "homotext-auth" — текущий, "tgAuth" оставлен для совместимости.
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg.type === "tgAuth" && msg.token) {
+  if ((msg.type === "homotext-auth" || msg.type === "tgAuth") && msg.token) {
     chrome.storage.local.set({ token: msg.token, user: msg.user }, () => {
       sendResponse({ ok: true })
     })

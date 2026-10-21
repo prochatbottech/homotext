@@ -185,6 +185,12 @@
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn.tg { background: #1c93e3; }
     .btn.tg:hover { background: #1a83c9; }
+    .btn.google { background: #ea4335; }
+    .btn.google:hover { background: #d93b2d; }
+    .limit {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      font-size: 11px; color: var(--muted); margin: -6px 0 10px;
+    }
     .result {
       margin-top: 12px; padding: 12px; background: var(--result-bg);
       border: 1px solid var(--result-border); border-radius: 10px; font-size: 14px;
@@ -236,6 +242,7 @@
 
       <div class="divider">или</div>
       <button id="telegramBtn" class="btn tg">Войти через Telegram</button>
+      <button id="googleBtn" class="btn google">Войти через Google</button>
 
       <div id="authError" class="error hidden"></div>
       <div id="authMsg" class="msg hidden"></div>
@@ -254,6 +261,7 @@
       </div>
 
       <textarea id="input" placeholder="Вставь AI-текст..."></textarea>
+      <div class="limit" id="limitHint"></div>
 
       <div class="styles" id="styles">
         <button class="style-btn" data-style="youth">🛹 Молодёжный</button>
