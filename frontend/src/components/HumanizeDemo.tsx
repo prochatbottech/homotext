@@ -34,6 +34,35 @@ const STATE_KEY = "homotext_demo_state"
 // совпадать с FREE_TEXT_LIMIT в lib/config.py.
 const ANON_TEXT_LIMIT = 1000
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+/**
+ * Подсветка замен/исправлений прямо в готовом тексте. Термины — это НОВЫЕ
+ * слова (то, чем заменили), потому что старых в выводе уже нет.
+ */
+function HighlightedText({ text, terms }: { text: string; terms: string[] }) {
+  const active = terms.filter(Boolean).sort((a, b) => b.length - a.length)
+  if (!active.length) return <>{text}</>
+
+  const re = new RegExp(`(${active.map(escapeRegExp).join("|")})`, "gi")
+  const lowered = new Set(active.map((t) => t.toLowerCase()))
+  return (
+    <>
+      {text.split(re).map((part, i) =>
+        part && lowered.has(part.toLowerCase()) ? (
+          <mark key={i} className="rounded bg-accent-soft px-1 text-accent-text">
+            {part}
+          </mark>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  )
+}
+
 type StoredState = {
   input: string
   output: string
@@ -195,7 +224,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
   }
 
   const minLength = tool === "generate" ? 3 : 10
-  const submitLabel = tool === "humanize" ? t("demo.submit") : t(`tools.${tool}`)
+  const submitLabel = tool === "humanize" ? t("demo.submit") : t(`tools.${tool}Run`)
 
   const handleSubmit = async () => {
     const text = input.trim()
@@ -260,6 +289,15 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
   }
 
   const handleCopy = async () => {
+    // При подсветке копируем чистый текст: иначе <mark> попадёт в буфер.
+    if (highlightTerms.length > 0) {
+      try {
+        await navigator.clipboard.writeText(output)
+        setCopied(true)
+        setTimeout(() => setCopied(false), 2000)
+      } catch {}
+      return
+    }
     const html = previewRef.current?.innerHTML ?? ""
     const wrapped = html
       ? `<div style="font-family:inherit;font-size:15px;line-height:1.6">${html}</div>`
@@ -312,6 +350,24 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
 
   const isHumanize = tool === "humanize"
 
+  // Что подсвечивать в выводе: новые слова замен (paraphrase) или исправления
+  // (grammar). Именно новые — старых слов в переписанном тексте уже нет.
+  const highlightTerms =
+    tool === "paraphrase"
+      ? (changes ?? []).map((c) => c.to)
+      : tool === "grammar"
+        ? (issues ?? []).map((i) => i.to)
+        : []
+
+  /** Клик по варианту синонима: подставить его в текст и обновить замену. */
+  const applyAlternative = (index: number, alt: string) => {
+    if (!changes) return
+    const current = changes[index]?.to
+    if (!current) return
+    setOutput((text) => text.split(current).join(alt))
+    setChanges(changes.map((c, i) => (i === index ? { ...c, to: alt } : c)))
+  }
+
   return (
     <div className="w-full max-w-2xl mx-auto space-y-6 sm:space-y-8">
       {/* Переключатель инструментов */}
@@ -320,7 +376,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
           <button
             key={id}
             onClick={() => setTool(id)}
-            className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[36px] ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[36px] ${
               tool === id
                 ? "bg-accent text-white"
                 : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
@@ -330,7 +386,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
             {t(`tools.${id}`)}
             {id !== "humanize" && !paid && (
               <span
-                className={`ml-1 text-[9px] uppercase tracking-wide ${
+                className={`text-[9px] uppercase tracking-wide ${
                   tool === id ? "text-white/70" : "text-accent-text"
                 }`}
               >
@@ -364,7 +420,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                   onClick={a.run}
                   aria-label={a.label}
                   title={a.label}
-                  className="p-1.5 rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                  className="h-7 w-7 flex items-center justify-center rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
                 >
                   <a.icon className="w-4 h-4" />
                 </button>
@@ -374,7 +430,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                   <button
                     key={m}
                     onClick={() => setInputMode(m)}
-                    className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                    className={`h-7 px-2 flex items-center rounded-md text-[11px] font-semibold transition-colors ${
                       inputMode === m
                         ? "bg-accent-soft text-accent-text"
                         : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300"
@@ -625,7 +681,13 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                   view === "preview" ? "" : "hidden"
                 }`}
               >
-                <Markdown>{output}</Markdown>
+                {highlightTerms.length > 0 ? (
+                  <div className="whitespace-pre-wrap leading-relaxed">
+                    <HighlightedText text={output} terms={highlightTerms} />
+                  </div>
+                ) : (
+                  <Markdown>{output}</Markdown>
+                )}
               </div>
               {view === "raw" && (
                 <textarea
@@ -645,18 +707,31 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                 {t("tools.changes")}
               </span>
               <div className="flex flex-wrap gap-2">
-                {changes.map((c) => (
+                {changes.map((c, idx) => (
                   <span
-                    key={`${c.from}-${c.to}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 text-xs text-zinc-700 dark:text-zinc-300"
+                    key={`${c.from}-${c.to}-${idx}`}
+                    className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 text-xs text-zinc-700 dark:text-zinc-300"
                   >
                     <s className="text-zinc-400 dark:text-zinc-500">{c.from}</s>
                     <span className="text-zinc-300 dark:text-zinc-600">→</span>
                     <span className="font-semibold text-accent-text">{c.to}</span>
                     {c.alternatives && c.alternatives.length > 0 && (
-                      <span className="text-zinc-400 dark:text-zinc-500">
-                        · {t("tools.alternatives")}: {c.alternatives.join(", ")}
-                      </span>
+                      <>
+                        <span className="text-zinc-400 dark:text-zinc-500">
+                          · {t("tools.alternatives")}:
+                        </span>
+                        {c.alternatives.map((alt) => (
+                          <button
+                            key={alt}
+                            onClick={() => applyAlternative(idx, alt)}
+                            aria-label={alt}
+                            title={alt}
+                            className="rounded-full border border-zinc-200 dark:border-zinc-700 px-1.5 py-0.5 text-zinc-600 dark:text-zinc-300 hover:border-accent-border hover:text-accent-text transition-colors"
+                          >
+                            {alt}
+                          </button>
+                        ))}
+                      </>
                     )}
                   </span>
                 ))}
