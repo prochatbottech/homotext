@@ -180,3 +180,111 @@ export function GoogleIcon({ className = "" }: IconProps) {
     </svg>
   )
 }
+
+// ─── Иконки MD-редактора ──────────────────────────────────────────────────
+
+function Glyph({ children, className = "", weight = 800, size = 14 }: {
+  children: string
+  className?: string
+  weight?: number
+  size?: number
+}) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <text
+        x="12"
+        y="17"
+        textAnchor="middle"
+        fontSize={size}
+        fontWeight={weight}
+        fontFamily="system-ui, sans-serif"
+        fill="currentColor"
+      >
+        {children}
+      </text>
+    </svg>
+  )
+}
+
+export function BoldIcon({ className = "" }: IconProps) {
+  return <Glyph className={className}>B</Glyph>
+}
+
+export function ItalicIcon({ className = "" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <text
+        x="12"
+        y="17"
+        textAnchor="middle"
+        fontSize="14"
+        fontStyle="italic"
+        fontWeight="700"
+        fontFamily="system-ui, sans-serif"
+        fill="currentColor"
+      >
+        I
+      </text>
+    </svg>
+  )
+}
+
+export function H2Icon({ className = "" }: IconProps) {
+  return <Glyph className={className} size={13}>H2</Glyph>
+}
+
+export function H3Icon({ className = "" }: IconProps) {
+  return <Glyph className={className} size={13}>H3</Glyph>
+}
+
+export function ListIcon({ className = "" }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+    </svg>
+  )
+}
+
+export function QuoteIcon({ className = "" }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M9 11a3 3 0 0 0-3 3v3h3v-3H7a2 2 0 0 1 2-2z" />
+      <path d="M17 11a3 3 0 0 0-3 3v3h3v-3h-2a2 2 0 0 1 2-2z" />
+    </svg>
+  )
+}
+
+export function LinkIcon({ className = "" }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 1 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 1 0 7.07 7.07l1.71-1.71" />
+    </svg>
+  )
+}

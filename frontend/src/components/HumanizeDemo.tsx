@@ -15,7 +15,19 @@ import { getToken } from "@/lib/auth"
 import { trackEvent, GA_EVENT_HUMANIZE } from "@/lib/analytics"
 import Markdown from "@/components/Markdown"
 import { useI18n } from "@/components/LocaleProvider"
-import { CheckIcon, CopyIcon, HumanizeIcon, SpinnerIcon } from "@/components/icons"
+import {
+  BoldIcon,
+  CheckIcon,
+  CopyIcon,
+  H2Icon,
+  H3Icon,
+  HumanizeIcon,
+  ItalicIcon,
+  LinkIcon,
+  ListIcon,
+  QuoteIcon,
+  SpinnerIcon,
+} from "@/components/icons"
 
 const STATE_KEY = "homotext_demo_state"
 // Анонимный teaser ограничен бесплатным лимитом знаков — значение обязано
@@ -284,14 +296,13 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
   }
 
   const MD_ACTIONS = [
-    { label: t("editor.bold"), run: () => insertMd("**") },
-    { label: t("editor.italic"), run: () => insertMd("_") },
-    { label: t("editor.h2"), run: () => insertMd("\n## ") },
-    { label: t("editor.h3"), run: () => insertMd("\n### ") },
-    { label: t("editor.list"), run: () => insertMd("\n- ") },
-    { label: t("editor.quote"), run: () => insertMd("\n> ") },
-    { label: t("editor.code"), run: () => insertMd("`") },
-    { label: t("editor.link"), run: () => insertMd("[", "](https://)") },
+    { id: "bold", label: t("editor.bold"), icon: BoldIcon, run: () => insertMd("**") },
+    { id: "italic", label: t("editor.italic"), icon: ItalicIcon, run: () => insertMd("_") },
+    { id: "h2", label: t("editor.h2"), icon: H2Icon, run: () => insertMd("\n## ") },
+    { id: "h3", label: t("editor.h3"), icon: H3Icon, run: () => insertMd("\n### ") },
+    { id: "list", label: t("editor.list"), icon: ListIcon, run: () => insertMd("\n- ") },
+    { id: "quote", label: t("editor.quote"), icon: QuoteIcon, run: () => insertMd("\n> ") },
+    { id: "link", label: t("editor.link"), icon: LinkIcon, run: () => insertMd("[", "](https://)") },
   ]
 
   const isHumanize = tool === "humanize"
@@ -339,13 +350,13 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
             <div className="flex flex-wrap items-center gap-1 rounded-t-2xl border-2 border-b-0 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5">
               {MD_ACTIONS.map((a) => (
                 <button
-                  key={a.label}
+                  key={a.id}
                   onClick={a.run}
                   aria-label={a.label}
                   title={a.label}
-                  className="px-2 py-1 rounded-md text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                  className="p-1.5 rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
                 >
-                  {a.label[0].toUpperCase() + a.label.slice(1, 2)}
+                  <a.icon className="w-4 h-4" />
                 </button>
               ))}
               <div className="ml-auto flex items-center gap-1">
