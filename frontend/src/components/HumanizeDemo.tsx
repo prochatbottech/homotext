@@ -76,6 +76,9 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
   const [textLimit, setTextLimit] = useState<number>(ANON_TEXT_LIMIT)
   const [freeLeft, setFreeLeft] = useState<number | null>(null)
   const [freeRequiresLogin, setFreeRequiresLogin] = useState(false)
+  // Оплачен ли тариф (баланс или активная подписка) — чтобы не показывать
+  // метку «На тарифе» тем, кто уже платит.
+  const [paid, setPaid] = useState(false)
   const [teaser, setTeaser] = useState(false)
   const [pendingPreviewId, setPendingPreviewId] = useState<string | null>(null)
   const [changes, setChanges] = useState<ToolResponse["changes"]>(null)
@@ -102,6 +105,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       setTextLimit(ANON_TEXT_LIMIT)
       setFreeLeft(null)
       setFreeRequiresLogin(false)
+      setPaid(false)
       return
     }
     fetchSubscriptionStatus()
@@ -109,6 +113,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         setTextLimit(s.text_limit)
         setFreeLeft(s.free_remaining)
         setFreeRequiresLogin(Boolean(s.free_requires_login))
+        setPaid((s.tokens_balance ?? 0) > 0 || Boolean(s.active))
       })
       .catch(() => {})
   }, [authed])
@@ -323,7 +328,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
             style={{ touchAction: "manipulation" }}
           >
             {t(`tools.${id}`)}
-            {id !== "humanize" && (
+            {id !== "humanize" && !paid && (
               <span
                 className={`ml-1 text-[9px] uppercase tracking-wide ${
                   tool === id ? "text-white/70" : "text-accent-text"
@@ -335,6 +340,11 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
           </button>
         ))}
       </div>
+
+      {/* Описание выбранного инструмента */}
+      <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        {t(`tools.${tool}Desc`)}
+      </p>
 
       {/* Ввод + MD-редактор */}
       <div className="space-y-2 sm:space-y-3">
