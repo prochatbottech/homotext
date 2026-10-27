@@ -559,6 +559,8 @@ const en: Dictionary = {
   "tools.generateRun": "Generate",
   "tools.detectRun": "Check for AI",
   "tools.grammarRun": "Check grammar",
+  "tools.subscriptionRequired": "Paid tools require an active subscription.",
+  "tools.subscribe": "Subscribe",
   "tools.paidOnly": "Pro",
   "tools.requireAuth": "Sign in to use this tool.",
   "tools.topic": "Topic or brief",

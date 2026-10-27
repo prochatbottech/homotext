@@ -32,18 +32,25 @@ def make_user(db):
         balance: int = 0,
         status: str = "free",
         social: bool = True,
+        sub_active: bool = False,
     ) -> str:
         # По умолчанию аккаунт привязан к Telegram: бесплатные попытки требуют
         # соцвхода (FREE_TIER_REQUIRES_SOCIAL). social=False — «только email».
         if telegram_id is ...:
             telegram_id = f"tg-{user_id}" if social else None
+        # sub_active=True — действующий оплаченный период: платные инструменты
+        # (перефразировка и остальные) требуют именно его, а не просто баланса.
+        expires = "2099-01-01 00:00:00" if sub_active else None
+        if sub_active:
+            status = "pro"
         await db.execute(
             "INSERT INTO users (id, email, telegram_id, referral_code) VALUES (?, ?, ?, ?)",
             (user_id, email, telegram_id, "ref" + user_id[-4:]),
         )
         await db.execute(
-            "INSERT INTO subscriptions (user_id, status, tokens_balance) VALUES (?, ?, ?)",
-            (user_id, status, balance),
+            "INSERT INTO subscriptions (user_id, status, tokens_balance, expires_at)"
+            " VALUES (?, ?, ?, ?)",
+            (user_id, status, balance, expires),
         )
         await db.commit()
         return user_id

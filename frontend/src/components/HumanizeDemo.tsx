@@ -88,7 +88,7 @@ type ToolResponse = HumanizeResponse & {
  * подставляют свою).
  */
 export default function HumanizeDemo({ placeholder }: { placeholder?: string } = {}) {
-  const { t, n } = useI18n()
+  const { t, n, href } = useI18n()
   const [tool, setTool] = useState<ToolId>("humanize")
   const [input, setInput] = useState("")
   const [output, setOutput] = useState("")
@@ -105,9 +105,9 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
   const [textLimit, setTextLimit] = useState<number>(ANON_TEXT_LIMIT)
   const [freeLeft, setFreeLeft] = useState<number | null>(null)
   const [freeRequiresLogin, setFreeRequiresLogin] = useState(false)
-  // Оплачен ли тариф (баланс или активная подписка) — чтобы не показывать
-  // метку «На тарифе» тем, кто уже платит.
-  const [paid, setPaid] = useState(false)
+  // Идёт ли оплаченный период подписки — от этого зависит доступ к платным
+  // инструментам (и метка «На тарифе» у тех, у кого подписки нет).
+  const [subActive, setSubActive] = useState(false)
   const [teaser, setTeaser] = useState(false)
   const [pendingPreviewId, setPendingPreviewId] = useState<string | null>(null)
   const [changes, setChanges] = useState<ToolResponse["changes"]>(null)
@@ -116,6 +116,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
   const [issues, setIssues] = useState<ToolResponse["issues"]>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const outputRef = useRef<HTMLTextAreaElement>(null)
   const hydrated = useRef(false)
 
   useEffect(() => {
@@ -134,7 +135,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       setTextLimit(ANON_TEXT_LIMIT)
       setFreeLeft(null)
       setFreeRequiresLogin(false)
-      setPaid(false)
+      setSubActive(false)
       return
     }
     fetchSubscriptionStatus()
@@ -142,7 +143,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         setTextLimit(s.text_limit)
         setFreeLeft(s.free_remaining)
         setFreeRequiresLogin(Boolean(s.free_requires_login))
-        setPaid((s.tokens_balance ?? 0) > 0 || Boolean(s.active))
+        setSubActive(Boolean(s.active))
       })
       .catch(() => {})
   }, [authed])
@@ -324,29 +325,45 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
     }
   }
 
-  const insertMd = (prefix: string, suffix = prefix) => {
-    const el = inputRef.current
+  /** Вставить markdown-обёртку вокруг выделения — в поле ввода или вывода. */
+  const insertMd = (target: "input" | "output", prefix: string, suffix = prefix) => {
+    const el = target === "input" ? inputRef.current : outputRef.current
     if (!el) return
+    const value = target === "input" ? input : output
+    const setValue = target === "input" ? setInput : setOutput
     const start = el.selectionStart
     const end = el.selectionEnd
-    const selected = input.slice(start, end)
-    const next = input.slice(0, start) + prefix + selected + suffix + input.slice(end)
-    setInput(next)
+    const selected = value.slice(start, end)
+    setValue(value.slice(0, start) + prefix + selected + suffix + value.slice(end))
     requestAnimationFrame(() => {
       el.focus()
       el.setSelectionRange(start + prefix.length, end + prefix.length)
     })
   }
 
-  const MD_ACTIONS = [
-    { id: "bold", label: t("editor.bold"), icon: BoldIcon, run: () => insertMd("**") },
-    { id: "italic", label: t("editor.italic"), icon: ItalicIcon, run: () => insertMd("_") },
-    { id: "h2", label: t("editor.h2"), icon: H2Icon, run: () => insertMd("\n## ") },
-    { id: "h3", label: t("editor.h3"), icon: H3Icon, run: () => insertMd("\n### ") },
-    { id: "list", label: t("editor.list"), icon: ListIcon, run: () => insertMd("\n- ") },
-    { id: "quote", label: t("editor.quote"), icon: QuoteIcon, run: () => insertMd("\n> ") },
-    { id: "link", label: t("editor.link"), icon: LinkIcon, run: () => insertMd("[", "](https://)") },
+  const MD_KEYS = [
+    { id: "bold", label: t("editor.bold"), icon: BoldIcon, prefix: "**", suffix: "**" },
+    { id: "italic", label: t("editor.italic"), icon: ItalicIcon, prefix: "_", suffix: "_" },
+    { id: "h2", label: t("editor.h2"), icon: H2Icon, prefix: "\n## ", suffix: "" },
+    { id: "h3", label: t("editor.h3"), icon: H3Icon, prefix: "\n### ", suffix: "" },
+    { id: "list", label: t("editor.list"), icon: ListIcon, prefix: "\n- ", suffix: "" },
+    { id: "quote", label: t("editor.quote"), icon: QuoteIcon, prefix: "\n> ", suffix: "" },
+    { id: "link", label: t("editor.link"), icon: LinkIcon, prefix: "[", suffix: "](https://)" },
   ]
+
+  /** Один и тот же тулбар для редактора ввода и редактора результата. */
+  const renderToolbar = (target: "input" | "output") =>
+    MD_KEYS.map((k) => (
+      <button
+        key={k.id}
+        onClick={() => insertMd(target, k.prefix, k.suffix)}
+        aria-label={k.label}
+        title={k.label}
+        className="h-7 w-7 flex items-center justify-center rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+      >
+        <k.icon className="w-4 h-4" />
+      </button>
+    ))
 
   const isHumanize = tool === "humanize"
 
@@ -384,7 +401,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
             style={{ touchAction: "manipulation" }}
           >
             {t(`tools.${id}`)}
-            {id !== "humanize" && !paid && (
+            {id !== "humanize" && !subActive && (
               <span
                 className={`text-[9px] uppercase tracking-wide ${
                   tool === id ? "text-white/70" : "text-accent-text"
@@ -402,6 +419,19 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         {t(`tools.${tool}Desc`)}
       </p>
 
+      {/* Платный инструмент без действующей подписки */}
+      {!isHumanize && !subActive && (
+        <div className="rounded-2xl border border-accent-border bg-accent-soft/40 p-3 sm:p-4 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+          {t("tools.subscriptionRequired")}{" "}
+          <a
+            href={href("/account")}
+            className="font-semibold text-accent-text underline hover:no-underline"
+          >
+            {t("tools.subscribe")}
+          </a>
+        </div>
+      )}
+
       {/* Ввод + MD-редактор */}
       <div className="space-y-2 sm:space-y-3">
         <div className="flex items-center gap-2">
@@ -414,17 +444,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         {inputMode === "edit" ? (
           <>
             <div className="flex flex-wrap items-center gap-1 rounded-t-2xl border-2 border-b-0 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5">
-              {MD_ACTIONS.map((a) => (
-                <button
-                  key={a.id}
-                  onClick={a.run}
-                  aria-label={a.label}
-                  title={a.label}
-                  className="h-7 w-7 flex items-center justify-center rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
-                >
-                  <a.icon className="w-4 h-4" />
-                </button>
-              ))}
+              {renderToolbar("input")}
               <div className="ml-auto flex items-center gap-1">
                 {(["edit", "preview"] as const).map((m) => (
                   <button
@@ -531,7 +551,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       {/* Кнопка запуска */}
       <button
         onClick={handleSubmit}
-        disabled={loading || input.trim().length < minLength}
+        disabled={loading || input.trim().length < minLength || (!isHumanize && !subActive)}
         className="w-full py-3.5 sm:py-4 rounded-2xl bg-accent text-white text-base sm:text-lg font-bold transition-all hover:bg-accent-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98] min-h-[48px]"
         style={{ touchAction: "manipulation" }}
       >
@@ -690,12 +710,18 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                 )}
               </div>
               {view === "raw" && (
-                <textarea
-                  value={output}
-                  onChange={(e) => setOutput(e.target.value)}
-                  spellCheck={false}
-                  className="w-full h-48 sm:h-56 resize-y bg-transparent font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none"
-                />
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-1 pb-1">
+                    {renderToolbar("output")}
+                  </div>
+                  <textarea
+                    ref={outputRef}
+                    value={output}
+                    onChange={(e) => setOutput(e.target.value)}
+                    spellCheck={false}
+                    className="w-full h-48 sm:h-56 resize-y bg-transparent font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                  />
+                </div>
               )}
             </div>
           </div>

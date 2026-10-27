@@ -559,6 +559,8 @@ const es: Dictionary = {
   "tools.generateRun": "Generar",
   "tools.detectRun": "Comprobar IA",
   "tools.grammarRun": "Revisar gramática",
+  "tools.subscriptionRequired": "Las herramientas de pago requieren una suscripción activa.",
+  "tools.subscribe": "Suscribirse",
   "tools.paidOnly": "Pro",
   "tools.requireAuth": "Inicia sesión para usar esta herramienta.",
   "tools.topic": "Tema o encargo",

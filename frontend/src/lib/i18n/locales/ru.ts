@@ -565,6 +565,8 @@ const ru = {
   "tools.generateRun": "Сгенерировать",
   "tools.detectRun": "Проверить на ИИ",
   "tools.grammarRun": "Проверить грамматику",
+  "tools.subscriptionRequired": "Платные инструменты доступны при активной подписке.",
+  "tools.subscribe": "Оформить подписку",
   "tools.paidOnly": "На тарифе",
   "tools.requireAuth": "Войдите, чтобы использовать этот инструмент.",
   "tools.topic": "Тема или задание",

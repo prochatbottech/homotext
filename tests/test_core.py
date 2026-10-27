@@ -276,15 +276,24 @@ def patch_run_tool(monkeypatch):
 
 async def test_tool_without_balance_raises(db, make_user, patch_run_tool):
     patch_run_tool()
-    uid = await make_user(balance=0)
+    uid = await make_user(balance=0, sub_active=True)
 
     with pytest.raises(core.LimitExceeded):
         await core.run_tool_for_user(db, uid, "paraphrase", "текст для перефразировки")
 
 
+async def test_tool_requires_active_subscription(db, make_user, patch_run_tool):
+    """Баланс есть, но оплаченный период не идёт — платные инструменты закрыты."""
+    patch_run_tool()
+    uid = await make_user(balance=1000)
+
+    with pytest.raises(core.SubscriptionRequired):
+        await core.run_tool_for_user(db, uid, "expand", "текст для расширения")
+
+
 async def test_tool_with_balance_is_paid(db, make_user, patch_run_tool):
     patch_run_tool(tokens_used=100, score=42, reasons=["a", "b", "c"])
-    uid = await make_user(balance=1000)
+    uid = await make_user(balance=1000, sub_active=True)
 
     result = await core.run_tool_for_user(db, uid, "detect", "короткий текст")
     await db.commit()
@@ -299,7 +308,7 @@ async def test_tool_with_balance_is_paid(db, make_user, patch_run_tool):
 async def test_generate_truncates_output(db, make_user, patch_run_tool, monkeypatch):
     monkeypatch.setattr(core, "GENERATE_MAX_CHARS", 100)
     patch_run_tool(text="а" * 500, tokens_used=50)
-    uid = await make_user(balance=1000)
+    uid = await make_user(balance=1000, sub_active=True)
 
     result = await core.run_tool_for_user(db, uid, "generate", "тема", topic="напиши про космос")
 
@@ -309,7 +318,7 @@ async def test_generate_truncates_output(db, make_user, patch_run_tool, monkeypa
 
 async def test_tool_records_usage_with_tool(db, make_user, patch_run_tool):
     patch_run_tool()
-    uid = await make_user(balance=1000)
+    uid = await make_user(balance=1000, sub_active=True)
 
     await core.run_tool_for_user(db, uid, "summarize", "достаточно длинный текст для суммаризации")
     await db.commit()
@@ -324,7 +333,7 @@ async def test_paraphrase_returns_changes(db, make_user, patch_run_tool):
     patch_run_tool(
         changes=[{"from": "круто", "to": "отлично", "alternatives": ["превосходно"]}]
     )
-    uid = await make_user(balance=1000)
+    uid = await make_user(balance=1000, sub_active=True)
 
     result = await core.run_tool_for_user(db, uid, "paraphrase", "крутой текст")
 

@@ -26,6 +26,7 @@ from lib.core import (
     LimitExceeded,
     FreeTierPaused,
     SocialLoginRequired,
+    SubscriptionRequired,
     TextTooLong,
 )
 from lib.database import get_db, init_db
@@ -933,6 +934,12 @@ async def api_humanize(req: HumanizeRequest, request: Request):
             raise HTTPException(
                 status_code=402,
                 detail="Лимит исчерпан. Купите пакет токенов.",
+            )
+        except SubscriptionRequired:
+            raise HTTPException(
+                status_code=402,
+                detail="Этот инструмент доступен только при активной подписке. "
+                "Продлите подписку — остаток токенов сохранится.",
             )
         except FreeTierPaused:
             raise HTTPException(

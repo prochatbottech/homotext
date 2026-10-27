@@ -43,6 +43,30 @@ class SocialLoginRequired(Exception):
     """
 
 
+class SubscriptionRequired(Exception):
+    """Платные инструменты доступны только при ДЕЙСТВУЮЩЕЙ подписке.
+
+    Остаток токенов при этом сохраняется: после продления он снова доступен,
+    но до продления перефразировка/суммаризация и остальные закрыты.
+    """
+
+
+async def has_active_subscription(db, user_id: str) -> bool:
+    """Идёт ли оплаченный период подписки прямо сейчас.
+
+    Та же формула, что в /api/subscription-status: статус `pro` И дата
+    окончания в будущем. Пустой expires_at активной подпиской не считается.
+    """
+    cursor = await db.execute(
+        """SELECT (status = 'pro' AND expires_at IS NOT NULL
+                   AND expires_at > datetime('now')) AS active
+             FROM subscriptions WHERE user_id = ?""",
+        (user_id,),
+    )
+    row = await cursor.fetchone()
+    return bool(row["active"]) if row else False
+
+
 class TextTooLong(Exception):
     """Текст длиннее лимита для этой попытки.
 
@@ -166,6 +190,11 @@ async def run_tool_for_user(
     """
     if tool not in TOOLS:
         tool = "humanize"
+
+    # Платные инструменты — только при действующей подписке. Остаток токенов
+    # сохраняется на счёту, но доступ закрыт до продления.
+    if tool != "humanize" and not await has_active_subscription(db, user_id):
+        raise SubscriptionRequired()
 
     kind, used, balance = await attempt_kind(db, user_id)
 
