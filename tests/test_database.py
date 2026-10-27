@@ -63,6 +63,17 @@ async def test_subscriptions_have_retry_columns(fresh_db):
     assert {"payment_method_id", "retry_count", "tokens_balance"} <= columns
 
 
+async def test_usage_has_tool_column(fresh_db):
+    await database.init_db()
+    conn = await database.get_db()
+    try:
+        cursor = await conn.execute("PRAGMA table_info(usage)")
+        columns = {row["name"] for row in await cursor.fetchall()}
+    finally:
+        await conn.close()
+    assert "tool" in columns
+
+
 async def test_duplicate_pending_order_is_blocked(db):
     insert = (
         "INSERT INTO orders (id, user_id, pack_id, amount_rub, return_url, expires_at) "

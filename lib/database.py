@@ -49,6 +49,7 @@ async def init_db():
             input_length INTEGER NOT NULL,
             tokens_used INTEGER NOT NULL,
             kind TEXT,
+            tool TEXT DEFAULT 'humanize',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
@@ -134,6 +135,9 @@ async def init_db():
                     ) WHERE rn <= {FREE_LIMIT}
                 ) THEN 'free' ELSE 'paid' END"""
         )
+    if usage_cols and "tool" not in usage_cols:
+        # Инструмент текстовой студии, который сгенерил запись (аналитика).
+        await db.execute("ALTER TABLE usage ADD COLUMN tool TEXT DEFAULT 'humanize'")
 
     # Идемпотентность webhook: payment_id уже обработанных платежей.
     await db.execute("""

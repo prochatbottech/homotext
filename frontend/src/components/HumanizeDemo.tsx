@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react"
 import {
   fetchSubscriptionStatus,
   humanizePreview,
-  humanizeText,
   revealPreview,
+  runTool,
+  TOOL_IDS,
   HUMANIZE_STYLES,
   type HumanizeResponse,
+  type ToolId,
 } from "@/lib/api"
 import { getToken } from "@/lib/auth"
 import { trackEvent, GA_EVENT_HUMANIZE } from "@/lib/analytics"
@@ -18,22 +20,35 @@ import { CheckIcon, CopyIcon, HumanizeIcon, SpinnerIcon } from "@/components/ico
 const STATE_KEY = "homotext_demo_state"
 // Анонимный teaser ограничен бесплатным лимитом знаков — значение обязано
 // совпадать с FREE_TEXT_LIMIT в lib/config.py.
-const ANON_TEXT_LIMIT = 1500
+const ANON_TEXT_LIMIT = 1000
 
 type StoredState = {
   input: string
   output: string
   style: string
   instruction: string
+  tool: string
+}
+
+type ToolResponse = HumanizeResponse & {
+  tool?: ToolId
+  changes?: { from: string; to: string; alternatives?: string[] }[] | null
+  score?: number | null
+  reasons?: string[] | null
+  issues?: { from: string; to: string; reason?: string }[] | null
 }
 
 /**
- * `placeholder` — текст-подсказка в поле ввода. По умолчанию общий
- * (`demo.placeholder`), но кластерные страницы подставляют свой, чтобы
- * человек сразу видел, что от него ждут (например, введение курсовой).
+ * Текстовая студия: 7 инструментов в одном интерфейсе с MD-редактором.
+ * `humanize` — единственный инструмент с бесплатным тиром (teaser/gate);
+ * остальные доступны только авторизованному пользователю с балансом.
+ *
+ * `placeholder` — подсказка для поля ввода humanize (кластерные страницы
+ * подставляют свою).
  */
 export default function HumanizeDemo({ placeholder }: { placeholder?: string } = {}) {
   const { t, n } = useI18n()
+  const [tool, setTool] = useState<ToolId>("humanize")
   const [input, setInput] = useState("")
   const [output, setOutput] = useState("")
   const [style, setStyle] = useState("student")
@@ -44,23 +59,21 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
   const [usage, setUsage] = useState("")
   const [elapsed, setElapsed] = useState(0)
   const [view, setView] = useState<"preview" | "raw">("preview")
+  const [inputMode, setInputMode] = useState<"edit" | "preview">("edit")
   const [authed, setAuthed] = useState(false)
-  // Лимит длины зависит от того, бесплатная попытка или уже оплаченная,
-  // поэтому его сообщает бэкенд; до входа действует анонимный лимит teaser'а.
   const [textLimit, setTextLimit] = useState<number>(ANON_TEXT_LIMIT)
   const [freeLeft, setFreeLeft] = useState<number | null>(null)
-  // Бесплатные попытки требуют привязки Telegram/Яндекс — показываем это явно,
-  // иначе «осталось 0» выглядит как исчерпанный лимит.
   const [freeRequiresLogin, setFreeRequiresLogin] = useState(false)
-  // Анонимная обработка: результат спрятан за teaser до входа, preview_id
-  // раскрывается через revealPreview после авторизации.
   const [teaser, setTeaser] = useState(false)
   const [pendingPreviewId, setPendingPreviewId] = useState<string | null>(null)
+  const [changes, setChanges] = useState<ToolResponse["changes"]>(null)
+  const [score, setScore] = useState<number | null>(null)
+  const [reasons, setReasons] = useState<string[] | null>(null)
+  const [issues, setIssues] = useState<ToolResponse["issues"]>(null)
   const previewRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
   const hydrated = useRef(false)
 
-  // Очеловечивание доступно и анонимно: результат показывается только после
-  // входа (teaser/gate), 5 бесплатных попыток считаются аккаунту.
   useEffect(() => {
     const check = () => setAuthed(Boolean(getToken()))
     check()
@@ -88,7 +101,6 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       .catch(() => {})
   }, [authed])
 
-  // После входа раскрываем результат анонимной обработки (списание 1 попытки).
   useEffect(() => {
     if (!authed || !pendingPreviewId) return
     let cancelled = false
@@ -113,7 +125,6 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
     }
   }, [authed, pendingPreviewId])
 
-  // Восстанавливаем черновик после полной перезагрузки (возврат из оплаты/входа).
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(STATE_KEY)
@@ -123,6 +134,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       if (typeof s.output === "string") setOutput(s.output)
       if (typeof s.style === "string") setStyle(s.style)
       if (typeof s.instruction === "string") setInstruction(s.instruction)
+      if (typeof s.tool === "string") setTool(s.tool as ToolId)
     } catch {}
   }, [])
 
@@ -134,12 +146,11 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
     try {
       sessionStorage.setItem(
         STATE_KEY,
-        JSON.stringify({ input, output, style, instruction })
+        JSON.stringify({ input, output, style, instruction, tool })
       )
     } catch {}
-  }, [input, output, style, instruction])
+  }, [input, output, style, instruction, tool])
 
-  // Индикатор времени: показываем, что система работает.
   useEffect(() => {
     if (!loading) return
     const id = setInterval(() => setElapsed((e) => e + 1), 1000)
@@ -166,10 +177,14 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
     return parts.join(" · ")
   }
 
-  const handleHumanize = async () => {
-    if (!input.trim() || input.trim().length < 10) return
-    // Событие GA4: клик по «Очеловечить» (гость или аккаунт).
-    trackEvent(GA_EVENT_HUMANIZE, { mode: authed ? "account" : "guest" })
+  const minLength = tool === "generate" ? 3 : 10
+  const submitLabel = tool === "humanize" ? t("demo.submit") : t(`tools.${tool}`)
+
+  const handleSubmit = async () => {
+    const text = input.trim()
+    if (text.length < minLength) return
+
+    trackEvent(GA_EVENT_HUMANIZE, { mode: authed ? "account" : "guest", tool })
     setElapsed(0)
     setLoading(true)
     setError("")
@@ -178,19 +193,40 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
     setUsage("")
     setView("preview")
     setTeaser(false)
+    setChanges(null)
+    setScore(null)
+    setReasons(null)
+    setIssues(null)
 
     try {
-      if (authed) {
-        const result = await humanizeText(
-          input,
+      if (tool !== "humanize") {
+        if (!authed) {
+          setError(t("tools.requireAuth"))
+          return
+        }
+        const result = await runTool(tool, {
+          text: input,
           style,
-          instruction.trim() || undefined
-        )
+          extraInstruction: instruction.trim() || undefined,
+          topic: tool === "generate" ? input : undefined,
+        })
+        setOutput(result.humanized)
+        setChanges(result.changes ?? null)
+        setScore(result.score ?? null)
+        setReasons(result.reasons ?? null)
+        setIssues(result.issues ?? null)
+        setFreeLeft(result.free_remaining)
+        setUsage(buildUsage(result))
+      } else if (authed) {
+        const result = await runTool("humanize", {
+          text: input,
+          style,
+          extraInstruction: instruction.trim() || undefined,
+        })
         setOutput(result.humanized)
         setFreeLeft(result.free_remaining)
         setUsage(buildUsage(result))
       } else {
-        // Анонимно: результат прячется за teaser, отдаём только preview_id.
         const { preview_id } = await humanizePreview(
           input,
           style,
@@ -233,24 +269,127 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
     }
   }
 
+  const insertMd = (prefix: string, suffix = prefix) => {
+    const el = inputRef.current
+    if (!el) return
+    const start = el.selectionStart
+    const end = el.selectionEnd
+    const selected = input.slice(start, end)
+    const next = input.slice(0, start) + prefix + selected + suffix + input.slice(end)
+    setInput(next)
+    requestAnimationFrame(() => {
+      el.focus()
+      el.setSelectionRange(start + prefix.length, end + prefix.length)
+    })
+  }
+
+  const MD_ACTIONS = [
+    { label: t("editor.bold"), run: () => insertMd("**") },
+    { label: t("editor.italic"), run: () => insertMd("_") },
+    { label: t("editor.h2"), run: () => insertMd("\n## ") },
+    { label: t("editor.h3"), run: () => insertMd("\n### ") },
+    { label: t("editor.list"), run: () => insertMd("\n- ") },
+    { label: t("editor.quote"), run: () => insertMd("\n> ") },
+    { label: t("editor.code"), run: () => insertMd("`") },
+    { label: t("editor.link"), run: () => insertMd("[", "](https://)") },
+  ]
+
+  const isHumanize = tool === "humanize"
+
   return (
     <div className="w-full max-w-2xl mx-auto space-y-6 sm:space-y-8">
-      {/* Before — robotic text */}
+      {/* Переключатель инструментов */}
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
+        {TOOL_IDS.map((id) => (
+          <button
+            key={id}
+            onClick={() => setTool(id)}
+            className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[36px] ${
+              tool === id
+                ? "bg-accent text-white"
+                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+            }`}
+            style={{ touchAction: "manipulation" }}
+          >
+            {t(`tools.${id}`)}
+            {id !== "humanize" && (
+              <span
+                className={`ml-1 text-[9px] uppercase tracking-wide ${
+                  tool === id ? "text-white/70" : "text-accent-text"
+                }`}
+              >
+                {t("tools.paidOnly")}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* Ввод + MD-редактор */}
       <div className="space-y-2 sm:space-y-3">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-zinc-300 shrink-0" />
           <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-            {t("demo.aiLabel")}
+            {isHumanize ? t("demo.aiLabel") : t(`tools.${tool}`)}
           </span>
         </div>
-        <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={placeholder ?? t("demo.placeholder")}
-          maxLength={textLimit ?? undefined}
-          className="w-full h-36 sm:h-40 p-4 sm:p-5 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 placeholder:text-zinc-300 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:ring-0 focus:border-accent-border dark:focus:border-accent-border text-sm sm:text-base leading-relaxed transition-colors"
-        />
-        {textLimit !== null && (
+
+        {inputMode === "edit" ? (
+          <>
+            <div className="flex flex-wrap items-center gap-1 rounded-t-2xl border-2 border-b-0 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5">
+              {MD_ACTIONS.map((a) => (
+                <button
+                  key={a.label}
+                  onClick={a.run}
+                  aria-label={a.label}
+                  title={a.label}
+                  className="px-2 py-1 rounded-md text-xs font-semibold text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                >
+                  {a.label[0].toUpperCase() + a.label.slice(1, 2)}
+                </button>
+              ))}
+              <div className="ml-auto flex items-center gap-1">
+                {(["edit", "preview"] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setInputMode(m)}
+                    className={`px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${
+                      inputMode === m
+                        ? "bg-accent-soft text-accent-text"
+                        : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300"
+                    }`}
+                  >
+                    {t(`editor.${m}`)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <textarea
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={
+                tool === "generate"
+                  ? t("tools.topicPlaceholder")
+                  : placeholder ?? t("demo.placeholder")
+              }
+              maxLength={textLimit ?? undefined}
+              className="w-full h-36 sm:h-40 p-4 sm:p-5 rounded-b-2xl rounded-t-none border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 placeholder:text-zinc-300 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:ring-0 focus:border-accent-border dark:focus:border-accent-border text-sm sm:text-base leading-relaxed transition-colors"
+            />
+          </>
+        ) : (
+          <div className="rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-4 sm:p-5 text-sm sm:text-base text-zinc-700 dark:text-zinc-200 min-h-[10rem]">
+            {input.trim() ? (
+              <Markdown>{input}</Markdown>
+            ) : (
+              <span className="text-zinc-400 dark:text-zinc-500">
+                {t("demo.placeholder")}
+              </span>
+            )}
+          </div>
+        )}
+
+        {textLimit !== null && inputMode === "edit" && (
           <div className="flex items-center justify-between gap-3 text-[11px] text-zinc-400 dark:text-zinc-500">
             <span>
               {freeRequiresLogin
@@ -266,53 +405,56 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         )}
       </div>
 
-      {/* Style picker */}
-      <div className="space-y-2 sm:space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-          <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-            {t("demo.styleLabel")}
-          </span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {HUMANIZE_STYLES.map((key) => (
-            <button
-              key={key}
-              onClick={() => setStyle(key)}
-              className={`py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[44px] ${
-                style === key
-                  ? "border-accent bg-accent-soft text-accent-text"
-                  : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-600"
-              }`}
-              style={{ touchAction: "manipulation" }}
-            >
-              {t(`demo.style.${key}`)}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* Стиль и инструкция — только для очеловечивания */}
+      {isHumanize && (
+        <>
+          <div className="space-y-2 sm:space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
+              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                {t("demo.styleLabel")}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {HUMANIZE_STYLES.map((key) => (
+                <button
+                  key={key}
+                  onClick={() => setStyle(key)}
+                  className={`py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[44px] ${
+                    style === key
+                      ? "border-accent bg-accent-soft text-accent-text"
+                      : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-600"
+                  }`}
+                  style={{ touchAction: "manipulation" }}
+                >
+                  {t(`demo.style.${key}`)}
+                </button>
+              ))}
+            </div>
+          </div>
 
-      {/* Custom instruction */}
-      <div className="space-y-2 sm:space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-          <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
-            {t("demo.instructionLabel")}
-          </span>
-        </div>
-        <textarea
-          value={instruction}
-          onChange={(e) => setInstruction(e.target.value)}
-          placeholder={t("demo.instructionPlaceholder")}
-          maxLength={500}
-          className="w-full h-20 p-3 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 placeholder:text-zinc-300 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:border-accent-border dark:focus:border-accent-border text-sm leading-relaxed transition-colors"
-        />
-      </div>
+          <div className="space-y-2 sm:space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
+              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                {t("demo.instructionLabel")}
+              </span>
+            </div>
+            <textarea
+              value={instruction}
+              onChange={(e) => setInstruction(e.target.value)}
+              placeholder={t("demo.instructionPlaceholder")}
+              maxLength={500}
+              className="w-full h-20 p-3 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 placeholder:text-zinc-300 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:border-accent-border dark:focus:border-accent-border text-sm leading-relaxed transition-colors"
+            />
+          </div>
+        </>
+      )}
 
-      {/* Transform button */}
+      {/* Кнопка запуска */}
       <button
-        onClick={handleHumanize}
-        disabled={loading || input.trim().length < 10}
+        onClick={handleSubmit}
+        disabled={loading || input.trim().length < minLength}
         className="w-full py-3.5 sm:py-4 rounded-2xl bg-accent text-white text-base sm:text-lg font-bold transition-all hover:bg-accent-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98] min-h-[48px]"
         style={{ touchAction: "manipulation" }}
       >
@@ -325,13 +467,12 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
           ) : (
             <>
               <HumanizeIcon className="h-5 w-5 shrink-0" />
-              <span>{t("demo.submit")}</span>
+              <span>{submitLabel}</span>
             </>
           )}
         </span>
       </button>
 
-      {/* Status indicator */}
       {loading && (
         <div className="space-y-2">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
@@ -357,7 +498,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">{usage}</p>
       )}
 
-      {/* Teaser/gate: анонимный результат спрятан за блюром до входа */}
+      {/* Teaser/gate — только для очеловечивания */}
       {teaser && (
         <div className="space-y-2 sm:space-y-3">
           <div className="flex items-center gap-2">
@@ -366,7 +507,6 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
               {t("demo.humanLabel")}
             </span>
           </div>
-
           <div className="relative rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden">
             <div className="p-4 sm:p-5 select-none" aria-hidden>
               <div className="space-y-2 blur-sm opacity-40">
@@ -394,8 +534,41 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         </div>
       )}
 
-      {/* After — human text */}
-      {output && (
+      {/* Результат detect: шкала + причины */}
+      {tool === "detect" && score !== null && (
+        <div className="rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 sm:p-5 space-y-3">
+          <div className="flex items-baseline justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              {t("tools.score")}
+            </span>
+            <span className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
+              {score}%
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <div
+              className="h-full rounded-full bg-accent transition-all"
+              style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
+            />
+          </div>
+          {reasons && reasons.length > 0 && (
+            <ul className="space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+              {reasons.map((r) => (
+                <li key={r} className="flex gap-2">
+                  <span className="text-accent">•</span>
+                  <span>{r}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
+            {t("tools.detectDisclaimer")}
+          </p>
+        </div>
+      )}
+
+      {/* Результат обычных инструментов */}
+      {(tool === "detect" ? false : output) && (
         <div className="space-y-2 sm:space-y-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
@@ -443,6 +616,53 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
               )}
             </div>
           </div>
+
+          {/* Подсветка синонимов (paraphrase) */}
+          {tool === "paraphrase" && changes && changes.length > 0 && (
+            <div className="space-y-2">
+              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                {t("tools.changes")}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {changes.map((c) => (
+                  <span
+                    key={`${c.from}-${c.to}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 text-xs text-zinc-700 dark:text-zinc-300"
+                  >
+                    <s className="text-zinc-400 dark:text-zinc-500">{c.from}</s>
+                    <span className="text-zinc-300 dark:text-zinc-600">→</span>
+                    <span className="font-semibold text-accent-text">{c.to}</span>
+                    {c.alternatives && c.alternatives.length > 0 && (
+                      <span className="text-zinc-400 dark:text-zinc-500">
+                        · {t("tools.alternatives")}: {c.alternatives.join(", ")}
+                      </span>
+                    )}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Исправления грамматики */}
+          {tool === "grammar" && issues && issues.length > 0 && (
+            <div className="space-y-2">
+              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                {t("tools.issues")}
+              </span>
+              <ul className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+                {issues.map((i, idx) => (
+                  <li key={idx} className="flex flex-wrap gap-x-2">
+                    <s className="text-zinc-400 dark:text-zinc-500">{i.from}</s>
+                    <span className="text-zinc-300 dark:text-zinc-600">→</span>
+                    <span className="font-semibold">{i.to}</span>
+                    {i.reason && (
+                      <span className="text-zinc-400 dark:text-zinc-500">— {i.reason}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <button
             onClick={handleCopy}

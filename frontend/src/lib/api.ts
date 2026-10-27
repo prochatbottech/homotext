@@ -12,6 +12,26 @@ export type HumanizeResponse = {
   tokens_balance: number | null
 }
 
+/** Инструменты текстовой студии. humanize — единственный с бесплатным тиром. */
+export const TOOL_IDS = [
+  "humanize",
+  "paraphrase",
+  "summarize",
+  "expand",
+  "generate",
+  "detect",
+  "grammar",
+] as const
+export type ToolId = (typeof TOOL_IDS)[number]
+
+export type ToolResponse = HumanizeResponse & {
+  tool: ToolId
+  changes?: { from: string; to: string; alternatives?: string[] }[] | null
+  score?: number | null
+  reasons?: string[] | null
+  issues?: { from: string; to: string; reason?: string }[] | null
+}
+
 export type HumanizeError = {
   detail: string
 }
@@ -35,18 +55,25 @@ function authHeaders(): Record<string, string> {
 export const HUMANIZE_STYLES = ["youth", "school", "student", "academic"] as const
 export type HumanizeStyle = (typeof HUMANIZE_STYLES)[number]
 
-export async function humanizeText(
-  text: string,
-  style: string = "student",
-  extraInstruction?: string
-): Promise<HumanizeResponse> {
+/** Запустить инструмент текстовой студии (один endpoint, параметр `tool`). */
+export async function runTool(
+  tool: ToolId,
+  payload: {
+    text: string
+    style?: string
+    extraInstruction?: string
+    topic?: string
+  }
+): Promise<ToolResponse> {
   const res = await fetch(`${API_BASE}/api/humanize`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({
-      text,
-      style,
-      extra_instruction: extraInstruction || undefined,
+      text: payload.text,
+      style: payload.style || "student",
+      extra_instruction: payload.extraInstruction || undefined,
+      tool,
+      topic: payload.topic || undefined,
     }),
   })
 
@@ -56,6 +83,14 @@ export async function humanizeText(
   }
 
   return res.json()
+}
+
+export async function humanizeText(
+  text: string,
+  style: string = "student",
+  extraInstruction?: string
+): Promise<HumanizeResponse> {
+  return runTool("humanize", { text, style, extraInstruction })
 }
 
 /**

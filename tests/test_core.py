@@ -249,3 +249,94 @@ async def test_budget_alert_fires_on_pause(db, make_user, patch_humanize, monkey
     with pytest.raises(core.FreeTierPaused):
         await core.humanize_for_user(db, uid, "текст", "student")
     assert calls == ["free-budget"]
+
+
+# ── Текстовая студия: инструменты помимо очеловечивания ─────────────────
+
+
+@pytest.fixture
+def patch_run_tool(monkeypatch):
+    """Заглушка run_tool: возвращает текст + токены + опционально структурные поля."""
+
+    def _patch(**resp):
+        async def _fake(tool, text, extra=None, topic=None):
+            out = {
+                "text": resp.get("text", "результат"),
+                "tokens_used": resp.get("tokens_used", 100),
+            }
+            for key in ("changes", "score", "reasons", "issues"):
+                if key in resp:
+                    out[key] = resp[key]
+            return out
+
+        monkeypatch.setattr(core, "run_tool", _fake)
+
+    return _patch
+
+
+async def test_tool_without_balance_raises(db, make_user, patch_run_tool):
+    patch_run_tool()
+    uid = await make_user(balance=0)
+
+    with pytest.raises(core.LimitExceeded):
+        await core.run_tool_for_user(db, uid, "paraphrase", "текст для перефразировки")
+
+
+async def test_tool_with_balance_is_paid(db, make_user, patch_run_tool):
+    patch_run_tool(tokens_used=100, score=42, reasons=["a", "b", "c"])
+    uid = await make_user(balance=1000)
+
+    result = await core.run_tool_for_user(db, uid, "detect", "короткий текст")
+    await db.commit()
+
+    assert result["tool"] == "detect"
+    assert result["score"] == 42
+    assert result["reasons"] == ["a", "b", "c"]
+    assert result["tokens_balance"] == 900
+    assert result["free_remaining"] is None
+
+
+async def test_generate_truncates_output(db, make_user, patch_run_tool, monkeypatch):
+    monkeypatch.setattr(core, "GENERATE_MAX_CHARS", 100)
+    patch_run_tool(text="а" * 500, tokens_used=50)
+    uid = await make_user(balance=1000)
+
+    result = await core.run_tool_for_user(db, uid, "generate", "тема", topic="напиши про космос")
+
+    assert len(result["humanized"]) <= 100
+    assert result["tool"] == "generate"
+
+
+async def test_tool_records_usage_with_tool(db, make_user, patch_run_tool):
+    patch_run_tool()
+    uid = await make_user(balance=1000)
+
+    await core.run_tool_for_user(db, uid, "summarize", "достаточно длинный текст для суммаризации")
+    await db.commit()
+
+    cursor = await db.execute("SELECT tool, kind FROM usage WHERE user_id = ?", (uid,))
+    row = await cursor.fetchone()
+    assert row["tool"] == "summarize"
+    assert row["kind"] == "paid"
+
+
+async def test_paraphrase_returns_changes(db, make_user, patch_run_tool):
+    patch_run_tool(
+        changes=[{"from": "круто", "to": "отлично", "alternatives": ["превосходно"]}]
+    )
+    uid = await make_user(balance=1000)
+
+    result = await core.run_tool_for_user(db, uid, "paraphrase", "крутой текст")
+
+    assert result["changes"] == [
+        {"from": "круто", "to": "отлично", "alternatives": ["превосходно"]}
+    ]
+
+
+async def test_unknown_tool_falls_back_to_humanize(db, make_user, patch_humanize):
+    patch_humanize()
+    uid = await make_user(balance=0)
+
+    result = await core.run_tool_for_user(db, uid, "nonsense", "текст", style="student")
+
+    assert result["tool"] == "humanize"

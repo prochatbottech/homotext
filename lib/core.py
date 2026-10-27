@@ -8,10 +8,12 @@ from lib.config import (
     FREE_LIMIT,
     FREE_TEXT_LIMIT,
     PAID_TEXT_LIMIT,
+    GENERATE_MAX_CHARS,
+    TOOLS,
     DAILY_FREE_TOKEN_BUDGET,
     FREE_TIER_REQUIRES_SOCIAL,
 )
-from lib.yandexgpt import humanize, count_changes
+from lib.yandexgpt import humanize, run_tool, count_changes, DEFAULT_STYLE
 from lib.users import get_or_create_user_by_telegram
 from lib.alerts import alert_admin
 
@@ -144,27 +146,38 @@ async def ensure_free_budget(db) -> None:
     raise FreeTierPaused(spent_today, DAILY_FREE_TOKEN_BUDGET)
 
 
-async def humanize_for_user(
+async def run_tool_for_user(
     db,
     user_id: str,
+    tool: str,
     text: str,
-    style: str,
+    style: str | None = None,
     extra: str | None = None,
+    topic: str | None = None,
 ) -> dict:
-    """Очеловечить текст с учётом лимита и баланса пользователя.
+    """Запустить инструмент текстовой студии с учётом баланса и лимитов.
 
-    user_id обязателен: бесплатные попытки считаются аккаунту, анонимного
-    доступа нет — иначе лимит обходится очисткой localStorage в браузере.
-    Возвращает словарь: humanized / changes_made / tokens_used /
-    free_remaining / tokens_balance / style_label.
+    Бесплатный тир — только у `humanize` (5 попыток, короткий вход). Остальные
+    инструменты доступны только при наличии баланса токенов.
+
+    Возвращает dict с ключом `humanized` (основной вывод) и, в зависимости от
+    инструмента, `changes` / `score` / `reasons` / `issues` / `changes_made` /
+    `style_label`, плюс учётные `free_remaining` / `tokens_balance` / `tool`.
     """
+    if tool not in TOOLS:
+        tool = "humanize"
+
     kind, used, balance = await attempt_kind(db, user_id)
 
-    # Бесплатная попытка короче платной: она показывает качество на абзаце,
-    # но не заменяет покупку тому, кому нужен документ целиком.
+    # Бесплатно — только очеловечивание. Для прочих инструментов бесплатная
+    # ветка не применяется: если токенов нет — ошибка, если есть — платно.
+    if tool != "humanize" and kind == "free":
+        if balance <= 0:
+            raise LimitExceeded()
+        kind = "paid"
+
     free_attempt = kind == "free"
 
-    # Дневной потолок: накрутка новыми аккаунтами упирается в него, платные — нет.
     if free_attempt:
         await ensure_free_budget(db)
 
@@ -172,12 +185,29 @@ async def humanize_for_user(
     if len(text) > limit:
         raise TextTooLong(len(text), limit, free_attempt)
 
-    result = await humanize(text, style=style, extra=extra)
-    tokens_used = result["tokens_used"]
+    if tool == "humanize":
+        result = await humanize(text, style=style or DEFAULT_STYLE, extra=extra)
+        output = {
+            "humanized": result["humanized"],
+            "tokens_used": result["tokens_used"],
+            "changes_made": count_changes(text, result["humanized"]),
+            "style_label": result["style"],
+        }
+    else:
+        res = await run_tool(tool, text, extra=extra, topic=topic)
+        output = {"humanized": res["text"], "tokens_used": res["tokens_used"]}
+        for key in ("changes", "score", "reasons", "issues"):
+            if key in res:
+                output[key] = res[key]
+        # generate: потолок длины вывода, чтобы не сжигать баланс без спроса.
+        if tool == "generate" and len(output["humanized"]) > GENERATE_MAX_CHARS:
+            output["humanized"] = output["humanized"][:GENERATE_MAX_CHARS].rstrip()
+
+    tokens_used = output["tokens_used"]
 
     await db.execute(
-        "INSERT INTO usage (user_id, input_length, tokens_used, kind) VALUES (?, ?, ?, ?)",
-        (user_id, len(text), tokens_used, "free" if free_attempt else "paid"),
+        "INSERT INTO usage (user_id, input_length, tokens_used, kind, tool) VALUES (?, ?, ?, ?, ?)",
+        (user_id, len(text), tokens_used, "free" if free_attempt else "paid", tool),
     )
 
     free_remaining = None
@@ -191,14 +221,21 @@ async def humanize_for_user(
     else:
         free_remaining = FREE_LIMIT - used - 1
 
-    return {
-        "humanized": result["humanized"],
-        "changes_made": count_changes(text, result["humanized"]),
-        "tokens_used": tokens_used,
-        "free_remaining": free_remaining,
-        "tokens_balance": new_balance,
-        "style_label": result["style"],
-    }
+    output["free_remaining"] = free_remaining
+    output["tokens_balance"] = new_balance
+    output["tool"] = tool
+    return output
+
+
+async def humanize_for_user(
+    db,
+    user_id: str,
+    text: str,
+    style: str,
+    extra: str | None = None,
+) -> dict:
+    """Очеловечивание — частный случай `run_tool_for_user` (обратная совместимость)."""
+    return await run_tool_for_user(db, user_id, "humanize", text, style=style, extra=extra)
 
 
 async def credit_tokens(

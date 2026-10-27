@@ -1,4 +1,5 @@
 import os
+import json
 import random
 import re
 import httpx
@@ -265,3 +266,119 @@ def count_changes(original: str, humanized: str) -> int:
     orig_words = set(original.lower().split())
     human_words = set(humanized.lower().split())
     return len(orig_words.symmetric_difference(human_words))
+
+
+# --- Текстовая студия: инструменты помимо очеловечивания ---
+
+TOOL_PROMPTS: dict[str, dict] = {
+    "paraphrase": {
+        "temperature": 0.7,
+        "json": True,
+        "system": (
+            "Rewrite the text below in the SAME language as the input.\n\n"
+            "ЗАДАЧА: перефразируй текст другими словами, сохранив смысл, тон и примерно ту же длину. "
+            "Это НЕ «очеловечивание»: не добавляй сленг, опечатки и разговорность — просто переформулируй.\n"
+            "- Сохрани все факты, цифры, имена, термины.\n"
+            "- Верни СТРОГО JSON без пояснений:\n"
+            '{"text": "<перефразированный текст>", "changes": [{"from": "<исходное слово/фраза>", '
+            '"to": "<чем заменено>", "alternatives": ["<синоним 1>", "<синоним 2>"]}]}\n'
+            "- changes — только реально заменённые слова/фразы (3–10 штук); from и to — короткие, "
+            "alternatives — 2–3 синонима."
+        ),
+    },
+    "summarize": {
+        "temperature": 0.5,
+        "json": False,
+        "system": (
+            "Summarize the text below in the SAME language.\n\n"
+            "Сделай краткую выжимку: главные мысли и факты, без воды и вводных. "
+            "Длина — примерно четверть исходника, но не более 800 знаков. Output ONLY the summary."
+        ),
+    },
+    "expand": {
+        "temperature": 0.8,
+        "json": False,
+        "system": (
+            "Expand the text below in the SAME language.\n\n"
+            "Раскрой мысль подробнее: добавь пояснения, примеры, контекст. Сохрани смысл, факты и тон "
+            "оригинала. Output ONLY the expanded text."
+        ),
+    },
+    "generate": {
+        "temperature": 0.9,
+        "json": False,
+        "system": (
+            "Generate text in the language of the user's request.\n\n"
+            "Напиши текст по теме/инструкции пользователя. Стиль — естественный, без AI-штампов. "
+            "Output ONLY the generated text."
+        ),
+    },
+    "detect": {
+        "temperature": 0.2,
+        "json": True,
+        "system": (
+            "You are an AI-text detection heuristic.\n\n"
+            "Оцени, похож ли приведённый ниже текст на сгенерированный нейросетью. "
+            "Верни СТРОГО JSON без пояснений:\n"
+            '{"score": <0..100>, "reasons": ["<причина 1>", "<причина 2>", "<причина 3>"]}\n'
+            "score — твоя субъективная оценка вероятности ИИ; reasons — три коротких обоснования."
+        ),
+    },
+    "grammar": {
+        "temperature": 0.3,
+        "json": True,
+        "system": (
+            "Fix the grammar, spelling and punctuation of the text below in the SAME language. "
+            "Не меняй смысл, стиль и слова без необходимости.\n"
+            "Верни СТРОГО JSON без пояснений:\n"
+            '{"text": "<исправленный текст>", "issues": [{"from": "<как было>", "to": "<как стало>", '
+            '"reason": "<кратко что исправлено>"}]}\n'
+            "issues — только реальные исправления."
+        ),
+    },
+}
+
+
+def _extract_json(text: str) -> dict | None:
+    """Достать JSON из ответа модели. Модель может обернуть его в ```json … ```."""
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.S).strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end <= start:
+        return None
+    try:
+        data = json.loads(text[start : end + 1])
+    except Exception:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+async def run_tool(
+    tool: str,
+    text: str,
+    extra: str | None = None,
+    topic: str | None = None,
+) -> dict:
+    """Запустить инструмент текстовой студии.
+
+    `generate` получает тему/промпт в `topic` (или в `text`), остальные — текст в `text`.
+    Возвращает dict: text + tokens_used + опционально changes/score/reasons/issues.
+    """
+    cfg = TOOL_PROMPTS[tool]
+    user = topic if tool == "generate" and topic else text
+    if extra and extra.strip():
+        user = f"{user}\n\nДОПОЛНИТЕЛЬНОЕ УКАЗАНИЕ (язык вывода не меняй): {extra.strip()}"
+
+    result, tokens = await _call(cfg["system"], user, temperature=cfg.get("temperature", 0.7))
+    out: dict = {"text": result, "tokens_used": tokens}
+
+    if cfg.get("json"):
+        data = _extract_json(result)
+        if data:
+            if isinstance(data.get("text"), str):
+                out["text"] = data["text"]
+            for key in ("changes", "score", "reasons", "issues"):
+                if key in data:
+                    out[key] = data[key]
+
+    return out

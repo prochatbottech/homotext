@@ -18,6 +18,7 @@ from lib.core import (
     get_usage,
     get_balance,
     humanize_for_user,
+    run_tool_for_user,
     credit_tokens,
     attempt_kind,
     ensure_free_budget,
@@ -33,6 +34,7 @@ from lib.config import (
     FREE_LIMIT,
     FREE_TEXT_LIMIT,
     PAID_TEXT_LIMIT,
+    TOOLS,
     PREVIEW_RATE_LIMIT,
     FREE_TIER_REQUIRES_SOCIAL,
     ALL_PACKS,
@@ -105,10 +107,17 @@ async def require_user_id(request: Request, db) -> str:
 
 class HumanizeRequest(BaseModel):
     # Верхняя граница — платный лимит; бесплатная попытка ограничена ниже,
-    # и это проверяет humanize_for_user, потому что зависит от истории расхода.
-    text: str = Field(..., min_length=10, max_length=PAID_TEXT_LIMIT)
+    # и это проверяет run_tool_for_user, потому что зависит от истории расхода.
+    # Минимальную длину на стороне API держим мягкой: у generate «текст» — это
+    # короткая тема/промпт, а строгую проверку (10+ знаков) делает клиент.
+    text: str = Field(..., min_length=1, max_length=PAID_TEXT_LIMIT)
     style: str = DEFAULT_STYLE
     extra_instruction: str | None = Field(None, max_length=500)
+    # Инструмент текстовой студии. humanize — по умолчанию (бесплатный тир),
+    # остальные доступны только при балансе токенов.
+    tool: str = "humanize"
+    # Тема/промпт для generate (для остальных инструментов игнорируется).
+    topic: str | None = Field(None, max_length=2000)
 
 
 class HumanizeResponse(BaseModel):
@@ -117,6 +126,13 @@ class HumanizeResponse(BaseModel):
     tokens_used: int
     free_remaining: int | None = None
     tokens_balance: int | None = None
+    tool: str = "humanize"
+    # Структурированные поля инструментов (paraphrase — changes, detect — score/reasons,
+    # grammar — issues).
+    changes: list[dict] | None = None
+    score: int | None = None
+    reasons: list[str] | None = None
+    issues: list[dict] | None = None
 
 
 class PreviewRequest(BaseModel):
@@ -900,7 +916,9 @@ async def api_link_google(req: LinkGoogleRequest, authorization: str | None = He
 
 @app.post("/api/humanize", response_model=HumanizeResponse)
 async def api_humanize(req: HumanizeRequest, request: Request):
-    if req.style not in STYLES:
+    if req.tool not in TOOLS:
+        raise HTTPException(status_code=400, detail="Неизвестный инструмент")
+    if req.tool == "humanize" and req.style not in STYLES:
         raise HTTPException(status_code=400, detail="Неизвестный стиль")
 
     db = await get_db()
@@ -908,8 +926,8 @@ async def api_humanize(req: HumanizeRequest, request: Request):
         user_id = await require_user_id(request, db)
 
         try:
-            result = await humanize_for_user(
-                db, user_id, req.text, req.style, req.extra_instruction
+            result = await run_tool_for_user(
+                db, user_id, req.tool, req.text, req.style, req.extra_instruction, req.topic
             )
         except LimitExceeded:
             raise HTTPException(
@@ -942,12 +960,21 @@ async def api_humanize(req: HumanizeRequest, request: Request):
 
         await db.commit()
 
+        changes_made = result.get("changes_made")
+        if changes_made is None:
+            changes_made = len(result.get("changes") or result.get("issues") or [])
+
         return HumanizeResponse(
             humanized=result["humanized"],
-            changes_made=result["changes_made"],
+            changes_made=changes_made,
             tokens_used=result["tokens_used"],
-            free_remaining=result["free_remaining"],
-            tokens_balance=result["tokens_balance"],
+            free_remaining=result.get("free_remaining"),
+            tokens_balance=result.get("tokens_balance"),
+            tool=result.get("tool", "humanize"),
+            changes=result.get("changes"),
+            score=result.get("score"),
+            reasons=result.get("reasons"),
+            issues=result.get("issues"),
         )
     finally:
         await db.close()

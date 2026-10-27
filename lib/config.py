@@ -7,8 +7,21 @@ FREE_LIMIT = int(os.getenv("FREE_LIMIT", "5"))
 # Лимит длины текста за одну обработку. Бесплатная попытка короче: она должна
 # показать качество на абзаце, но не заменять покупку тому, кому нужен
 # документ целиком. Платный лимит ограничен сверху max_tokens модели.
-FREE_TEXT_LIMIT = int(os.getenv("FREE_TEXT_LIMIT", "1500"))
+FREE_TEXT_LIMIT = int(os.getenv("FREE_TEXT_LIMIT", "1000"))
 PAID_TEXT_LIMIT = int(os.getenv("PAID_TEXT_LIMIT", "8000"))
+# Инструменты текстовой студии. humanize — единственный с бесплатным тиром,
+# остальные доступны только при наличии баланса токенов.
+TOOLS = (
+    "humanize",
+    "paraphrase",
+    "summarize",
+    "expand",
+    "generate",
+    "detect",
+    "grammar",
+)
+# Потолок длины ВЫВОДА для generate (защита от неконтролируемого расхода).
+GENERATE_MAX_CHARS = int(os.getenv("GENERATE_MAX_CHARS", "2000"))
 # Анонимный teaser: сколько превью в час разрешено с одного IP, чтобы
 # бесплатную обработку нельзя было крутить скриптом в бесконечном цикле.
 PREVIEW_RATE_LIMIT = int(os.getenv("PREVIEW_RATE_LIMIT", "10"))
