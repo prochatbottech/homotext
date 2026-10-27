@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next"
+import { getPosts } from "@/lib/blog"
 import { SITE_URL, publicPath } from "@/lib/seo"
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n"
 
@@ -16,6 +17,7 @@ const LOCALIZED_PATHS = [
   "/seo-copywriting",
   "/chatgpt-bypass",
   "/support",
+  "/blog",
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -27,6 +29,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       entries.push({
         url: `${SITE_URL}${publicPath(locale, path)}`,
         lastModified,
+      })
+    }
+    // Посты блога: lastModified = дата публикации из frontmatter.
+    for (const post of getPosts(locale)) {
+      entries.push({
+        url: `${SITE_URL}${publicPath(locale, `/blog/${post.slug}`)}`,
+        lastModified: new Date(post.date),
       })
     }
   }

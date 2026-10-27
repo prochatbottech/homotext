@@ -161,3 +161,62 @@ export function faqJsonLd(locale: Locale, path: string, items: FaqItem[]) {
     ],
   }
 }
+
+/** Минимальная мета поста блога (для разметки и OG). */
+export type BlogPostMeta = {
+  slug: string
+  title: string
+  description: string
+  date: string
+  author: string
+  image?: string
+}
+
+/**
+ * JSON-LD статьи блога: `BlogPosting` + `BreadcrumbList` (Главная → Блог →
+ * Статья) в одном `@graph`. Поля берутся из frontmatter, ничего не выдумываем.
+ */
+export function blogJsonLd(locale: Locale, meta: BlogPostMeta) {
+  const url = `${SITE_URL}${publicPath(locale, `/blog/${meta.slug}`)}`
+  const image = `${SITE_URL}${meta.image || "/og.png"}`
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": url,
+        headline: meta.title,
+        description: meta.description,
+        datePublished: meta.date,
+        dateModified: meta.date,
+        inLanguage: locale,
+        author: { "@type": "Person", name: meta.author },
+        publisher: {
+          "@type": "Organization",
+          name: "HomoText",
+          logo: { "@type": "ImageObject", url: `${SITE_URL}/og.png` },
+        },
+        image,
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "HomoText",
+            item: `${SITE_URL}${publicPath(locale, "/")}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: t(locale, "blog.title"),
+            item: `${SITE_URL}${publicPath(locale, "/blog")}`,
+          },
+          { "@type": "ListItem", position: 3, name: meta.title, item: url },
+        ],
+      },
+    ],
+  }
+}

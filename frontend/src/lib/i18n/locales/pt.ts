@@ -525,6 +525,16 @@ const pt: Dictionary = {
   "support.privacy": "Política de privacidade",
   "support.oferta": "Oferta",
   "support.back": "← Voltar ao início",
+
+  // ─── Blog (/blog) ───────────────────────────────────────────────────────
+  "meta.blog.title": "Blog — HomoText",
+  "meta.blog.description":
+    "Guias e artigos sobre humanizar texto de IA, passar pelos detectores e proteger o conteúdo dos filtros.",
+  "blog.title": "Blog",
+  "blog.subtitle": "Guias para trabalhar com texto de IA e proteger seu conteúdo.",
+  "blog.readMore": "Ler",
+  "blog.backToBlog": "← Todos os artigos",
+  "blog.empty": "Nada aqui ainda — os artigos chegam em breve.",
 }
 
 export default pt
