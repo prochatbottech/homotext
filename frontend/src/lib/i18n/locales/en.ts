@@ -3,9 +3,9 @@ import type { Dictionary } from "../index"
 /** English. Типизирован по русскому словарю — пропущенный ключ ломает сборку. */
 const en: Dictionary = {
   // ─── Page metadata ──────────────────────────────────────────────────────
-  "meta.title": "Humanize AI Text (ChatGPT) Online — HomoText",
+  "meta.title": "Humanize AI Text Online — Rewrite AI Text to Human | HomoText",
   "meta.description":
-    "AI text humanizer. Bypass plagiarism and AI detectors. Make ChatGPT text 100% original in one click.",
+    "Humanize ChatGPT text and bypass AI detection in one click — the output reads human.",
   "meta.privacy.title": "Privacy Policy — HomoText",
   "meta.privacy.description":
     "Privacy policy of the HomoText service and its Chrome browser extension",
@@ -29,26 +29,26 @@ const en: Dictionary = {
 
   // ─── Landing ────────────────────────────────────────────────────────────
   "landing.badge": "AI Text Humanizer",
-  "landing.h1": "AI Text Humanizer",
+  "landing.h1": "Make AI text sound human",
   "landing.title1": "ChatGPT wrote it.",
   "landing.title2": "You fixed it.",
   "landing.title3": "{brand} does it for you.",
   "landing.subtitle":
-    "Strip the AI patterns out of your text. No more “in today's landscape” or “unlock your potential” — just natural human writing, free of clichés and repetitive phrasing.",
-  "landing.pricingLine1": "5 free runs.",
+    "Humanize AI text online: no more “in today's landscape” or “unlock your potential” — natural writing, free of clichés and repetitive phrasing, that keeps your meaning.",
+  "landing.pricingLine1": "Humanize AI text — your first 5 runs free.",
   "landing.pricingPrice": "{price}/month",
   "landing.pricingTail": " — 100,000 tokens, and unused tokens carry over.",
   "landing.tokenNote":
-    "Billing follows text volume: about 1 token per character. 100,000 tokens is roughly 30 runs on a 3,000-character text. A free run is shorter — up to 1,500 characters. Free runs require signing in via Telegram or Yandex.",
+    "Billing follows text volume: about 1 token per character. 100,000 tokens is roughly 30 runs on a 3,000-character text. Rewrite AI text to human free — up to 1,500 characters per run, after signing in via Telegram or Google.",
 
   // ─── FAQ (visible block and FAQPage markup) ─────────────────────────────
   "faq.title": "Frequently asked questions",
-  "faq.1.q": "How does the humanization work?",
+  "faq.1.q": "How does the AI text humanizer work?",
   "faq.1.a":
     "The service sends your text to the DeepSeek V4 Pro model and rewrites it so the typical AI patterns disappear: clichés like “in today's landscape”, repetitive connectives and an unnaturally even rhythm. The meaning and facts stay — only the delivery changes.",
   "faq.2.q": "Does HomoText bypass AI detectors and plagiarism checks?",
   "faq.2.a":
-    "Yes. We remove exactly the signals detectors (GPTZero, Originality.ai, Turnitin) use to tell machine text from human: template constructions, predictable wording and overly smooth transitions. After rewriting, the text is checked for naturalness.",
+    "Yes. We remove exactly the signals that detectors (GPTZero, Originality.ai, Turnitin, Copyleaks) and Google's Helpful Content system use to tell machine text from human: template constructions, predictable wording and overly smooth transitions. After rewriting, the text is checked for naturalness.",
   "faq.3.q": "How much does it cost, and is there a free trial?",
   "faq.3.a":
     "The first 5 runs are free after sign-up — up to 1,500 characters each. After that, the Pro plan gives 100,000 tokens per month: unused tokens carry over, and you can top up with extra packs.",
@@ -126,11 +126,11 @@ const en: Dictionary = {
   "demo.copied": "Copied",
   "demo.teaserTitle": "Your text is ready!",
   "demo.teaserHint":
-    "Sign up to see the result. After signing in via Telegram or Yandex you get 5 free runs as a gift.",
+    "Sign up to see the result. After signing in via Telegram or Google you get 5 free runs as a gift.",
   "demo.teaserButton": "Sign up",
   "demo.limitHint": "Up to {n} characters per run.",
   "demo.freeLimitHint": "Free runs left: {left}. Up to {n} characters per run.",
-  "demo.freeRequiresLogin": "Free runs unlock after you link Telegram or Yandex in your account.",
+  "demo.freeRequiresLogin": "Free runs unlock after you link Telegram or Google in your account.",
 
   // ─── Pricing ────────────────────────────────────────────────────────────
   // ─── Partner program (page) ─────────────────────────────────────────────
@@ -318,7 +318,7 @@ const en: Dictionary = {
   "students.solution.title": "The AI-detector killer: how we raise thesis originality",
   "students.solution.1.title": "Humanize AI algorithm",
   "students.solution.1.text":
-    "We don't just replace words — we rebuild the logic of paragraphs. The system gets past text.ru detectors and the AI-paraphrase module.",
+    "We don't just replace words — we rebuild the logic of paragraphs. The system gets past Turnitin and GPTZero detectors and the AI-paraphrase module.",
   "students.solution.2.title": "Student style",
   "students.solution.2.text":
     "The text stays academic but loses the “robotic” feel — filler, bureaucratese and repetition typical of language models.",
@@ -356,19 +356,19 @@ const en: Dictionary = {
   "footer.students": "For students",
 
   // ─── SEO & copywriters cluster (/seo-copywriting) ───────────────────────
-  "meta.seo.title": "Humanize AI text for SEO — get past AI detectors | HomoText",
+  "meta.seo.title": "Humanize AI content for SEO — remove AI traces from text | HomoText",
   "meta.seo.description":
-    "AI text humanizer for SEO specialists and copywriters. Strip ChatGPT's watermarks, cut keyword density and protect your site from Google's Helpful Content signals.",
+    "AI text humanizer for SEO specialists and copywriters. Make AI content undetectable, cut keyword density and protect your site from Google's Helpful Content signals.",
 
-  "seo.h1": "Humanize AI text for SEO and get past detectors",
+  "seo.h1": "How to remove AI traces from text and protect your site from filters",
   "seo.subtitle":
-    "We strip the watermarks of ChatGPT and Claude. We make copy read naturally, without filler or keyword spam — content that Google's and Yandex's algorithms reward.",
+    "Remove AI traces from text online: we strip the watermarks of ChatGPT and Claude and make copy read naturally, without filler or keyword spam — content Google's algorithms reward.",
   "seo.demoPlaceholder":
     "Paste your generated SEO article or post (up to 1000 characters)...",
 
   "seo.pain.title": "Why search engines and clients reject raw ChatGPT output",
   "seo.pain.text":
-    "Language models write with high predictability (low perplexity) and an even rhythm (low burstiness). Google's Helpful Content system and spam classifiers pick those patterns up and demote the page. Freelance clients meanwhile run AI detectors (Originality.ai, Copyleaks, GPTZero, Text.ru) and refuse to pay for robotic copy full of filler and keyword repetition.",
+    "Language models write with high predictability (low perplexity) and an even rhythm (low burstiness). Google's Helpful Content system and spam classifiers pick those patterns up and demote the page. Freelance clients meanwhile run AI detectors (Originality.ai, Copyleaks, GPTZero, Turnitin) and refuse to pay for robotic copy full of filler and keyword repetition.",
 
   "seo.table.title": "The difference algorithms can see",
   "seo.table.col1": "Metric",
@@ -388,13 +388,13 @@ const en: Dictionary = {
   "seo.table.r4.good": "None",
 
   "seo.cards.title": "A text humanizer built for professionals",
-  "seo.cards.1.title": "Keywords and LSI preserved",
+  "seo.cards.1.title": "Hide AI in your writing — keep your keywords",
   "seo.cards.1.text":
     "We don't wreck your semantics. The algorithm handles commercial and informational keywords carefully and rewrites only the wording around them.",
   "seo.cards.2.title": "Scales with you",
   "seo.cards.2.text":
     "Built for site networks and bulk article production, where deadlines and volume matter.",
-  "seo.cards.3.title": "Passes Text.ru and Turgenov",
+  "seo.cards.3.title": "Passes Copyleaks and Originality.ai",
   "seo.cards.3.text":
     "We cut academic keyword density and remove stylistic clichés.",
 
@@ -403,13 +403,13 @@ const en: Dictionary = {
     "“I built a network of 10 sites on GPT-4 content. A month later 7 of them landed in Yandex's low-value pages filter. I ran the remaining 3 through HomoText — traffic went up, no filters.”",
   "seo.review1.author": "Ilya, SEO Team Lead",
   "seo.review2.text":
-    "“Clients started demanding AI checks in Text.ru. I was sick of rewriting by hand. This saves me hours: paste it, 15 seconds, the text is alive.”",
+    "“Clients started demanding AI checks in Originality.ai. I was sick of rewriting by hand. This saves me hours: paste it, 15 seconds, the text is alive.”",
   "seo.review2.author": "Elena, commercial copywriter",
 
   "seo.faq.title": "Webmaster FAQ",
   "seo.faq.1.q": "Will humanizing affect keyword density?",
   "seo.faq.1.a":
-    "The core semantics stay. HomoText focuses on rebuilding syntax and replacing lead-in constructions. We recommend checking the result in your SEO analyser before publishing.",
+    "The core semantics stay. HomoText focuses on rebuilding syntax and replacing lead-in constructions. Rewrite AI text without AI traces and check the result in your SEO analyser before publishing.",
   "seo.faq.2.q": "Does the text pass Originality.ai and other strict detectors?",
   "seo.faq.2.a":
     "Yes. The algorithm is tuned to get past modern anti-AI detectors by raising the entropy — the unpredictability — of the text.",
@@ -419,7 +419,7 @@ const en: Dictionary = {
 
   "seo.cta.title": "Protect your content from filters",
   "seo.cta.text":
-    "Sign up and get your first limits for free. Humanize your text and run it through any detector.",
+    "Sign up and get your first limits for free. An AI detector remover built for SEO: humanize your text and run it through any detector.",
   "seo.cta.button": "Get started",
   "seo.backHome": "← Back to home",
   "footer.seo": "For SEO & copywriters",
@@ -428,22 +428,22 @@ const en: Dictionary = {
   "meta.bypass.title":
     "ChatGPT AI text humanizer — remove AI watermarks & bypass ZeroGPT | HomoText",
   "meta.bypass.description":
-    "Tired of the ChatGPT style? HomoText rewrites AI text, strips the filler and the machine fingerprint. Get past AI detectors in one click.",
+    "Tired of the ChatGPT style? Humanize ChatGPT text: HomoText strips the filler and the machine fingerprint, so it reads like a human wrote it.",
 
-  "bypass.h1": "Bypass AI detectors: erase the trail of ChatGPT and Claude",
+  "bypass.h1": "Humanize ChatGPT text — make it sound human",
   "bypass.subtitle":
-    "We turn synthetic text into natural human writing. Out go the AI tells, the stock phrases and the predictable sentence structure of OpenAI and Anthropic models.",
+    "Convert ChatGPT text to human: out go the AI tells, the stock phrases and the predictable sentence structure of OpenAI and Anthropic models.",
   "bypass.demoPlaceholder":
     "Paste a reply from ChatGPT or Claude (up to 1000 characters)...",
 
   "bypass.pain.title": "Why AI text is so easy to spot",
   "bypass.pain.text":
-    "Modern models such as GPT-4o or Claude 3.5 Sonnet write correctly but algorithmically. They reuse the same lead-ins (“It is important to note…”, “In conclusion…”), keep sentences the same length and show low lexical entropy. Model vendors also embed invisible statistical watermarks in word choice. Any detector — ZeroGPT, GPTZero, Yandex systems — flags the pattern in a second.",
+    "Modern models such as GPT-4o or Claude 3.5 Sonnet write correctly but algorithmically. They reuse the same lead-ins (“It is important to note…”, “In conclusion…”), keep sentences the same length and show low lexical entropy. Model vendors also embed invisible statistical watermarks in word choice. Any detector — ZeroGPT, GPTZero, Turnitin, Copyleaks — flags the pattern in a second.",
 
   "bypass.cards.title": "How the AI text humanizer works",
-  "bypass.cards.1.title": "AI markers destroyed",
+  "bypass.cards.1.title": "Remove the ChatGPT watermark",
   "bypass.cards.1.text":
-    "We remove the phrasing ChatGPT leans on and rebuild paragraph structure while keeping the original meaning.",
+    "We rewrite ChatGPT text like a human — removing the phrasing it leans on and rebuilding paragraph structure while keeping the meaning.",
   "bypass.cards.2.title": "Burstiness",
   "bypass.cards.2.text":
     "Humans write unevenly: short sentences alternate with long ones. HomoText reproduces that rhythm.",
@@ -465,17 +465,17 @@ const en: Dictionary = {
   "bypass.faq.title": "FAQ about getting past AI detectors",
   "bypass.faq.1.q": "Does it work with the newest models (GPT-4o, Claude 3.5)?",
   "bypass.faq.1.a":
-    "Yes. The system keeps analysing how new language models generate text, so it strips the machine trail even from the most advanced versions.",
+    "Yes. This is a ChatGPT text humanizer: the system keeps analysing how new language models generate text, so it strips the machine trail even from the most advanced versions.",
   "bypass.faq.2.q": "Which languages does HomoText support?",
   "bypass.faq.2.a":
     "The algorithm clears AI detection in Russian, English, Spanish and Portuguese.",
   "bypass.faq.3.q": "Are you just swapping words for synonyms?",
   "bypass.faq.3.a":
-    "No. Plain synonymising breaks the logic of the text and is easy to detect. We use a proprietary rewriting system that changes the syntax and rhythm themselves.",
+    "No. Plain synonymising breaks the logic of the text and is easy to detect. We rewrite ChatGPT text like a human, changing the syntax and rhythm rather than swapping words.",
 
   "bypass.cta.title": "Get rid of AI templates right now",
   "bypass.cta.text":
-    "Make your text 100% unique and human. Sign up to get your first free attempts.",
+    "Not sure how to make ChatGPT text sound human? Sign up — your first free attempts are on us.",
   "bypass.cta.button": "Humanize text",
   "bypass.backHome": "← Back to home",
   "footer.bypass": "ChatGPT anti-detector",

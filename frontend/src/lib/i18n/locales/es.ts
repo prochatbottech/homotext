@@ -3,9 +3,9 @@ import type { Dictionary } from "../index"
 /** Español. Типизирован по русскому словарю — пропущенный ключ ломает сборку. */
 const es: Dictionary = {
   // ─── Metadatos de la página ─────────────────────────────────────────────
-  "meta.title": "Humanizar texto de IA (ChatGPT) online — HomoText",
+  "meta.title": "Humanizar texto IA online — reescribir texto de IA como humano | HomoText",
   "meta.description":
-    "Servicio para humanizar textos de IA. Evita el antiplagio y los detectores de IA. Haz el texto de ChatGPT 100% original en un clic.",
+    "Humaniza texto de ChatGPT y quita el rastro de IA en un clic — el resultado suena humano.",
   "meta.privacy.title": "Política de privacidad — HomoText",
   "meta.privacy.description":
     "Política de privacidad del servicio HomoText y de su extensión para Chrome",
@@ -28,27 +28,27 @@ const es: Dictionary = {
   "header.language": "Idioma de la interfaz",
 
   // ─── Portada ────────────────────────────────────────────────────────────
-  "landing.badge": "AI Text Humanizer",
-  "landing.h1": "Humanizador de textos de IA",
+  "landing.badge": "Humanizador de texto IA",
+  "landing.h1": "Haz que un texto de IA suene humano",
   "landing.title1": "ChatGPT lo escribió.",
   "landing.title2": "Tú lo corregiste.",
   "landing.title3": "{brand} lo hace por ti.",
   "landing.subtitle":
-    "Elimina los patrones de IA de tu texto. Se acabaron el «en el vertiginoso mundo actual» y el «desbloquea todo tu potencial»: escritura humana de verdad, sin clichés ni construcciones repetitivas.",
-  "landing.pricingLine1": "5 usos gratis.",
+    "Humaniza texto IA online: se acabaron el «en el vertiginoso mundo actual» y el «desbloquea todo tu potencial» — escritura natural, sin clichés ni construcciones repetitivas, que conserva tu sentido.",
+  "landing.pricingLine1": "Humaniza texto IA — tus primeros 5 usos gratis.",
   "landing.pricingPrice": "{price}/mes",
   "landing.pricingTail": " — 100 000 tokens, y los no usados se acumulan.",
   "landing.tokenNote":
-    "La facturación va por volumen de texto: aproximadamente 1 token por carácter. 100 000 tokens son unas 30 pasadas sobre un texto de 3000 caracteres. La pasada gratuita es más corta: hasta 1500 caracteres. Las pasadas gratis requieren entrar con Telegram o Yandex.",
+    "La facturación va por volumen de texto: cerca de 1 token por carácter. 100 000 tokens son unas 30 pasadas sobre un texto de 3000 caracteres. Reescribe texto de IA como humano gratis: hasta 1500 caracteres por pasada, tras entrar con Telegram o Google.",
 
   // ─── FAQ (bloque visible y marcado FAQPage) ─────────────────────────────
   "faq.title": "Preguntas frecuentes",
-  "faq.1.q": "¿Cómo funciona la humanización?",
+  "faq.1.q": "¿Cómo funciona el humanizador de texto IA?",
   "faq.1.a":
     "El servicio envía tu texto al modelo DeepSeek V4 Pro y lo reescribe para que desaparezcan los patrones típicos de la IA: clichés como «in today's landscape», conectores repetitivos y un ritmo demasiado uniforme. El sentido y los datos se mantienen; solo cambia la forma.",
   "faq.2.q": "¿HomoText evade los detectores de IA y el plagio?",
   "faq.2.a":
-    "Sí. Eliminamos justo las señales que los detectores (GPTZero, Originality.ai, Turnitin) usan para distinguir texto automático de humano: construcciones plantilla, léxico predecible y transiciones demasiado suaves. Tras reescribir, el texto se revisa para que suene natural.",
+    "Sí. Eliminamos justo las señales que los detectores (GPTZero, Originality.ai, Turnitin, Copyleaks) y el sistema de contenido útil de Google usan para distinguir texto automático de humano: construcciones plantilla, léxico predecible y transiciones demasiado suaves. Tras reescribir, el texto se revisa para que suene natural.",
   "faq.3.q": "¿Cuánto cuesta y hay pruebas gratis?",
   "faq.3.a":
     "Las primeras 5 pasadas son gratis tras registrarte: hasta 1500 caracteres cada una. Después, el plan Pro ofrece 100 000 tokens al mes: los no usados se acumulan y puedes comprar paquetes adicionales.",
@@ -126,11 +126,11 @@ const es: Dictionary = {
   "demo.copied": "Copiado",
   "demo.teaserTitle": "¡Tu texto está listo!",
   "demo.teaserHint":
-    "Regístrate para ver el resultado. Tras entrar con Telegram o Yandex obtienes 5 pasadas gratis de regalo.",
+    "Regístrate para ver el resultado. Tras entrar con Telegram o Google obtienes 5 pasadas gratis de regalo.",
   "demo.teaserButton": "Registrarse",
   "demo.limitHint": "Hasta {n} caracteres por pasada.",
   "demo.freeLimitHint": "Pasadas gratis restantes: {left}. Hasta {n} caracteres por pasada.",
-  "demo.freeRequiresLogin": "Las pasadas gratis se abren al vincular Telegram o Yandex en tu cuenta.",
+  "demo.freeRequiresLogin": "Las pasadas gratis se abren al vincular Telegram o Google en tu cuenta.",
 
   // ─── Precios ────────────────────────────────────────────────────────────
   // ─── Programa de socios (página) ────────────────────────────────────────
@@ -318,7 +318,7 @@ const es: Dictionary = {
   "students.solution.title": "El asesino de detectores de IA: cómo subimos la originalidad de tu tesis",
   "students.solution.1.title": "Algoritmo Humanize AI",
   "students.solution.1.text":
-    "No solo cambiamos palabras: reconstruimos la lógica de los párrafos. El sistema supera los detectores de text.ru y el módulo de paráfrasis con IA.",
+    "No solo cambiamos palabras: reconstruimos la lógica de los párrafos. El sistema supera los detectores de Turnitin y GPTZero y el módulo de paráfrasis con IA.",
   "students.solution.2.title": "Estilo de estudiante",
   "students.solution.2.text":
     "El texto sigue siendo académico pero pierde el aire “robótico”: relleno, burocracia y repeticiones típicas de los modelos de lenguaje.",
@@ -356,19 +356,19 @@ const es: Dictionary = {
   "footer.students": "Para estudiantes",
 
   // ─── Clúster «SEO y copywriters» (/seo-copywriting) ─────────────────────
-  "meta.seo.title": "Humanizar texto de IA para SEO — superar los detectores | HomoText",
+  "meta.seo.title": "Humanizar contenido IA para SEO — quitar rastros de IA del texto | HomoText",
   "meta.seo.description":
-    "Humanizador de textos de IA para especialistas SEO y copywriters. Elimina las marcas de ChatGPT, reduce la densidad de palabras clave y protege tu web de los filtros de Google.",
+    "Humanizador de textos de IA para especialistas SEO y copywriters. Haz tu contenido de IA indetectable, reduce la densidad de palabras clave y protege tu web de Google Helpful Content.",
 
-  "seo.h1": "Humanizar texto de IA para SEO y superar los detectores",
+  "seo.h1": "Cómo quitar rastros de IA del texto y proteger tu web de los filtros",
   "seo.subtitle":
-    "Eliminamos las “marcas de agua” de ChatGPT y Claude. Hacemos que los textos suenen naturales, sin relleno ni spam de keywords: contenido que los algoritmos de Google y Yandex premian.",
+    "Quita los rastros de IA del texto online: eliminamos las «marcas de agua» de ChatGPT y Claude y hacemos que el texto suene natural, sin relleno ni spam de keywords — contenido que premian los algoritmos.",
   "seo.demoPlaceholder":
     "Pega tu artículo SEO o post generado (hasta 1000 caracteres)...",
 
   "seo.pain.title": "Por qué Google y los clientes rechazan el ChatGPT en bruto",
   "seo.pain.text":
-    "Los modelos de lenguaje escriben con alta previsibilidad (perplexity baja) y un ritmo uniforme (burstiness baja). Los sistemas de contenido útil de Google y los clasificadores de spam detectan esos patrones y penalizan la página. En el mercado freelance los clientes usan detectores (Originality.ai, Copyleaks, GPTZero, Text.ru) y se niegan a pagar por textos robóticos con relleno y palabras clave repetidas.",
+    "Los modelos de lenguaje escriben con alta previsibilidad (perplexity baja) y un ritmo uniforme (burstiness baja). Los sistemas de contenido útil de Google y los clasificadores de spam detectan esos patrones y penalizan la página. En el mercado freelance los clientes usan detectores (Originality.ai, Copyleaks, GPTZero, Turnitin) y se niegan a pagar por textos robóticos con relleno y palabras clave repetidas.",
 
   "seo.table.title": "La diferencia que ven los algoritmos",
   "seo.table.col1": "Parámetro",
@@ -388,13 +388,13 @@ const es: Dictionary = {
   "seo.table.r4.good": "Ninguno",
 
   "seo.cards.title": "Un humanizador pensado para profesionales",
-  "seo.cards.1.title": "Palabras clave y LSI intactas",
+  "seo.cards.1.title": "Oculta la IA en tu texto y conserva las keywords",
   "seo.cards.1.text":
     "No destrozamos tu semántica. El algoritmo trata con cuidado las keywords comerciales e informativas y reescribe solo lo que las rodea.",
   "seo.cards.2.title": "Escala contigo",
   "seo.cards.2.text":
     "Pensado para redes de sitios y producción masiva de artículos, donde importan plazos y volumen.",
-  "seo.cards.3.title": "Supera Text.ru y Turgenov",
+  "seo.cards.3.title": "Supera Copyleaks y Originality.ai",
   "seo.cards.3.text":
     "Bajamos la densidad de palabras clave y quitamos los clichés estilísticos.",
 
@@ -403,13 +403,13 @@ const es: Dictionary = {
     "«Monté una red de 10 sitios con contenido de GPT-4. Un mes después 7 cayeron en el filtro de páginas de bajo valor de Yandex. Pasé los 3 restantes por HomoText: el tráfico subió y no hay filtros.»",
   "seo.review1.author": "Ilya, SEO Team Lead",
   "seo.review2.text":
-    "«Los clientes empezaron a exigir la comprobación de IA en Text.ru. Estaba harta de reescribir a mano. Esto me ahorra horas: lo pego, 15 segundos y el texto está vivo.»",
+    "«Los clientes empezaron a exigir la comprobación de IA en Originality.ai. Estaba harta de reescribir a mano. Esto me ahorra horas: lo pego, 15 segundos y el texto está vivo.»",
   "seo.review2.author": "Elena, copywriter comercial",
 
   "seo.faq.title": "Preguntas de los webmasters",
   "seo.faq.1.q": "¿Afecta la humanización a la densidad de palabras clave?",
   "seo.faq.1.a":
-    "La semántica básica se mantiene. HomoText se centra en reconstruir la sintaxis y sustituir las construcciones de relleno. Recomendamos revisar el resultado en tu analizador SEO antes de publicar.",
+    "La semántica básica se mantiene. HomoText se centra en reconstruir la sintaxis y sustituir las construcciones de relleno. Reescribe texto de IA sin rastros y revísalo en tu analizador SEO antes de publicar.",
   "seo.faq.2.q": "¿El texto pasa Originality.ai y otros detectores estrictos?",
   "seo.faq.2.a":
     "Sí. El algoritmo está ajustado para superar los detectores anti-IA modernos elevando la entropía — la imprevisibilidad — del texto.",
@@ -419,7 +419,7 @@ const es: Dictionary = {
 
   "seo.cta.title": "Protege tu contenido de los filtros",
   "seo.cta.text":
-    "Regístrate y recibe tus primeros límites gratis. Humaniza tu texto y pásalo por cualquier detector.",
+    "Regístrate y recibe tus primeros límites gratis. Un eliminador de detección de IA para SEO: humaniza tu texto y pásalo por cualquier detector.",
   "seo.cta.button": "Empezar",
   "seo.backHome": "← Volver al inicio",
   "footer.seo": "Para SEO y copywriters",
@@ -428,22 +428,22 @@ const es: Dictionary = {
   "meta.bypass.title":
     "Humanizador de texto de ChatGPT — elimina las marcas de IA y supera ZeroGPT | HomoText",
   "meta.bypass.description":
-    "¿Cansado del estilo de ChatGPT? HomoText reescribe el texto de IA, quita el relleno y la huella de máquina. Supera los detectores de IA en un clic.",
+    "¿Cansado del estilo de ChatGPT? Humaniza texto de ChatGPT: HomoText quita el relleno y la huella de máquina para que suene humano.",
 
-  "bypass.h1": "Antidetector de IA: borramos el rastro de ChatGPT y Claude",
+  "bypass.h1": "Humaniza texto de ChatGPT — haz que suene humano",
   "bypass.subtitle":
-    "Convertimos texto sintético en escritura humana natural. Fuera las marcas de IA, las frases hechas y la estructura predecible de los modelos de OpenAI y Anthropic.",
+    "Convierte texto de ChatGPT a humano: fuera las marcas de IA, las frases hechas y la estructura predecible de los modelos de OpenAI y Anthropic.",
   "bypass.demoPlaceholder":
     "Pega una respuesta de ChatGPT o Claude (hasta 1000 caracteres)...",
 
   "bypass.pain.title": "Por qué el texto de IA se detecta tan fácil",
   "bypass.pain.text":
-    "Los modelos modernos, como GPT-4o o Claude 3.5 Sonnet, escriben correctamente pero de forma algorítmica. Repiten las mismas fórmulas (“Cabe destacar…”, “En conclusión…”), mantienen oraciones de la misma longitud y muestran baja entropía léxica. Además, los proveedores introducen marcas de agua estadísticas invisibles en la elección de palabras. Cualquier detector —ZeroGPT, GPTZero, los sistemas de Yandex— identifica el patrón en un segundo.",
+    "Los modelos modernos, como GPT-4o o Claude 3.5 Sonnet, escriben correctamente pero de forma algorítmica. Repiten las mismas fórmulas (“Cabe destacar…”, “En conclusión…”), mantienen oraciones de la misma longitud y muestran baja entropía léxica. Además, los proveedores introducen marcas de agua estadísticas invisibles en la elección de palabras. Cualquier detector —ZeroGPT, GPTZero, Turnitin, Copyleaks— identifica el patrón en un segundo.",
 
   "bypass.cards.title": "Cómo funciona el humanizador de textos de IA",
-  "bypass.cards.1.title": "Marcas de IA eliminadas",
+  "bypass.cards.1.title": "Quita la marca de agua de ChatGPT",
   "bypass.cards.1.text":
-    "Quitamos las fórmulas típicas de ChatGPT y reconstruimos la estructura de los párrafos conservando el significado original.",
+    "Reescribimos texto de ChatGPT como un humano: quitamos las fórmulas que usa y reconstruimos los párrafos conservando el significado.",
   "bypass.cards.2.title": "Burstiness",
   "bypass.cards.2.text":
     "Las personas escriben de forma irregular: frases cortas alternadas con largas. HomoText reproduce ese ritmo.",
@@ -465,17 +465,17 @@ const es: Dictionary = {
   "bypass.faq.title": "Preguntas sobre superar los detectores de IA",
   "bypass.faq.1.q": "¿Funciona con los modelos más nuevos (GPT-4o, Claude 3.5)?",
   "bypass.faq.1.a":
-    "Sí. El sistema analiza continuamente cómo generan texto los nuevos modelos, así que borra el rastro de máquina incluso de las versiones más avanzadas.",
+    "Sí. Esto es un humanizador de texto de ChatGPT: el sistema analiza continuamente cómo generan texto los nuevos modelos y borra el rastro de máquina incluso de las versiones más avanzadas.",
   "bypass.faq.2.q": "¿Qué idiomas admite HomoText?",
   "bypass.faq.2.a":
     "El algoritmo elimina la detección de IA en ruso, inglés, español y portugués.",
   "bypass.faq.3.q": "¿Solo cambiáis palabras por sinónimos?",
   "bypass.faq.3.a":
-    "No. El sinonimizado simple rompe la lógica del texto y se detecta con facilidad. Usamos un sistema propio de reescritura que cambia la sintaxis y el ritmo.",
+    "No. El sinonimizado simple rompe la lógica del texto y se detecta con facilidad. Reescribimos texto de ChatGPT como un humano, cambiando la sintaxis y el ritmo, no las palabras.",
 
   "bypass.cta.title": "Deshazte de las plantillas de IA ahora",
   "bypass.cta.text":
-    "Haz tu texto 100 % único y humano. Regístrate para recibir tus primeros intentos gratis.",
+    "¿No sabes cómo hacer que el texto de ChatGPT suene humano? Regístrate: tus primeros intentos gratis corren por nuestra cuenta.",
   "bypass.cta.button": "Humanizar texto",
   "bypass.backHome": "← Volver al inicio",
   "footer.bypass": "Antidetector de ChatGPT",
