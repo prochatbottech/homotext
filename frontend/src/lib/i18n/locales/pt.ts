@@ -311,7 +311,7 @@ const pt: Dictionary = {
 
   "students.pain.title": "Por que trocar sinônimos e ocultar texto não funcionam mais",
   "students.pain.text":
-    "Os sistemas acadêmicos modernos usam detecção de paráfrase e bases de dados entre instituições (Antiplagiat.VUZ, Turnitin, GPTZero). Os algoritmos reconhecem o estilo padronizado do ChatGPT e a sinonimização barata. Se você apenas trocar palavras ou colar caracteres invisíveis, o documento é marcado como “suspeito” e o professor rejeita o trabalho.",
+    "Os sistemas acadêmicos modernos usam detecção de paráfrase e bases de dados entre instituições (Turnitin, SafeAssign, Copyleaks, GPTZero). Os algoritmos reconhecem o estilo padronizado do ChatGPT e a sinonimização barata. Se você apenas trocar palavras ou colar caracteres invisíveis, o documento é marcado como “suspeito” e o professor rejeita o trabalho.",
   "students.pain.conclusion":
     "O único caminho é mudar a estrutura das frases, o ritmo e o estilo como um estudante de verdade escreveria.",
 

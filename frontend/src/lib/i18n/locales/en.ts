@@ -311,7 +311,7 @@ const en: Dictionary = {
 
   "students.pain.title": "Why synonym swapping and hidden text no longer work",
   "students.pain.text":
-    "Modern academic systems use paraphrase detection and cross-institution databases (Antiplagiat.VUZ, Turnitin, GPTZero). Their algorithms recognise the templated style of ChatGPT and cheap synonymising. Swap a few words or paste invisible characters and your document gets flagged as “suspicious” — the teacher rejects it.",
+    "Modern academic systems use paraphrase detection and cross-institution databases (Turnitin, SafeAssign, Copyleaks, GPTZero). Their algorithms recognise the templated style of ChatGPT and cheap synonymising. Swap a few words or paste invisible characters and your document gets flagged as “suspicious” — the teacher rejects it.",
   "students.pain.conclusion":
     "The only way through is to change sentence structure, rhythm and style the way a real student would write.",
 

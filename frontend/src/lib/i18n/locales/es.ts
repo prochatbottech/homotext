@@ -311,7 +311,7 @@ const es: Dictionary = {
 
   "students.pain.title": "Por qué cambiar sinónimos y ocultar texto ya no funciona",
   "students.pain.text":
-    "Los sistemas académicos modernos usan detección de paráfrasis y bases de datos entre universidades (Antiplagiat.VUZ, Turnitin, GPTZero). Sus algoritmos reconocen el estilo plantilla de ChatGPT y el sinonimizado barato. Si solo cambias palabras o pegas caracteres invisibles, tu documento se marca como “sospechoso” y el profesor lo rechaza.",
+    "Los sistemas académicos modernos usan detección de paráfrasis y bases de datos entre universidades (Turnitin, SafeAssign, Copyleaks, GPTZero). Sus algoritmos reconocen el estilo plantilla de ChatGPT y el sinonimizado barato. Si solo cambias palabras o pegas caracteres invisibles, tu documento se marca como “sospechoso” y el profesor lo rechaza.",
   "students.pain.conclusion":
     "La única forma de pasar es cambiar la estructura de las frases, el ritmo y el estilo tal como lo haría un estudiante real.",
 
