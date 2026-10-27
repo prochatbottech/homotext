@@ -19,6 +19,7 @@ const pt: Dictionary = {
 
   // ─── Comum / cabeçalho ──────────────────────────────────────────────────
   "header.partners": "Parceiros",
+  "header.blog": "Blog",
   "header.admin": "Admin",
   "header.themeToggle": "Alternar tema",
   "header.avatarAlt": "Avatar",

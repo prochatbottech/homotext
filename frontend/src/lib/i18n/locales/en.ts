@@ -19,6 +19,7 @@ const en: Dictionary = {
 
   // ─── Common / header ────────────────────────────────────────────────────
   "header.partners": "Partners",
+  "header.blog": "Blog",
   "header.admin": "Admin",
   "header.themeToggle": "Toggle theme",
   "header.avatarAlt": "Avatar",

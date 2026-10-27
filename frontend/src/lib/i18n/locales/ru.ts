@@ -25,6 +25,7 @@ const ru = {
 
   // ─── Общее / шапка ──────────────────────────────────────────────────────
   "header.partners": "Партнёрам",
+  "header.blog": "Блог",
   "header.admin": "Админ",
   "header.themeToggle": "Переключить тему",
   "header.avatarAlt": "Аватар",

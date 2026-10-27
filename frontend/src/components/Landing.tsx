@@ -129,6 +129,12 @@ export default function Landing() {
           >
             {t("support.title")}
           </a>
+          <a
+            href={href("/blog")}
+            className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          >
+            {t("blog.title")}
+          </a>
         </div>
       </footer>
     </div>

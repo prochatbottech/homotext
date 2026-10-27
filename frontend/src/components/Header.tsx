@@ -78,6 +78,12 @@ export default function Header() {
 
           <nav className="flex items-center gap-1.5 sm:gap-3">
             <a
+              href={href("/blog")}
+              className="hidden sm:inline text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors"
+            >
+              {t("header.blog")}
+            </a>
+            <a
               href={href("/partner")}
               className="hidden sm:inline text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors"
             >
