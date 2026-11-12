@@ -19,11 +19,11 @@ function Row({
     tone === "ok"
       ? "text-emerald-600 font-semibold"
       : tone === "muted"
-        ? "text-zinc-400"
-        : "text-zinc-900 dark:text-zinc-100 font-medium"
+        ? "text-muted"
+        : "text-ink font-medium"
   return (
     <div className="flex justify-between gap-3">
-      <span className="text-zinc-500">{label}</span>
+      <span className="text-ink-soft">{label}</span>
       <span className={`text-right ${color}`}>{value}</span>
     </div>
   )
@@ -87,8 +87,8 @@ export default function SubscriptionStatus() {
       : t("sub.none")
 
   return (
-    <div className="w-full max-w-md mx-auto p-5 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 space-y-3 text-left">
-      <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+    <div className="w-full max-w-md mx-auto p-5 rounded-none border border-line bg-surface space-y-3 text-left">
+      <h3 className="text-base font-serif font-semibold text-ink">
         {t("sub.title")}
       </h3>
 
@@ -110,7 +110,7 @@ export default function SubscriptionStatus() {
       </div>
 
       {sub.active && !sub.auto_renew && (
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p className="text-xs text-muted leading-relaxed">
           {t("sub.renewOff")}
         </p>
       )}
@@ -119,13 +119,13 @@ export default function SubscriptionStatus() {
         <button
           onClick={cancel}
           disabled={busy}
-          className="w-full py-2.5 rounded-xl border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50"
+          className="w-full py-2.5 rounded-none border border-red-200 text-red-700 text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50"
         >
           {busy ? t("sub.unsubscribing") : t("sub.unsubscribe")}
         </button>
       )}
 
-      {message && <p className="text-xs text-zinc-500">{message}</p>}
+      {message && <p className="text-xs text-ink-soft">{message}</p>}
     </div>
   )
 }

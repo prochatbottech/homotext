@@ -52,17 +52,17 @@ export default async function BlogIndex({
   return (
     <>
       <header className="flex flex-col items-center px-4 sm:px-6 pt-12 sm:pt-16 pb-10 sm:pb-12 text-center">
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <h1 className="text-3xl sm:text-5xl font-serif font-semibold tracking-tight text-ink">
           {t(locale, "blog.title")}
         </h1>
-        <p className="mt-4 max-w-2xl text-sm sm:text-base text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p className="mt-4 max-w-2xl text-sm sm:text-base text-ink-soft leading-relaxed">
           {t(locale, "blog.subtitle")}
         </p>
       </header>
 
       <section className="flex flex-col items-center px-4 sm:px-6 pb-16 sm:pb-20">
         {posts.length === 0 ? (
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="text-sm text-muted">
             {t(locale, "blog.empty")}
           </p>
         ) : (
@@ -71,18 +71,18 @@ export default async function BlogIndex({
               <Link
                 key={post.slug}
                 href={localePath(locale, `/blog/${post.slug}`)}
-                className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 hover:border-accent-border transition-colors flex flex-col"
+                className="rounded-none border border-line bg-surface p-5 sm:p-6 hover:border-clay-border transition-colors flex flex-col"
               >
-                <time className="text-xs text-zinc-400 dark:text-zinc-500">
+                <time className="text-xs text-muted">
                   {formatDate(locale, post.date)}
                 </time>
-                <h2 className="mt-2 text-base sm:text-lg font-semibold leading-snug text-zinc-900 dark:text-zinc-100">
+                <h2 className="mt-2 text-base sm:text-lg font-semibold leading-snug text-ink">
                   {post.title}
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                   {post.description}
                 </p>
-                <span className="mt-4 text-sm font-semibold text-accent-text">
+                <span className="mt-4 text-sm font-semibold text-clay-text">
                   {t(locale, "blog.readMore")} →
                 </span>
               </Link>
@@ -91,10 +91,10 @@ export default async function BlogIndex({
         )}
       </section>
 
-      <footer className="mt-auto py-6 px-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+      <footer className="mt-auto py-6 px-4 text-center text-[11px] text-muted">
         <Link
           href={localePath(locale, "/")}
-          className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          className="hover:text-ink transition-colors"
         >
           {t(locale, "support.back")}
         </Link>

@@ -89,10 +89,10 @@ export default async function BlogPostPage({
 
       <article className="max-w-3xl mx-auto px-4 py-12 sm:py-16">
         <header className="mb-8 sm:mb-10">
-          <time className="text-xs sm:text-sm text-zinc-400 dark:text-zinc-500">
+          <time className="text-xs sm:text-sm text-muted">
             {dateLabel}
           </time>
-          <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight text-zinc-900 dark:text-zinc-100">
+          <h1 className="mt-2 text-3xl sm:text-4xl font-serif font-semibold tracking-tight leading-tight text-ink">
             {post.meta.title}
           </h1>
         </header>
@@ -100,10 +100,10 @@ export default async function BlogPostPage({
         <div>{content}</div>
       </article>
 
-      <footer className="mt-auto py-6 px-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+      <footer className="mt-auto py-6 px-4 text-center text-[11px] text-muted">
         <Link
           href={localePath(locale, "/blog")}
-          className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          className="hover:text-ink transition-colors"
         >
           {t(locale, "blog.backToBlog")}
         </Link>

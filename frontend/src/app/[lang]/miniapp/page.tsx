@@ -113,7 +113,7 @@ export default function MiniAppPage() {
 
   if (screen === "loading") {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm text-zinc-400">
+      <div className="flex min-h-screen items-center justify-center text-sm text-muted">
         Загрузка…
       </div>
     )
@@ -129,10 +129,10 @@ export default function MiniAppPage() {
       >
         <div className="w-full max-w-sm">
           <div className="mb-6 text-center">
-            <h1 className="text-xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+            <h1 className="text-xl font-serif font-semibold tracking-tight text-ink">
               HomoText
             </h1>
-            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 text-xs text-muted">
               {!hasInitData
                 ? "Войди в аккаунт HomoText — тот же, что на сайте: лимиты и токены будут общими."
                 : tgUser?.first_name
@@ -145,15 +145,15 @@ export default function MiniAppPage() {
             <button
               onClick={() => run(() => miniAppAuth(initData))}
               disabled={busy}
-              className="mb-5 w-full rounded-xl bg-accent py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
+              className="mb-5 w-full rounded-b-md rounded-t-none bg-ink py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink-hover disabled:opacity-50"
             >
               {busy ? "Вхожу…" : `Продолжить как ${tgUser?.first_name || tgUser?.username || "пользователь Telegram"}`}
             </button>
           )}
 
-          <div className="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="rounded-none border border-line bg-surface p-4">
             {hasInitData && (
-              <div className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-zinc-100 p-1 dark:bg-zinc-800">
+              <div className="mb-4 grid grid-cols-2 gap-1 rounded-none border border-line p-1">
                 {(["login", "register"] as const).map((t) => (
                   <button
                     key={t}
@@ -161,10 +161,10 @@ export default function MiniAppPage() {
                       setTab(t)
                       setError("")
                     }}
-                    className={`rounded-md py-1.5 text-xs font-semibold transition-colors ${
+                    className={`rounded-none py-1.5 text-xs font-semibold transition-colors ${
                       tab === t
-                        ? "bg-white text-zinc-900 shadow dark:bg-zinc-700 dark:text-zinc-100"
-                        : "text-zinc-500 dark:text-zinc-400"
+                        ? "bg-ink text-paper"
+                        : "text-muted hover:text-ink"
                     }`}
                   >
                     {t === "login" ? "Вход" : "Регистрация"}
@@ -179,7 +179,7 @@ export default function MiniAppPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="email"
               autoComplete="email"
-              className="mb-3 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-accent-border dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+              className="mb-3 w-full rounded-none border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-clay-border"
             />
             <input
               type="password"
@@ -187,11 +187,11 @@ export default function MiniAppPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="пароль"
               autoComplete={tab === "login" ? "current-password" : "new-password"}
-              className="mb-3 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-accent-border dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+              className="mb-3 w-full rounded-none border border-line bg-surface px-3 py-2.5 text-sm text-ink outline-none focus:border-clay-border"
             />
 
             {error && (
-              <p className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-950/50 dark:text-red-400">
+              <p className="mb-3 rounded-none bg-red-50 px-3 py-2 text-xs text-red-700">
                 {error}
               </p>
             )}
@@ -206,7 +206,7 @@ export default function MiniAppPage() {
                 else run(() => miniAppRegister(initData, email, password))
               }}
               disabled={busy || !email || !password}
-              className="w-full rounded-xl bg-zinc-900 py-3 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+              className="w-full rounded-b-md rounded-t-none bg-ink py-3 text-sm font-semibold text-paper transition-colors hover:bg-ink-hover disabled:opacity-50"
             >
               {busy
                 ? "…"
@@ -218,16 +218,16 @@ export default function MiniAppPage() {
             </button>
 
             {hasInitData && tab === "register" && (
-              <p className="mt-3 text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+              <p className="mt-3 text-[11px] leading-relaxed text-muted">
                 Аккаунт создаётся сразу. Позже подтверди email — код придёт письмом.
               </p>
             )}
             {!hasInitData && (
-              <p className="mt-3 text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+              <p className="mt-3 text-[11px] leading-relaxed text-muted">
                 Нет аккаунта? Зарегистрируйся на{" "}
                 <a
                   href="https://homotext.ru"
-                  className="font-semibold text-accent hover:underline"
+                  className="font-semibold text-clay-text hover:underline"
                 >
                   homotext.ru
                 </a>{" "}
@@ -237,11 +237,11 @@ export default function MiniAppPage() {
           </div>
 
           {!hasInitData && (
-            <p className="mt-5 text-center text-[11px] leading-relaxed text-zinc-400 dark:text-zinc-500">
+            <p className="mt-5 text-center text-[11px] leading-relaxed text-muted">
               Авто-вход по Telegram работает только внутри Telegram: открой приложение из бота{" "}
               <a
                 href="https://t.me/homotext_ai_bot"
-                className="font-semibold text-accent hover:underline"
+                className="font-semibold text-clay-text hover:underline"
               >
                 @homotext_ai_bot
               </a>{" "}
@@ -261,10 +261,10 @@ export default function MiniAppPage() {
     >
       {user && (
         <div className="flex items-center justify-between px-4 pt-4">
-          <span className="text-xs text-zinc-500 dark:text-zinc-400">
+          <span className="text-xs text-muted">
             {user.email || `tg:${user.telegram_id}`}
           </span>
-          <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-accent-text">
+          <span className="rounded-none bg-clay-soft px-3 py-1 text-xs font-semibold text-clay-text">
             {user.tokens_balance.toLocaleString("ru-RU")} токенов
           </span>
         </div>

@@ -85,17 +85,17 @@ export default function PayPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-16 text-center">
-      <h1 className="mb-6 text-xl font-bold text-zinc-900 dark:text-zinc-100">
+      <h1 className="mb-6 text-xl font-serif font-semibold text-ink">
         HomoText
       </h1>
 
       {phase === "waiting" && (
         <div className="flex flex-col items-center gap-3">
-          <SpinnerIcon className="h-6 w-6 animate-spin text-accent" />
-          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <SpinnerIcon className="h-6 w-6 animate-spin text-clay" />
+          <p className="text-sm font-semibold text-ink">
             {t("pay.processing")}
           </p>
-          <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          <p className="max-w-sm text-xs text-muted leading-relaxed">
             {t("pay.processingHint")}
           </p>
         </div>
@@ -103,19 +103,19 @@ export default function PayPage() {
 
       {phase === "done" && (
         <div className="flex flex-col items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent-text">
+          <span className="flex h-10 w-10 items-center justify-center rounded-none bg-clay-soft text-clay-text">
             <CheckIcon className="h-5 w-5" />
           </span>
-          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <p className="text-sm font-semibold text-ink">
             {t("pay.done")}
           </p>
           {credited !== null && credited > 0 && (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-muted">
               {t("pay.credited", { n: n(credited) })}
             </p>
           )}
           {status && (
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-muted">
               {t("pay.currentBalance", { n: n(status.tokens_balance) })}
             </p>
           )}
@@ -124,15 +124,15 @@ export default function PayPage() {
 
       {phase === "timeout" && (
         <div className="flex flex-col items-center gap-3">
-          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <p className="text-sm font-semibold text-ink">
             {t("pay.pending")}
           </p>
-          <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          <p className="max-w-sm text-xs text-muted leading-relaxed">
             {t("pay.pendingHint")}
           </p>
           <button
             onClick={run}
-            className="px-4 py-2.5 rounded-xl border-2 border-accent-border text-accent-text text-sm font-semibold hover:bg-accent-soft transition-colors min-h-[44px]"
+            className="px-4 py-2.5 rounded-none border border-clay-border text-clay-text text-sm font-semibold hover:bg-clay-soft transition-colors min-h-[44px]"
           >
             {t("pay.refresh")}
           </button>
@@ -141,10 +141,10 @@ export default function PayPage() {
 
       {phase === "guest" && (
         <div className="flex flex-col items-center gap-3">
-          <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          <p className="text-sm font-semibold text-ink">
             {t("pay.guest")}
           </p>
-          <p className="max-w-sm text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          <p className="max-w-sm text-xs text-muted leading-relaxed">
             {t("pay.guestHint")}
           </p>
         </div>
@@ -152,7 +152,7 @@ export default function PayPage() {
 
       <a
         href={href("/")}
-        className="mt-8 text-sm text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+        className="mt-8 text-sm text-muted hover:text-ink"
       >
         {t("pay.backHome")}
       </a>

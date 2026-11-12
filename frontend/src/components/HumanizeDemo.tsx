@@ -52,7 +52,7 @@ function HighlightedText({ text, terms }: { text: string; terms: string[] }) {
     <>
       {text.split(re).map((part, i) =>
         part && lowered.has(part.toLowerCase()) ? (
-          <mark key={i} className="rounded bg-accent-soft px-1 text-accent-text">
+          <mark key={i} className="rounded-none bg-clay-soft px-1 text-clay-text">
             {part}
           </mark>
         ) : (
@@ -359,7 +359,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         onClick={() => insertMd(target, k.prefix, k.suffix)}
         aria-label={k.label}
         title={k.label}
-        className="h-7 w-7 flex items-center justify-center rounded-md text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        className="h-7 w-7 flex items-center justify-center rounded-none text-muted hover:bg-ink/5 hover:text-ink transition-colors"
       >
         <k.icon className="w-4 h-4" />
       </button>
@@ -393,20 +393,16 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
           <button
             key={id}
             onClick={() => setTool(id)}
-            className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[36px] ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-none border-b-2 text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[36px] ${
               tool === id
-                ? "bg-accent text-white"
-                : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700"
+                ? "border-clay text-ink"
+                : "border-transparent text-ink-soft hover:text-ink"
             }`}
             style={{ touchAction: "manipulation" }}
           >
             {t(`tools.${id}`)}
             {id !== "humanize" && !subActive && (
-              <span
-                className={`text-[9px] uppercase tracking-wide ${
-                  tool === id ? "text-white/70" : "text-accent-text"
-                }`}
-              >
+              <span className="font-mono text-[9px] uppercase tracking-wide text-clay-text">
                 {t("tools.paidOnly")}
               </span>
             )}
@@ -415,17 +411,17 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       </div>
 
       {/* Описание выбранного инструмента */}
-      <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+      <p className="text-sm text-ink-soft leading-relaxed">
         {t(`tools.${tool}Desc`)}
       </p>
 
       {/* Платный инструмент без действующей подписки */}
       {!isHumanize && !subActive && (
-        <div className="rounded-2xl border border-accent-border bg-accent-soft/40 p-3 sm:p-4 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+        <div className="rounded-none border border-clay-border bg-clay-soft/40 p-3 sm:p-4 text-xs sm:text-sm text-ink-soft leading-relaxed">
           {t("tools.subscriptionRequired")}{" "}
           <a
             href={href("/account")}
-            className="font-semibold text-accent-text underline hover:no-underline"
+            className="font-semibold text-clay-text underline hover:no-underline"
           >
             {t("tools.subscribe")}
           </a>
@@ -435,25 +431,25 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       {/* Ввод + MD-редактор */}
       <div className="space-y-2 sm:space-y-3">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-zinc-300 shrink-0" />
-          <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+          <span className="w-2 h-2 bg-ink/20 shrink-0" />
+          <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
             {isHumanize ? t("demo.aiLabel") : t(`tools.${tool}`)}
           </span>
         </div>
 
         {inputMode === "edit" ? (
           <>
-            <div className="flex flex-wrap items-center gap-1 rounded-t-2xl border-2 border-b-0 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5">
+            <div className="flex flex-wrap items-center gap-1 rounded-none border border-b-0 border-line bg-surface px-2 py-1.5">
               {renderToolbar("input")}
               <div className="ml-auto flex items-center gap-1">
                 {(["edit", "preview"] as const).map((m) => (
                   <button
                     key={m}
                     onClick={() => setInputMode(m)}
-                    className={`h-7 px-2 flex items-center rounded-md text-[11px] font-semibold transition-colors ${
+                    className={`h-7 px-2 flex items-center rounded-none font-mono text-[11px] uppercase transition-colors ${
                       inputMode === m
-                        ? "bg-accent-soft text-accent-text"
-                        : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300"
+                        ? "bg-clay-soft text-clay-text"
+                        : "text-muted hover:text-ink"
                     }`}
                   >
                     {t(`editor.${m}`)}
@@ -471,15 +467,15 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                   : placeholder ?? t("demo.placeholder")
               }
               maxLength={textLimit ?? undefined}
-              className="w-full h-36 sm:h-40 p-4 sm:p-5 rounded-b-2xl rounded-t-none border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 placeholder:text-zinc-300 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:ring-0 focus:border-accent-border dark:focus:border-accent-border text-sm sm:text-base leading-relaxed transition-colors"
+              className="w-full h-36 sm:h-40 p-4 sm:p-5 rounded-none border border-t-0 border-line bg-surface text-ink placeholder:text-muted resize-none focus:outline-none focus:ring-0 focus:border-clay-border text-sm sm:text-base leading-relaxed transition-colors"
             />
           </>
         ) : (
-          <div className="rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-4 sm:p-5 text-sm sm:text-base text-zinc-700 dark:text-zinc-200 min-h-[10rem]">
+          <div className="rounded-none border border-line bg-surface p-4 sm:p-5 text-sm sm:text-base text-ink min-h-[10rem]">
             {input.trim() ? (
               <Markdown>{input}</Markdown>
             ) : (
-              <span className="text-zinc-400 dark:text-zinc-500">
+              <span className="text-muted">
                 {t("demo.placeholder")}
               </span>
             )}
@@ -487,7 +483,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         )}
 
         {textLimit !== null && inputMode === "edit" && (
-          <div className="flex items-center justify-between gap-3 text-[11px] text-zinc-400 dark:text-zinc-500">
+          <div className="flex items-center justify-between gap-3 text-[11px] text-muted">
             <span>
               {freeRequiresLogin
                 ? t("demo.freeRequiresLogin")
@@ -507,8 +503,8 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         <>
           <div className="space-y-2 sm:space-y-3">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              <span className="w-2 h-2 bg-clay shrink-0" />
+              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
                 {t("demo.styleLabel")}
               </span>
             </div>
@@ -517,10 +513,10 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                 <button
                   key={key}
                   onClick={() => setStyle(key)}
-                  className={`py-2.5 px-2 rounded-2xl border-2 text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[44px] ${
+                  className={`py-2.5 px-2 rounded-none border text-xs sm:text-sm font-semibold transition-colors active:scale-[0.98] min-h-[44px] ${
                     style === key
-                      ? "border-accent bg-accent-soft text-accent-text"
-                      : "border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-600"
+                      ? "border-clay bg-clay-soft text-clay-text"
+                      : "border-line bg-surface text-ink-soft hover:border-ink/30 hover:text-ink"
                   }`}
                   style={{ touchAction: "manipulation" }}
                 >
@@ -532,8 +528,8 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
 
           <div className="space-y-2 sm:space-y-3">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              <span className="w-2 h-2 bg-clay shrink-0" />
+              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
                 {t("demo.instructionLabel")}
               </span>
             </div>
@@ -542,7 +538,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
               onChange={(e) => setInstruction(e.target.value)}
               placeholder={t("demo.instructionPlaceholder")}
               maxLength={500}
-              className="w-full h-20 p-3 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 placeholder:text-zinc-300 dark:placeholder:text-zinc-500 resize-none focus:outline-none focus:border-accent-border dark:focus:border-accent-border text-sm leading-relaxed transition-colors"
+              className="w-full h-20 p-3 rounded-none border border-line bg-surface text-ink placeholder:text-muted resize-none focus:outline-none focus:border-clay-border text-sm leading-relaxed transition-colors"
             />
           </div>
         </>
@@ -552,7 +548,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       <button
         onClick={handleSubmit}
         disabled={loading || input.trim().length < minLength || (!isHumanize && !subActive)}
-        className="w-full py-3.5 sm:py-4 rounded-2xl bg-accent text-white text-base sm:text-lg font-bold transition-all hover:bg-accent-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98] min-h-[48px]"
+        className="w-full py-3.5 sm:py-4 rounded-b-md rounded-t-none bg-ink text-paper text-base sm:text-lg font-semibold transition-all hover:bg-ink-hover disabled:opacity-30 disabled:cursor-not-allowed active:scale-[0.98] min-h-[48px]"
         style={{ touchAction: "manipulation" }}
       >
         <span className="flex items-center justify-center gap-2">
@@ -572,13 +568,13 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
 
       {loading && (
         <div className="space-y-2">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+          <div className="h-1 w-full overflow-hidden rounded-none bg-ink/10">
             <div
-              className="h-full rounded-full bg-accent transition-all duration-1000 ease-linear"
+              className="h-full bg-clay transition-all duration-1000 ease-linear"
               style={{ width: `${Math.min(95, (elapsed / 20) * 100)}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-[11px] sm:text-xs text-zinc-400 dark:text-zinc-500">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted">
             <span>{stage}</span>
             <span>{t("demo.elapsed", { n: elapsed })}</span>
           </div>
@@ -586,43 +582,43 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       )}
 
       {error && (
-        <div className="p-3 sm:p-4 rounded-2xl bg-red-50 border border-red-100 text-red-600 text-xs sm:text-sm font-medium">
+        <div className="p-3 sm:p-4 rounded-none bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium">
           {error}
         </div>
       )}
 
       {usage && (
-        <p className="text-center text-xs text-zinc-400 dark:text-zinc-500">{usage}</p>
+        <p className="text-center text-xs text-muted">{usage}</p>
       )}
 
       {/* Teaser/gate — только для очеловечивания */}
       {teaser && (
         <div className="space-y-2 sm:space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-            <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-accent-text">
+            <span className="w-2 h-2 bg-clay shrink-0" />
+            <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-clay-text">
               {t("demo.humanLabel")}
             </span>
           </div>
-          <div className="relative rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden">
+          <div className="relative rounded-none border border-line bg-surface overflow-hidden">
             <div className="p-4 sm:p-5 select-none" aria-hidden>
               <div className="space-y-2 blur-sm opacity-40">
-                <div className="h-3 w-full rounded bg-zinc-200 dark:bg-zinc-700" />
-                <div className="h-3 w-11/12 rounded bg-zinc-200 dark:bg-zinc-700" />
-                <div className="h-3 w-4/5 rounded bg-zinc-200 dark:bg-zinc-700" />
-                <div className="h-3 w-10/12 rounded bg-zinc-200 dark:bg-zinc-700" />
+                <div className="h-3 w-full bg-ink/10" />
+                <div className="h-3 w-11/12 bg-ink/10" />
+                <div className="h-3 w-4/5 bg-ink/10" />
+                <div className="h-3 w-10/12 bg-ink/10" />
               </div>
             </div>
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-white/70 dark:bg-zinc-900/70 backdrop-blur-[2px]">
-              <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-surface/80 backdrop-blur-[2px]">
+              <p className="font-serif font-semibold text-ink">
                 {t("demo.teaserTitle")}
               </p>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-sm">
+              <p className="text-sm text-ink-soft leading-relaxed max-w-sm">
                 {t("demo.teaserHint")}
               </p>
               <button
                 onClick={() => window.dispatchEvent(new Event("homotext:open-auth"))}
-                className="mt-1 px-6 py-3 rounded-2xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors min-h-[44px]"
+                className="mt-1 px-6 py-3 rounded-b-md rounded-t-none bg-ink text-paper font-semibold text-sm hover:bg-ink-hover transition-colors min-h-[44px]"
               >
                 {t("demo.teaserButton")}
               </button>
@@ -633,32 +629,32 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
 
       {/* Результат detect: шкала + причины */}
       {tool === "detect" && score !== null && (
-        <div className="rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 sm:p-5 space-y-3">
+        <div className="rounded-none border border-line bg-surface p-4 sm:p-5 space-y-3">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <span className="font-mono text-xs uppercase tracking-wider text-muted">
               {t("tools.score")}
             </span>
-            <span className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
+            <span className="text-2xl font-serif font-semibold text-ink">
               {score}%
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+          <div className="h-1.5 w-full overflow-hidden bg-ink/10">
             <div
-              className="h-full rounded-full bg-accent transition-all"
+              className="h-full bg-clay transition-all"
               style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
             />
           </div>
           {reasons && reasons.length > 0 && (
-            <ul className="space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+            <ul className="space-y-1 text-sm text-ink-soft">
               {reasons.map((r) => (
                 <li key={r} className="flex gap-2">
-                  <span className="text-accent">•</span>
+                  <span className="text-clay">•</span>
                   <span>{r}</span>
                 </li>
               ))}
             </ul>
           )}
-          <p className="text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="text-[11px] text-muted">
             {t("tools.detectDisclaimer")}
           </p>
         </div>
@@ -668,28 +664,28 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
       {(tool === "detect" ? false : output) && (
         <div className="space-y-2 sm:space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-            <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-accent-text">
+            <span className="w-2 h-2 bg-clay shrink-0" />
+            <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-clay-text">
               {t("demo.humanLabel")}
             </span>
           </div>
 
-          <div className="rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden">
-            <div className="flex items-center gap-1 px-2 py-1.5 border-b border-zinc-100 dark:border-zinc-800">
+          <div className="rounded-none border border-line bg-surface overflow-hidden">
+            <div className="flex items-center gap-1 px-2 py-1.5 border-b border-line">
               {(["preview", "raw"] as const).map((v) => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors ${
+                  className={`px-3 py-1.5 rounded-none font-mono text-[11px] sm:text-xs uppercase transition-colors ${
                     view === v
-                      ? "bg-accent-soft text-accent-text"
-                      : "text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300"
+                      ? "bg-clay-soft text-clay-text"
+                      : "text-muted hover:text-ink"
                   }`}
                 >
                   {v === "preview" ? t("demo.preview") : t("demo.raw")}
                 </button>
               ))}
-              <span className="ml-auto pr-1 text-[10px] text-zinc-400 dark:text-zinc-500">
+              <span className="ml-auto pr-1 text-[10px] text-muted">
                 {view === "raw" ? t("demo.hintRaw") : t("demo.hintPreview")}
               </span>
             </div>
@@ -697,7 +693,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
             <div className="p-4 sm:p-5">
               <div
                 ref={previewRef}
-                className={`text-zinc-900 dark:text-zinc-100 text-sm sm:text-base break-words ${
+                className={`text-ink text-sm sm:text-base break-words ${
                   view === "preview" ? "" : "hidden"
                 }`}
               >
@@ -719,7 +715,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                     value={output}
                     onChange={(e) => setOutput(e.target.value)}
                     spellCheck={false}
-                    className="w-full h-48 sm:h-56 resize-y bg-transparent font-mono text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none"
+                    className="w-full h-48 sm:h-56 resize-y bg-transparent font-mono text-xs sm:text-sm text-ink focus:outline-none"
                   />
                 </div>
               )}
@@ -729,21 +725,21 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
           {/* Подсветка синонимов (paraphrase) */}
           {tool === "paraphrase" && changes && changes.length > 0 && (
             <div className="space-y-2">
-              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
                 {t("tools.changes")}
               </span>
               <div className="flex flex-wrap gap-2">
                 {changes.map((c, idx) => (
                   <span
                     key={`${c.from}-${c.to}-${idx}`}
-                    className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2.5 py-1 text-xs text-zinc-700 dark:text-zinc-300"
+                    className="inline-flex flex-wrap items-center gap-1.5 rounded-none border border-line bg-surface px-2.5 py-1 text-xs text-ink"
                   >
-                    <s className="text-zinc-400 dark:text-zinc-500">{c.from}</s>
-                    <span className="text-zinc-300 dark:text-zinc-600">→</span>
-                    <span className="font-semibold text-accent-text">{c.to}</span>
+                    <s className="text-muted">{c.from}</s>
+                    <span className="text-muted">→</span>
+                    <span className="font-semibold text-clay-text">{c.to}</span>
                     {c.alternatives && c.alternatives.length > 0 && (
                       <>
-                        <span className="text-zinc-400 dark:text-zinc-500">
+                        <span className="text-muted">
                           · {t("tools.alternatives")}:
                         </span>
                         {c.alternatives.map((alt) => (
@@ -752,7 +748,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
                             onClick={() => applyAlternative(idx, alt)}
                             aria-label={alt}
                             title={alt}
-                            className="rounded-full border border-zinc-200 dark:border-zinc-700 px-1.5 py-0.5 text-zinc-600 dark:text-zinc-300 hover:border-accent-border hover:text-accent-text transition-colors"
+                            className="rounded-none border border-line px-1.5 py-0.5 text-ink-soft hover:border-clay-border hover:text-clay-text transition-colors"
                           >
                             {alt}
                           </button>
@@ -768,17 +764,17 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
           {/* Исправления грамматики */}
           {tool === "grammar" && issues && issues.length > 0 && (
             <div className="space-y-2">
-              <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+              <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
                 {t("tools.issues")}
               </span>
-              <ul className="space-y-1 text-xs text-zinc-600 dark:text-zinc-400">
+              <ul className="space-y-1 text-xs text-ink-soft">
                 {issues.map((i, idx) => (
                   <li key={idx} className="flex flex-wrap gap-x-2">
-                    <s className="text-zinc-400 dark:text-zinc-500">{i.from}</s>
-                    <span className="text-zinc-300 dark:text-zinc-600">→</span>
+                    <s className="text-muted">{i.from}</s>
+                    <span className="text-muted">→</span>
                     <span className="font-semibold">{i.to}</span>
                     {i.reason && (
-                      <span className="text-zinc-400 dark:text-zinc-500">— {i.reason}</span>
+                      <span className="text-muted">— {i.reason}</span>
                     )}
                   </li>
                 ))}
@@ -788,7 +784,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
 
           <button
             onClick={handleCopy}
-            className="w-full py-3 rounded-2xl border-2 border-accent-border bg-white dark:bg-zinc-900 text-accent-text font-semibold text-xs sm:text-sm hover:bg-accent-soft transition-colors active:scale-[0.98] min-h-[44px] flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-none border border-clay-border bg-surface text-clay-text font-semibold text-xs sm:text-sm hover:bg-clay-soft transition-colors active:scale-[0.98] min-h-[44px] flex items-center justify-center gap-2"
             style={{ touchAction: "manipulation" }}
           >
             {copied ? (

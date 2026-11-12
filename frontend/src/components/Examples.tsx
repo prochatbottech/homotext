@@ -10,10 +10,10 @@ export default function Examples() {
   return (
     <div className="w-full max-w-3xl mx-auto">
       <div className="text-center mb-8 sm:mb-10">
-        <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+        <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink">
           {t("examples.title")}
         </h2>
-        <p className="mt-2 text-sm sm:text-base text-zinc-500 dark:text-zinc-400">
+        <p className="mt-2 text-sm sm:text-base text-muted">
           {t("examples.subtitle")}
         </p>
       </div>
@@ -22,31 +22,31 @@ export default function Examples() {
         {EXAMPLE_KEYS.map((n) => (
           <figure
             key={n}
-            className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden"
+            className="rounded-none border border-line bg-surface overflow-hidden"
           >
-            <figcaption className="px-4 sm:px-5 py-2.5 border-b border-zinc-100 dark:border-zinc-800 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+            <figcaption className="px-4 sm:px-5 py-2.5 border-b border-line font-mono text-[11px] sm:text-xs uppercase tracking-wider text-muted">
               {t(`examples.${n}.label`)}
             </figcaption>
-            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-zinc-100 dark:divide-zinc-800">
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-line">
               <div className="p-4 sm:p-5">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="w-2 h-2 rounded-full bg-zinc-300 shrink-0" />
-                  <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">
+                  <span className="w-2 h-2 bg-ink/20 shrink-0" />
+                  <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
                     {t("examples.aiLabel")}
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
+                <p className="text-sm leading-relaxed text-ink-soft">
                   {t(`examples.${n}.before`)}
                 </p>
               </div>
-              <div className="p-4 sm:p-5 bg-accent-soft">
+              <div className="p-4 sm:p-5 bg-clay-soft">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
-                  <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-accent-text">
+                  <span className="w-2 h-2 bg-clay shrink-0" />
+                  <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-clay-text">
                     {t("examples.humanLabel")}
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-zinc-900 dark:text-zinc-100">
+                <p className="text-sm leading-relaxed text-ink">
                   {t(`examples.${n}.after`)}
                 </p>
               </div>
@@ -55,7 +55,7 @@ export default function Examples() {
         ))}
       </div>
 
-      <p className="mt-5 text-center text-[11px] sm:text-xs text-zinc-400 dark:text-zinc-500 leading-relaxed">
+      <p className="mt-5 text-center text-[11px] sm:text-xs text-muted leading-relaxed">
         {t("examples.note")}
       </p>
     </div>

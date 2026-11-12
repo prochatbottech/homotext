@@ -74,32 +74,32 @@ export default function PaymentModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-5 shadow-xl">
+      <div className="w-full max-w-md rounded-none border border-line bg-surface p-6 space-y-5">
         <div className="space-y-1">
           <h2
             id="payment-title"
-            className="text-lg font-bold text-zinc-900 dark:text-zinc-100"
+            className="text-lg font-serif font-semibold text-ink"
           >
             {t("pay.title")}
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-muted">
             {t("pay.subtitle")}
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 divide-y divide-zinc-100 dark:divide-zinc-800">
+        <div className="rounded-none border border-line divide-y divide-line">
           <div className="flex items-center justify-between px-4 py-3 gap-3">
-            <span className="text-sm text-zinc-600 dark:text-zinc-300">
+            <span className="text-sm text-ink-soft">
               {pack.name}
             </span>
-            <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 shrink-0">
+            <span className="text-sm font-semibold text-ink shrink-0">
               {discounted && (
-                <span className="text-zinc-400 dark:text-zinc-500 line-through font-normal mr-2">
+                <span className="text-muted line-through font-normal mr-2">
                   {money(pack.basePrice as number)}
                 </span>
               )}
@@ -107,30 +107,30 @@ export default function PaymentModal({
             </span>
           </div>
           <div className="flex items-center justify-between px-4 py-3 gap-3">
-            <span className="text-sm text-zinc-600 dark:text-zinc-300">
+            <span className="text-sm text-ink-soft">
               {t("pay.tokens")}
             </span>
-            <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <span className="text-sm font-semibold text-ink">
               {n(pack.tokens)}
             </span>
           </div>
           <div className="flex items-center justify-between px-4 py-3 gap-3">
-            <span className="text-sm text-zinc-600 dark:text-zinc-300">
+            <span className="text-sm text-ink-soft">
               {t("pay.method")}
             </span>
-            <span className="text-sm text-zinc-900 dark:text-zinc-100">
+            <span className="text-sm text-ink">
               {t("pay.methodValue")}
             </span>
           </div>
         </div>
 
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p className="text-xs text-muted leading-relaxed">
           {pack.recurring ? t("pay.recurringNote") : t("pay.onceNote")}{" "}
           {t("pay.tokenRate")}
         </p>
 
         {error && (
-          <div className="p-3 rounded-xl bg-red-50 border border-red-100 text-red-600 text-xs font-medium">
+          <div className="p-3 rounded-none bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
             {error}
           </div>
         )}
@@ -139,14 +139,14 @@ export default function PaymentModal({
           <button
             onClick={onClose}
             disabled={busy}
-            className="w-full sm:flex-1 py-3 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 min-h-[48px]"
+            className="w-full sm:flex-1 py-3 rounded-none border border-line text-ink-soft font-semibold text-sm hover:bg-ink/5 transition-colors disabled:opacity-50 min-h-[48px]"
           >
             {t("pay.cancel")}
           </button>
           <button
             onClick={pay}
             disabled={busy}
-            className="w-full sm:flex-[2] py-3 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors disabled:opacity-50 min-h-[48px] flex items-center justify-center gap-2"
+            className="w-full sm:flex-[2] py-3 rounded-b-md rounded-t-none bg-ink text-paper font-semibold text-sm hover:bg-ink-hover transition-colors disabled:opacity-50 min-h-[48px] flex items-center justify-center gap-2"
           >
             {busy ? (
               <>

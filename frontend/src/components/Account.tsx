@@ -261,20 +261,20 @@ export default function Account({
 
   if (user && mode === "profile") {
     return (
-      <div className="w-full max-w-sm mx-auto p-6 rounded-2xl border-2 border-accent-border bg-white dark:bg-zinc-900 text-center space-y-4">
+      <div className="w-full max-w-sm mx-auto p-6 rounded-none border border-line bg-surface text-center space-y-4">
         <div className="flex flex-col items-center gap-2">
           {user.avatar_url ? (
             <img
               src={user.avatar_url}
               alt={t("header.avatarAlt")}
-              className="w-16 h-16 rounded-full object-cover border-2 border-accent-border"
+              className="w-16 h-16 rounded-full object-cover border border-line"
             />
           ) : (
-            <div className="w-16 h-16 rounded-full bg-accent-soft dark:bg-zinc-800 flex items-center justify-center text-2xl font-bold text-accent-text dark:text-zinc-200">
+            <div className="w-16 h-16 rounded-full bg-clay-soft flex items-center justify-center text-2xl font-serif text-clay-text">
               {(user.email || user.first_name || "?").charAt(0).toUpperCase()}
             </div>
           )}
-          <label className="text-xs text-accent hover:text-accent-hover cursor-pointer">
+          <label className="text-xs text-clay-text hover:text-clay-hover cursor-pointer">
             {busy ? t("account.uploading") : t("account.uploadAvatar")}
             <input
               type="file"
@@ -286,8 +286,8 @@ export default function Account({
           </label>
         </div>
 
-        <div className="text-zinc-700 dark:text-zinc-200 text-sm">
-          <div className="font-semibold text-zinc-900 dark:text-zinc-100 break-all">
+        <div className="text-ink-soft text-sm">
+          <div className="font-semibold text-ink break-all">
             {user.email || user.first_name || t("account.defaultName")}
           </div>
         </div>
@@ -299,7 +299,7 @@ export default function Account({
             setTopUpError("")
             setTopUpOpen(true)
           }}
-          className="w-full py-3 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors min-h-[44px]"
+          className="w-full py-3 rounded-b-md rounded-t-none bg-ink text-paper font-semibold text-sm hover:bg-ink-hover transition-colors min-h-[44px]"
         >
           {t("account.topUp")}
         </button>
@@ -308,12 +308,12 @@ export default function Account({
           <p className="text-xs text-emerald-600">{t("account.tgLinked")}</p>
         ) : (
           <div className="space-y-2">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-muted">
               {t("account.tgPrompt", { bot: BOT_USERNAME })}
             </p>
             <a
               href={href("/tg-link")}
-              className="block w-full py-3 rounded-xl border-2 border-sky-300 dark:border-sky-700 text-sky-600 dark:text-sky-400 font-semibold text-sm hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors"
+              className="block w-full py-3 rounded-none border border-sky-300 dark:border-sky-700 text-sky-600 dark:text-sky-400 font-semibold text-sm hover:bg-sky-50 dark:hover:bg-sky-950/40 transition-colors"
             >
               {t("account.tgLink")}
             </a>
@@ -325,12 +325,12 @@ export default function Account({
             <p className="text-xs text-emerald-600">{t("account.googleLinked")}</p>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-muted">
                 {t("account.googlePrompt")}
               </p>
               <button
                 onClick={() => openAuth("google", "link")}
-                className="w-full py-3 px-3 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors min-h-[44px] flex items-center justify-center gap-2"
+                className="w-full py-3 px-3 rounded-none border border-line bg-surface text-ink font-semibold text-sm hover:bg-ink/5 transition-colors min-h-[44px] flex items-center justify-center gap-2"
               >
                 <GoogleIcon className="w-5 h-5 shrink-0" />
                 {t("account.googleLink")}
@@ -341,12 +341,12 @@ export default function Account({
           <p className="text-xs text-emerald-600">{t("account.yandexLinked")}</p>
         ) : (
           <div className="space-y-2">
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-muted">
               {t("account.yandexPrompt")}
             </p>
             <button
               onClick={() => openAuth("yandex", "link")}
-              className="w-full py-3 px-3 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors min-h-[44px] flex items-center justify-center gap-2"
+              className="w-full py-3 px-3 rounded-none border border-line bg-surface text-ink font-semibold text-sm hover:bg-ink/5 transition-colors min-h-[44px] flex items-center justify-center gap-2"
             >
               <YandexIcon className="w-5 h-5 shrink-0" />
               {t("account.yandexLink")}
@@ -355,17 +355,17 @@ export default function Account({
         )}
 
         {affiliate && (
-          <div className="text-left space-y-2 border-t border-zinc-100 dark:border-zinc-800 pt-3">
-            <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          <div className="text-left space-y-2 border-t border-line pt-3">
+            <p className="text-xs font-semibold text-ink">
               {t("account.affiliate")}
               {international && (
-                <span className="ml-2 text-[10px] uppercase tracking-wide text-accent-text">
+                <span className="ml-2 font-mono text-[10px] uppercase tracking-wide text-clay-text">
                   {t("partner.soon")}
                 </span>
               )}
             </p>
             {international ? (
-              <p className="text-[11px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
+              <p className="text-[11px] text-muted leading-relaxed">
                 {t("partner.soonText")}
               </p>
             ) : (
@@ -374,7 +374,7 @@ export default function Account({
                   <input
                     readOnly
                     value={affiliate.referral_link}
-                    className="flex-1 px-2 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 truncate"
+                    className="flex-1 px-2 py-1.5 rounded-none border border-line bg-surface text-[11px] text-muted truncate"
                   />
                   <button
                     onClick={() => {
@@ -382,12 +382,12 @@ export default function Account({
                       setCopied(true)
                       setTimeout(() => setCopied(false), 1500)
                     }}
-                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+                    className="shrink-0 px-2.5 py-1.5 rounded-none bg-ink/5 text-xs text-ink-soft hover:bg-ink/10 transition-colors"
                   >
                     {copied ? "✓" : t("account.copy")}
                   </button>
                 </div>
-                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 space-y-0.5">
+                <div className="text-[11px] text-muted space-y-0.5">
                   <div>
                     {t("account.referrals", {
                       l1: affiliate.referrals_l1,
@@ -401,12 +401,12 @@ export default function Account({
                     })}
                   </div>
                 </div>
-                <p className="text-[10px] text-zinc-400 dark:text-zinc-500 leading-relaxed">
+                <p className="text-[10px] text-muted leading-relaxed">
                   {t("account.affiliateNote")}
                 </p>
                 <a
                   href={href("/partner")}
-                  className="block text-xs font-semibold text-accent hover:text-accent-hover"
+                  className="block text-xs font-semibold text-clay-text hover:text-clay-hover"
                 >
                   {t("account.openPartner")}
                 </a>
@@ -421,21 +421,21 @@ export default function Account({
         {/* Докупка токенов: выбор пакета и форма оплаты поверх аккаунта */}
         {topUpOpen && (
           <div
-            className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/60 p-4"
+            className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-ink/60 p-4"
             onClick={() => setTopUpOpen(false)}
           >
             <div
-              className="w-full max-w-md my-8 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4"
+              className="w-full max-w-md my-8 rounded-none border border-line bg-surface p-6 space-y-4"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100">
+                <h2 className="text-base font-serif font-semibold text-ink">
                   {t("account.topUpTitle")}
                 </h2>
                 <button
                   onClick={() => setTopUpOpen(false)}
                   aria-label={t("header.close")}
-                  className="w-8 h-8 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 text-sm font-bold"
+                  className="w-8 h-8 rounded-none text-muted hover:text-ink text-sm font-bold"
                 >
                   ✕
                 </button>
@@ -452,7 +452,7 @@ export default function Account({
 
         <button
           onClick={doLogout}
-          className="text-xs text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          className="text-xs text-muted hover:text-ink transition-colors"
         >
           {t("account.logout")}
         </button>
@@ -461,8 +461,8 @@ export default function Account({
   }
 
   return (
-    <div className="w-full max-w-sm mx-auto p-6 rounded-2xl border-2 border-accent-border bg-white dark:bg-zinc-900 space-y-4">
-      <div className="flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1">
+    <div className="w-full max-w-sm mx-auto p-6 rounded-none border border-line bg-surface space-y-4">
+      <div className="flex rounded-none border border-line p-1">
         {(user
           ? (["profile", "login", "register"] as const)
           : (["login", "register"] as const)
@@ -474,10 +474,10 @@ export default function Account({
               setStep("form")
               setError("")
             }}
-            className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${
+            className={`flex-1 py-2 rounded-none text-sm font-semibold transition-colors ${
               mode === m
-                ? "bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm"
-                : "text-zinc-500 dark:text-zinc-400"
+                ? "bg-ink text-paper"
+                : "text-muted hover:text-ink"
             }`}
           >
             {m === "login"
@@ -496,7 +496,7 @@ export default function Account({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("account.emailPlaceholder")}
-            className="w-full px-4 py-2.5 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-accent-border"
+            className="w-full px-4 py-2.5 rounded-none border border-line bg-surface text-sm text-ink focus:outline-none focus:border-clay-border"
           />
           <input
             type="password"
@@ -504,7 +504,7 @@ export default function Account({
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submitForm()}
             placeholder={t("account.passwordPlaceholder")}
-            className="w-full px-4 py-2.5 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-accent-border"
+            className="w-full px-4 py-2.5 rounded-none border border-line bg-surface text-sm text-ink focus:outline-none focus:border-clay-border"
           />
 
           {error && <p className="text-xs text-red-500">{error}</p>}
@@ -512,7 +512,7 @@ export default function Account({
           <button
             onClick={submitForm}
             disabled={busy || !email.trim() || !password}
-            className="w-full py-3 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors disabled:opacity-40 min-h-[44px]"
+            className="w-full py-3 rounded-b-md rounded-t-none bg-ink text-paper font-semibold text-sm hover:bg-ink-hover transition-colors disabled:opacity-40 min-h-[44px]"
           >
             {busy
               ? "..."
@@ -521,16 +521,16 @@ export default function Account({
                 : t("account.signUp")}
           </button>
 
-          <div className="flex items-center gap-3 text-zinc-300 dark:text-zinc-600">
-            <div className="flex-1 h-px bg-zinc-200 dark:bg-zinc-700" />
+          <div className="flex items-center gap-3 text-muted">
+            <div className="flex-1 h-px bg-line" />
             <span className="text-[11px]">{t("account.or")}</span>
-            <div className="flex-1 h-px bg-zinc-200 dark:bg-zinc-700" />
+            <div className="flex-1 h-px bg-line" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               onClick={() => openAuth("telegram")}
-              className="w-full py-3 px-3 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors min-h-[44px] flex items-center justify-center gap-2"
+              className="w-full py-3 px-3 rounded-none border border-line bg-surface text-ink font-semibold text-sm hover:bg-ink/5 transition-colors min-h-[44px] flex items-center justify-center gap-2"
             >
               <TelegramIcon className="w-5 h-5 shrink-0" />
               Telegram
@@ -542,7 +542,7 @@ export default function Account({
                   mode === "register" ? "register" : "login"
                 )
               }
-              className="w-full py-3 px-3 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 font-semibold text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors min-h-[44px] flex items-center justify-center gap-2"
+              className="w-full py-3 px-3 rounded-none border border-line bg-surface text-ink font-semibold text-sm hover:bg-ink/5 transition-colors min-h-[44px] flex items-center justify-center gap-2"
             >
               {international ? (
                 <GoogleIcon className="w-5 h-5 shrink-0" />
@@ -555,7 +555,7 @@ export default function Account({
         </>
       ) : (
         <>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 text-center">
+          <p className="text-xs text-muted text-center">
             {t("account.codePrompt", { email })}
           </p>
           <input
@@ -564,7 +564,7 @@ export default function Account({
             onKeyDown={(e) => e.key === "Enter" && submitCode()}
             placeholder="••••••"
             inputMode="numeric"
-            className="w-full px-4 py-3 rounded-xl border-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-center text-lg tracking-[0.4em] font-bold text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-accent-border"
+            className="w-full px-4 py-3 rounded-none border border-line bg-surface text-center text-lg tracking-[0.4em] font-bold text-ink focus:outline-none focus:border-clay-border"
           />
 
           {msg && <p className="text-xs text-emerald-600 text-center">{msg}</p>}
@@ -573,7 +573,7 @@ export default function Account({
           <button
             onClick={submitCode}
             disabled={busy || code.length !== 6}
-            className="w-full py-3 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors disabled:opacity-40 min-h-[44px]"
+            className="w-full py-3 rounded-b-md rounded-t-none bg-ink text-paper font-semibold text-sm hover:bg-ink-hover transition-colors disabled:opacity-40 min-h-[44px]"
           >
             {busy ? "..." : t("account.confirm")}
           </button>
@@ -581,7 +581,7 @@ export default function Account({
           <button
             onClick={doResend}
             disabled={busy}
-            className="w-full text-xs text-zinc-400 dark:text-zinc-500 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+            className="w-full text-xs text-muted hover:text-ink transition-colors"
           >
             {t("account.resend")}
           </button>

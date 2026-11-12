@@ -42,10 +42,10 @@ export default async function SupportPage({
   return (
     <>
       <header className="flex flex-col items-center px-4 sm:px-6 pt-12 sm:pt-16 pb-10 sm:pb-12 text-center">
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+        <h1 className="text-3xl sm:text-5xl font-serif font-semibold tracking-tight text-ink">
           {t(locale, "support.title")}
         </h1>
-        <p className="mt-4 max-w-2xl text-sm sm:text-base text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p className="mt-4 max-w-2xl text-sm sm:text-base text-ink-soft leading-relaxed">
           {t(locale, "support.intro")}
         </p>
       </header>
@@ -57,30 +57,30 @@ export default async function SupportPage({
             href={SUPPORT_TELEGRAM}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 hover:border-accent-border transition-colors"
+            className="rounded-none border border-line bg-surface p-5 sm:p-6 hover:border-clay-border transition-colors"
           >
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+            <span className="font-mono text-xs uppercase tracking-wide text-muted">
               {t(locale, "support.tgLabel")}
             </span>
-            <p className="mt-1 text-lg font-bold text-accent-text">
+            <p className="mt-1 text-lg font-serif font-semibold text-clay-text">
               {t(locale, "support.tgValue")}
             </p>
-            <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="mt-2 text-sm text-muted leading-relaxed">
               {t(locale, "support.tgNote")}
             </p>
           </a>
 
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
-            className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 hover:border-accent-border transition-colors"
+            className="rounded-none border border-line bg-surface p-5 sm:p-6 hover:border-clay-border transition-colors"
           >
-            <span className="text-xs font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+            <span className="font-mono text-xs uppercase tracking-wide text-muted">
               {t(locale, "support.emailLabel")}
             </span>
-            <p className="mt-1 text-lg font-bold break-all text-zinc-900 dark:text-zinc-100">
+            <p className="mt-1 text-lg font-serif font-semibold break-all text-ink">
               {t(locale, "support.emailValue")}
             </p>
-            <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            <p className="mt-2 text-sm text-muted leading-relaxed">
               {t(locale, "support.emailNote")}
             </p>
           </a>
@@ -89,19 +89,19 @@ export default async function SupportPage({
 
       {/* Частые обращения */}
       <section className="flex flex-col items-center px-4 sm:px-6 pb-16 sm:pb-20">
-        <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 text-center mb-8 sm:mb-10">
+        <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink text-center mb-8 sm:mb-10">
           {t(locale, "support.faqTitle")}
         </h2>
         <div className="w-full max-w-3xl space-y-5 sm:space-y-6">
           {FAQ.map((n) => (
             <article
               key={n}
-              className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6"
+              className="rounded-none border border-line bg-surface p-5 sm:p-6"
             >
-              <h3 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-base sm:text-lg font-semibold text-ink">
                 {t(locale, `support.f${n}q`)}
               </h3>
-              <p className="mt-2 text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-2 text-sm sm:text-base leading-relaxed text-ink-soft">
                 {t(locale, `support.f${n}a`)}
               </p>
             </article>
@@ -111,23 +111,23 @@ export default async function SupportPage({
 
       {/* Персональные данные */}
       <section className="flex flex-col items-center px-4 sm:px-6 pb-16 sm:pb-20">
-        <div className="w-full max-w-3xl rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 text-center">
-          <h2 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="w-full max-w-3xl rounded-none border border-line bg-surface p-5 sm:p-6 text-center">
+          <h2 className="text-base sm:text-lg font-semibold text-ink">
             {t(locale, "support.dataTitle")}
           </h2>
-          <p className="mt-2 text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <p className="mt-2 text-sm sm:text-base text-ink-soft leading-relaxed">
             {t(locale, "support.dataText")}
           </p>
-          <div className="mt-4 flex items-center justify-center gap-4 flex-wrap text-[11px] sm:text-xs text-zinc-400 dark:text-zinc-500">
+          <div className="mt-4 flex items-center justify-center gap-4 flex-wrap text-[11px] sm:text-xs text-muted">
             <a
               href={localePath(locale, "/privacy")}
-              className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+              className="hover:text-ink transition-colors"
             >
               {t(locale, "support.privacy")}
             </a>
             <a
               href={localePath(locale, "/oferta")}
-              className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+              className="hover:text-ink transition-colors"
             >
               {t(locale, "support.oferta")}
             </a>
@@ -135,10 +135,10 @@ export default async function SupportPage({
         </div>
       </section>
 
-      <footer className="mt-auto py-6 px-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+      <footer className="mt-auto py-6 px-4 text-center text-[11px] text-muted">
         <a
           href={localePath(locale, "/")}
-          className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          className="hover:text-ink transition-colors"
         >
           {t(locale, "support.back")}
         </a>

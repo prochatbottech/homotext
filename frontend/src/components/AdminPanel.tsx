@@ -134,16 +134,16 @@ export default function AdminPanel() {
   }
 
   if (status === "loading") {
-    return <p className="text-center py-16 text-zinc-500">Загрузка…</p>
+    return <p className="text-center py-16 text-muted">Загрузка…</p>
   }
 
   if (status === "forbidden") {
     return (
       <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 mb-2">
+        <h1 className="text-2xl font-serif font-semibold text-ink mb-2">
           Нет доступа
         </h1>
-        <p className="text-zinc-500 dark:text-zinc-400">
+        <p className="text-muted">
           Эта страница доступна только администраторам.
         </p>
       </div>
@@ -152,7 +152,7 @@ export default function AdminPanel() {
 
   if (status === "error") {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center text-zinc-500">
+      <div className="max-w-2xl mx-auto px-4 py-16 text-center text-muted">
         Не удалось загрузить данные.
       </div>
     )
@@ -161,26 +161,26 @@ export default function AdminPanel() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+        <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-ink">
           Админ-панель
         </h1>
         <button
           onClick={load}
-          className="text-sm text-accent hover:text-accent-hover"
+          className="text-sm text-clay-text hover:text-clay-hover"
         >
           Обновить
         </button>
       </header>
 
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+      <p className="text-sm text-muted">
         Всего пользователей: {users.length}
       </p>
 
       {error && <p className="text-sm text-red-500">{error}</p>}
 
-      <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 overflow-x-auto bg-white dark:bg-zinc-900">
+      <div className="rounded-none border border-line overflow-x-auto bg-surface">
         <table className="w-full text-sm">
-          <thead className="text-left text-xs text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700">
+          <thead className="text-left text-xs text-muted border-b border-line">
             <tr>
               <th className="px-4 py-3 font-medium">Почта</th>
               <th className="px-4 py-3 font-medium">Telegram</th>
@@ -192,18 +192,18 @@ export default function AdminPanel() {
               <th className="px-4 py-3 font-medium">Админ</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+          <tbody className="divide-y divide-line">
             {users.map((u) => (
-              <tr key={u.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+              <tr key={u.id} className="hover:bg-ink/5">
                 <td className="px-4 py-3">
                   <button
                     onClick={() => toggleReferrals(u)}
-                    className="text-left hover:text-accent transition-colors"
+                    className="text-left hover:text-clay-text transition-colors"
                   >
-                    <div className="font-medium text-zinc-900 dark:text-zinc-100">
+                    <div className="font-medium text-ink">
                       {u.email || "—"}
                     </div>
-                    <div className="text-xs text-zinc-400 dark:text-zinc-500">
+                    <div className="text-xs text-muted">
                       {u.referred_by_email
                         ? `приглашён: ${u.referred_by_email}`
                         : "органический"}
@@ -211,43 +211,43 @@ export default function AdminPanel() {
                     </div>
                   </button>
                 </td>
-                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                <td className="px-4 py-3 text-ink-soft">
                   {u.telegram_id ? (
                     <>
                       <div>{u.username ? `@${u.username}` : `id ${u.telegram_id}`}</div>
                       {u.first_name && (
-                        <div className="text-xs text-zinc-400 dark:text-zinc-500">
+                        <div className="text-xs text-muted">
                           {u.first_name}
                         </div>
                       )}
                     </>
                   ) : (
-                    <span className="text-zinc-400 dark:text-zinc-500">—</span>
+                    <span className="text-muted">—</span>
                   )}
                 </td>
-                <td className="px-4 py-3 whitespace-nowrap text-zinc-700 dark:text-zinc-300">
+                <td className="px-4 py-3 whitespace-nowrap text-ink-soft">
                   {formatRegistered(u.created_at)}
                 </td>
-                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                <td className="px-4 py-3 text-ink-soft">
                   {formatTokens(u.uses_count)}
                 </td>
-                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                <td className="px-4 py-3 text-ink-soft">
                   {formatTokens(u.tokens_spent)}
                 </td>
-                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                <td className="px-4 py-3 text-ink-soft">
                   {formatTokens(u.tokens_balance)}
                 </td>
-                <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
-                  {u.referrals_l1} <span className="text-zinc-400">(+{u.referrals_l2})</span>
+                <td className="px-4 py-3 text-ink-soft">
+                  {u.referrals_l1} <span className="text-muted">(+{u.referrals_l2})</span>
                 </td>
                 <td className="px-4 py-3">
                   <button
                     onClick={() => toggleAdmin(u)}
                     disabled={busy === u.id}
-                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors disabled:opacity-40 ${
+                    className={`px-3 py-1 rounded-none text-xs font-semibold transition-colors disabled:opacity-40 ${
                       u.is_admin
                         ? "bg-emerald-100 text-emerald-700"
-                        : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200"
+                        : "bg-ink/5 text-ink-soft hover:bg-ink/10"
                     }`}
                   >
                     {busy === u.id ? "…" : u.is_admin ? "Админ ✓" : "Сделать админом"}
@@ -260,23 +260,23 @@ export default function AdminPanel() {
       </div>
 
       {expanded && referrals[expanded] && (
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
-          <h2 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-3">
+        <div className="rounded-none border border-line bg-surface p-4">
+          <h2 className="font-semibold text-ink mb-3">
             Рефералы ({referrals[expanded].length})
           </h2>
           {referrals[expanded].length === 0 ? (
-            <p className="text-sm text-zinc-400">Пока нет рефералов.</p>
+            <p className="text-sm text-muted">Пока нет рефералов.</p>
           ) : (
             <ul className="space-y-2">
               {referrals[expanded].map((r) => (
                 <li
                   key={r.id}
-                  className="flex items-center justify-between text-sm text-zinc-700 dark:text-zinc-300"
+                  className="flex items-center justify-between text-sm text-ink-soft"
                 >
                   <span>
                     {r.email || r.first_name || r.username || `tg:${r.telegram_id}`}
                   </span>
-                  <span className="text-xs text-zinc-400">
+                  <span className="text-xs text-muted">
                     {r.tokens_balance.toLocaleString("ru-RU")} токенов
                   </span>
                 </li>

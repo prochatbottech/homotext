@@ -53,16 +53,16 @@ export default function TgLinkPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4 py-16 text-center">
-      <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 mb-1">
+      <h1 className="text-xl font-serif font-semibold text-ink mb-1">
         HomoText
       </h1>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
+      <p className="text-sm text-muted mb-6">
         {t("tg.linkTitle")}
       </p>
 
       <a
         href={oauth}
-        className="w-full max-w-xs px-6 py-3 rounded-xl bg-[#1c93e3] text-white font-semibold text-sm text-center hover:bg-[#1a83c9] transition-colors"
+        className="w-full max-w-xs px-6 py-3 rounded-none bg-[#1c93e3] text-white font-semibold text-sm text-center hover:bg-[#1a83c9] transition-colors"
       >
         {t("account.tgLink")}
       </a>
@@ -71,7 +71,7 @@ export default function TgLinkPage() {
       {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
       <a
         href={href("/")}
-        className="mt-6 text-sm text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+        className="mt-6 text-sm text-muted hover:text-ink"
       >
         {t("auth.backHome")}
       </a>

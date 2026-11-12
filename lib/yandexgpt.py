@@ -133,6 +133,91 @@ STYLES: dict[str, dict] = {
             "fillers": [],
         },
     },
+    "infostyle": {
+        "label": "Инфостиль",
+        "emoji": "📰",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "СТИЛЬ: строгий инфостиль.\n"
+            "Перепиши текст в строгом инфостиле. Удали всю «воду», канцеляриты, лишние вводные слова, "
+            "причастные и деепричастные обороты. Используй сильные глаголы в действительном залоге. "
+            "Оставь только факты и суть. Текст должен быть кратким, плотным, читабельным и динамичным.\n"
+            + _COMMON_RULES
+        ),
+        "noise": {
+            "homoglyph_pct": 0,
+            "typo_words": 0,
+            "double_space_p": 8,
+            "missing_space_p": 4,
+            "lowercase_p": 0,
+            "filler_p": 0,
+            "fillers": [],
+        },
+    },
+    "commercial": {
+        "label": "Коммерческий / Продающий",
+        "emoji": "💰",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "СТИЛЬ: коммерческий, продающий.\n"
+            "Перепиши текст в коммерческом, продающем стиле. Сделай акцент на выгодах для читателя (пользу), "
+            "используй вовлекающий и уверенный тон. Строго избегай избитых маркетинговых штампов и клише нейросетей. "
+            "Текст должен быть убедительным и побуждать к целевому действию.\n"
+            + _COMMON_RULES
+        ),
+        "noise": {
+            "homoglyph_pct": 0,
+            "typo_words": 0,
+            "double_space_p": 10,
+            "missing_space_p": 6,
+            "lowercase_p": 0,
+            "filler_p": 0,
+            "fillers": [],
+        },
+    },
+    "business": {
+        "label": "Деловая переписка",
+        "emoji": "✉️",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "СТИЛЬ: деловая переписка (email, мессенджеры).\n"
+            "Перепиши текст в стиле деловой переписки (email, мессенджеры). Сохрани вежливость и профессионализм, "
+            "но убери лишнюю воду, сложные конструкции и долгие расшаркивания. Сделай текст структурированным, "
+            "ясным, уважительным к времени читателя и сразу переходящим к делу.\n"
+            + _COMMON_RULES
+        ),
+        "noise": {
+            "homoglyph_pct": 0,
+            "typo_words": 0,
+            "double_space_p": 6,
+            "missing_space_p": 4,
+            "lowercase_p": 0,
+            "filler_p": 0,
+            "fillers": [],
+        },
+    },
+    "seo": {
+        "label": "Для SEO-статьи",
+        "emoji": "🔍",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "СТИЛЬ: текст для блога/SEO.\n"
+            "Перепиши текст для публикации в блоге/SEO. Твоя задача — сохранить исходный объем, ключевые слова "
+            "и фактуру, но полностью сломать «машинный» ритм нейросети. Сделай переходы между абзацами естественными, "
+            "используй живой язык эксперта. Удали банальные вступления (например, «в современном мире») и "
+            "синтетические заключения.\n"
+            + _COMMON_RULES
+        ),
+        "noise": {
+            "homoglyph_pct": 0,
+            "typo_words": 0,
+            "double_space_p": 12,
+            "missing_space_p": 8,
+            "lowercase_p": 0,
+            "filler_p": 0,
+            "fillers": [],
+        },
+    },
 }
 
 DEFAULT_STYLE = "student"

@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import Script from "next/script"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Inter, Source_Serif_4, JetBrains_Mono } from "next/font/google"
 import Header from "@/components/Header"
 import CookieBanner from "@/components/CookieBanner"
 import { LocaleProvider } from "@/components/LocaleProvider"
@@ -10,14 +10,19 @@ import Metrica from "@/components/Metrica"
 import { GA_CONSENT_DEFAULTS, GA_MEASUREMENT_ID } from "@/lib/analytics"
 import "../globals.css"
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "cyrillic"],
 })
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin", "cyrillic"],
+})
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin", "cyrillic"],
 })
 
 /**
@@ -70,9 +75,9 @@ export default async function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${sourceSerif.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-zinc-950">
+      <body className="min-h-full flex flex-col bg-paper">
         {/* Consent Mode v2: по умолчанию всё запрещено. Должно выполниться
             РАНЬШЕ gtag('config'), иначе Google успеет поставить cookie, поэтому
             стратегия beforeInteractive — инлайн-скрипт уходит в <head> ещё до

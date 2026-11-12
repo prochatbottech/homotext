@@ -52,7 +52,16 @@ function authHeaders(): Record<string, string> {
  * `demo.style.<key>` — в самом API никакого текста быть не должно.
  * Порядок здесь задаёт порядок кнопок в интерфейсе.
  */
-export const HUMANIZE_STYLES = ["youth", "school", "student", "academic"] as const
+export const HUMANIZE_STYLES = [
+  "infostyle",
+  "commercial",
+  "business",
+  "seo",
+  "academic",
+  "student",
+  "school",
+  "youth",
+] as const
 export type HumanizeStyle = (typeof HUMANIZE_STYLES)[number]
 
 /** Запустить инструмент текстовой студии (один endpoint, параметр `tool`). */

@@ -61,17 +61,17 @@ export default function TokenPacks({ onError }: { onError?: (message: string) =>
           <button
             key={pack.id}
             onClick={() => openPay(pack.id)}
-            className="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-center hover:border-accent-border transition-colors"
+            className="p-4 rounded-none border border-line bg-surface text-center hover:border-clay-border transition-colors"
           >
-            <div className="font-bold text-zinc-900 dark:text-zinc-100">
+            <div className="font-serif font-semibold text-ink">
               {referred && (
-                <span className="text-zinc-400 dark:text-zinc-500 line-through text-xs mr-1">
+                <span className="text-muted line-through text-xs mr-1">
                   {money(pack.price)}
                 </span>
               )}
               {money(priceFor(pack.price))}
             </div>
-            <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <div className="text-xs text-muted mt-0.5">
               {t("pricing.tokens", { n: n(pack.tokens) })}
             </div>
           </button>

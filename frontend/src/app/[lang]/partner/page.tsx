@@ -31,10 +31,10 @@ export default async function PartnerPage({
       <main className="flex-1">
         <PartnerDashboard />
       </main>
-      <footer className="py-6 px-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
+      <footer className="py-6 px-4 text-center text-[11px] text-muted">
         <a
           href={localePath(locale, "/")}
-          className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          className="hover:text-ink transition-colors"
         >
           {t(locale, "partner.backHome")}
         </a>

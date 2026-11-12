@@ -12,15 +12,15 @@ type ImgProps = ComponentPropsWithoutRef<"img">
 type TableProps = ComponentPropsWithoutRef<"table">
 type CellProps = ComponentPropsWithoutRef<"th">
 
-const h2 = "mt-10 mb-4 text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100"
-const h3 = "mt-8 mb-3 text-xl font-semibold text-zinc-900 dark:text-zinc-100"
-const p = "my-4 leading-relaxed text-zinc-600 dark:text-zinc-400"
-const list = "my-4 pl-6 space-y-2 text-zinc-600 dark:text-zinc-400"
-const link = "underline decoration-accent/40 underline-offset-2 hover:decoration-accent text-zinc-900 dark:text-zinc-100"
+const h2 = "mt-10 mb-4 text-2xl sm:text-3xl font-serif font-semibold tracking-tight text-ink"
+const h3 = "mt-8 mb-3 text-xl font-serif font-semibold text-ink"
+const p = "my-4 leading-relaxed text-ink-soft"
+const list = "my-4 pl-6 space-y-2 text-ink-soft"
+const link = "underline decoration-clay/40 underline-offset-2 hover:decoration-clay text-ink"
 
 export const mdxComponents = {
   h1: ({ children }: { children?: ReactNode }) => (
-    <h1 className="mt-2 mb-6 text-3xl sm:text-4xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+    <h1 className="mt-2 mb-6 text-3xl sm:text-4xl font-serif font-semibold tracking-tight text-ink">
       {children}
     </h1>
   ),
@@ -40,43 +40,43 @@ export const mdxComponents = {
   ),
   ul: ({ children }: { children?: ReactNode }) => <ul className={list}>{children}</ul>,
   ol: ({ children }: { children?: ReactNode }) => (
-    <ol className="my-4 pl-6 space-y-2 list-decimal text-zinc-600 dark:text-zinc-400">
+    <ol className="my-4 pl-6 space-y-2 list-decimal text-ink-soft">
       {children}
     </ol>
   ),
   li: ({ children }: { children?: ReactNode }) => <li>{children}</li>,
   blockquote: ({ children }: { children?: ReactNode }) => (
-    <blockquote className="my-6 border-l-4 border-accent-border pl-4 italic text-zinc-500 dark:text-zinc-400">
+    <blockquote className="my-6 border-l-4 border-clay-border pl-4 italic text-muted">
       {children}
     </blockquote>
   ),
   code: ({ children }: { children?: ReactNode }) => (
-    <code className="rounded bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 font-mono text-[0.9em] text-zinc-800 dark:text-zinc-200">
+    <code className="rounded-none bg-ink/5 px-1.5 py-0.5 font-mono text-[0.9em] text-ink">
       {children}
     </code>
   ),
   pre: ({ children }: { children?: ReactNode }) => (
-    <pre className="my-6 overflow-x-auto rounded-xl bg-zinc-900 dark:bg-black p-4 text-sm leading-relaxed text-zinc-100">
+    <pre className="my-6 overflow-x-auto rounded-none bg-ink p-4 text-sm leading-relaxed text-paper">
       {children}
     </pre>
   ),
   img: ({ alt, ...rest }: ImgProps) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img alt={alt} className="my-6 rounded-xl" {...rest} />
+    <img alt={alt} className="my-6 rounded-none" {...rest} />
   ),
-  hr: () => <hr className="my-8 border-zinc-200 dark:border-zinc-800" />,
+  hr: () => <hr className="my-8 border-line" />,
   table: ({ children }: TableProps) => (
     <div className="my-6 overflow-x-auto">
-      <table className="w-full text-left text-sm text-zinc-600 dark:text-zinc-400">{children}</table>
+      <table className="w-full text-left text-sm text-ink-soft">{children}</table>
     </div>
   ),
   th: ({ children }: CellProps) => (
-    <th className="border-b border-zinc-200 dark:border-zinc-800 px-3 py-2 font-semibold text-zinc-900 dark:text-zinc-100">
+    <th className="border-b border-line px-3 py-2 font-semibold text-ink">
       {children}
     </th>
   ),
   td: ({ children }: { children?: ReactNode }) => (
-    <td className="border-b border-zinc-200 dark:border-zinc-800 px-3 py-2">{children}</td>
+    <td className="border-b border-line px-3 py-2">{children}</td>
   ),
   ArticleCta,
 }

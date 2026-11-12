@@ -111,7 +111,7 @@ export function Branded({ text }: { text: string }) {
     <>
       {parts.map((part, i) => (
         <span key={i}>
-          {i > 0 && <span className="text-accent">{BRAND}</span>}
+          {i > 0 && <span className="text-clay">{BRAND}</span>}
           {part}
         </span>
       ))}

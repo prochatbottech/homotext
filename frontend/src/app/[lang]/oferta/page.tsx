@@ -24,16 +24,16 @@ export default function OfertaPage() {
     <div className="flex flex-col min-h-screen">
 
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex-1">
-        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 mb-2">
+        <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-ink mb-2">
           Публичная оферта
         </h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-8">
+        <p className="text-sm text-muted mb-8">
           на оказание услуг сервиса {REQUISITES.service}
         </p>
 
-        <div className="prose prose-sm prose-zinc max-w-none space-y-6 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+        <div className="max-w-none space-y-6 text-sm text-ink-soft leading-relaxed">
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               1. Общие положения
             </h2>
             <p>
@@ -50,7 +50,7 @@ export default function OfertaPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               2. Предмет договора
             </h2>
             <p>
@@ -65,7 +65,7 @@ export default function OfertaPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               3. Стоимость и порядок оплаты
             </h2>
             <p>
@@ -88,7 +88,7 @@ export default function OfertaPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               4. Акцепт оферты
             </h2>
             <p>
@@ -102,7 +102,7 @@ export default function OfertaPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               5. Права и обязанности сторон
             </h2>
             <p>
@@ -118,7 +118,7 @@ export default function OfertaPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               6. Ответственность и отказ от гарантий
             </h2>
             <p>
@@ -133,7 +133,7 @@ export default function OfertaPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               7. Возврат средств
             </h2>
             <p>
@@ -144,7 +144,7 @@ export default function OfertaPage() {
             </p>
             <p>
               7.2. Для возврата Заказчик направляет обращение на{" "}
-              <a href={`mailto:${REQUISITES.email}`} className="text-accent hover:underline">
+              <a href={`mailto:${REQUISITES.email}`} className="text-clay-text hover:underline">
                 {REQUISITES.email}
               </a>
               , указав реквизиты платежа.
@@ -152,7 +152,7 @@ export default function OfertaPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               8. Реквизиты Исполнителя
             </h2>
             <p>
@@ -160,7 +160,7 @@ export default function OfertaPage() {
             </p>
             <p>
               Email:{" "}
-              <a href={`mailto:${REQUISITES.email}`} className="text-accent hover:underline">
+              <a href={`mailto:${REQUISITES.email}`} className="text-clay-text hover:underline">
                 {REQUISITES.email}
               </a>
               . Сайт: {REQUISITES.site}.
@@ -169,8 +169,8 @@ export default function OfertaPage() {
         </div>
       </main>
 
-      <footer className="py-6 px-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
-        <a href="/requisites" className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
+      <footer className="py-6 px-4 text-center text-[11px] text-muted">
+        <a href="/requisites" className="hover:text-ink transition-colors">
           Реквизиты
         </a>
       </footer>

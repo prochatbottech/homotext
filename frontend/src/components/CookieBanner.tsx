@@ -53,12 +53,12 @@ export default function CookieBanner() {
       aria-label={t("cookie.aria")}
       className="fixed bottom-0 inset-x-0 z-50 p-3 sm:p-4"
     >
-      <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center gap-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur border border-zinc-200 dark:border-zinc-800 rounded-xl shadow-lg px-4 py-3">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <div className="max-w-5xl mx-auto flex flex-col sm:flex-row sm:items-center gap-3 bg-surface/95 backdrop-blur border border-line rounded-none px-4 py-3">
+        <p className="text-sm text-ink-soft">
           {t("cookie.text")}{" "}
           <a
             href={href("/privacy")}
-            className="underline hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors"
+            className="underline hover:text-ink transition-colors"
           >
             {t("cookie.more")}
           </a>
@@ -66,13 +66,13 @@ export default function CookieBanner() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => choose("accepted")}
-            className="px-4 py-2 rounded-lg bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
+            className="px-4 py-2 rounded-none bg-ink text-paper text-sm font-semibold hover:bg-ink-hover transition-colors"
           >
             {t("cookie.accept")}
           </button>
           <button
             onClick={() => choose("declined")}
-            className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 text-sm font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            className="px-4 py-2 rounded-none border border-line text-sm font-medium text-ink-soft hover:bg-ink/5 transition-colors"
           >
             {t("cookie.decline")}
           </button>

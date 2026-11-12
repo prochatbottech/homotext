@@ -26,17 +26,17 @@ export default function PrivacyPage() {
   return (
     <div className="flex flex-col min-h-screen">
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex-1">
-        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 mb-2">
+        <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-ink mb-2">
           Политика конфиденциальности
         </h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-8">
+        <p className="text-sm text-muted mb-8">
           сервиса {REQUISITES.service} и расширения HomoText для браузера
           (Chrome / Chromium). Дата последнего обновления: {UPDATED}
         </p>
 
-        <div className="prose prose-sm prose-zinc max-w-none space-y-6 text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+        <div className="max-w-none space-y-6 text-sm text-ink-soft leading-relaxed">
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               1. Общие положения
             </h2>
             <p>
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               2. Какие данные мы собираем
             </h2>
             <p>
@@ -102,7 +102,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               3. Зачем мы обрабатываем данные
             </h2>
             <p>
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               4. Кому передаются данные
             </h2>
             <p>
@@ -169,7 +169,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               5. Расширение для браузера
             </h2>
             <p>
@@ -194,7 +194,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               6. Сколько мы храним данные
             </h2>
             <p>
@@ -212,7 +212,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               7. Ваши права
             </h2>
             <p>
@@ -234,7 +234,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               8. Безопасность
             </h2>
             <p>
@@ -250,7 +250,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               9. Дети
             </h2>
             <p>
@@ -262,7 +262,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+            <h2 className="text-base font-serif font-semibold text-ink mb-2">
               10. Изменения Политики
             </h2>
             <p>
@@ -274,16 +274,16 @@ export default function PrivacyPage() {
         </div>
       </main>
 
-      <footer className="py-6 px-4 text-center text-[11px] text-zinc-400 dark:text-zinc-500">
-        <Link href="/" className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
+      <footer className="py-6 px-4 text-center text-[11px] text-muted">
+        <Link href="/" className="hover:text-ink transition-colors">
           На главную
         </Link>
         <span className="mx-2">·</span>
-        <Link href="/oferta" className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
+        <Link href="/oferta" className="hover:text-ink transition-colors">
           Публичная оферта
         </Link>
         <span className="mx-2">·</span>
-        <Link href="/requisites" className="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors">
+        <Link href="/requisites" className="hover:text-ink transition-colors">
           Реквизиты
         </Link>
       </footer>

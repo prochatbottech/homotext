@@ -67,11 +67,11 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-zinc-900/80 backdrop-blur border-b border-zinc-100 dark:border-zinc-800">
+      <header className="sticky top-0 z-40 bg-surface/80 backdrop-blur border-b border-line">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <a
             href={href("/")}
-            className="font-extrabold text-zinc-900 dark:text-zinc-100 text-lg tracking-tight"
+            className="font-serif font-semibold text-ink text-lg tracking-tight"
           >
             HomoText
           </a>
@@ -79,13 +79,13 @@ export default function Header() {
           <nav className="flex items-center gap-1.5 sm:gap-3">
             <a
               href={href("/blog")}
-              className="hidden sm:inline text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors"
+              className="hidden sm:inline text-sm text-ink-soft hover:text-ink transition-colors"
             >
               {t("header.blog")}
             </a>
             <a
               href={href("/partner")}
-              className="hidden sm:inline text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors"
+              className="hidden sm:inline text-sm text-ink-soft hover:text-ink transition-colors"
             >
               {t("header.partners")}
             </a>
@@ -93,7 +93,7 @@ export default function Header() {
             {user?.is_admin && (
               <a
                 href={href("/admin")}
-                className="hidden sm:inline text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors"
+                className="hidden sm:inline text-sm text-ink-soft hover:text-ink transition-colors"
               >
                 {t("header.admin")}
               </a>
@@ -106,7 +106,7 @@ export default function Header() {
             <div
               role="group"
               aria-label={t("header.language")}
-              className="flex items-center rounded-lg bg-zinc-100 dark:bg-zinc-800 p-0.5"
+              className="flex items-center rounded-md border border-line p-0.5"
             >
               {LOCALES.map((code) => {
                 const active = code === locale
@@ -118,8 +118,8 @@ export default function Header() {
                     aria-current={active ? "true" : undefined}
                     className={`px-2 py-1 rounded-md text-[11px] font-bold uppercase transition-colors ${
                       active
-                        ? "bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm"
-                        : "text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+                        ? "bg-ink text-paper"
+                        : "text-muted hover:text-ink"
                     }`}
                   >
                     {LOCALE_LABEL[code]}
@@ -131,7 +131,7 @@ export default function Header() {
             <button
               onClick={toggleTheme}
               aria-label={t("header.themeToggle")}
-              className="w-9 h-9 flex items-center justify-center rounded-lg text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 transition-colors"
+              className="w-9 h-9 flex items-center justify-center rounded-md text-ink-soft hover:text-ink transition-colors"
             >
               {dark ? (
                 <SunIcon className="w-5 h-5" />
@@ -144,13 +144,13 @@ export default function Header() {
               <img
                 src={user.avatar_url}
                 alt={t("header.avatarAlt")}
-                className="w-8 h-8 rounded-full object-cover border border-zinc-200 dark:border-zinc-700"
+                className="w-8 h-8 rounded-full object-cover border border-line"
               />
             ) : null}
 
             <button
               onClick={() => setOpen(true)}
-              className="px-3 sm:px-4 py-2 rounded-lg bg-accent text-white text-sm font-bold hover:bg-accent-hover transition-colors whitespace-nowrap"
+              className="px-3 sm:px-4 py-2 rounded-md bg-ink text-paper text-sm font-semibold hover:bg-ink-hover transition-colors whitespace-nowrap"
             >
               {user ? t("header.account") : t("header.login")}
             </button>
@@ -160,7 +160,7 @@ export default function Header() {
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-4"
           onClick={() => setOpen(false)}
         >
           <div
@@ -170,7 +170,7 @@ export default function Header() {
             <button
               onClick={() => setOpen(false)}
               aria-label={t("header.close")}
-              className="absolute -top-3 -right-3 z-10 w-8 h-8 rounded-full bg-white dark:bg-zinc-800 shadow text-zinc-500 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-100 text-sm font-bold"
+              className="absolute -top-3 -right-3 z-10 w-8 h-8 rounded-none bg-surface border border-line text-ink-soft hover:text-ink text-sm font-bold"
             >
               ✕
             </button>

@@ -58,10 +58,10 @@ export default async function SeoCopywritingPage({
 
       {/* Hero */}
       <header className="flex flex-col items-center px-4 sm:px-6 pt-12 sm:pt-16 pb-12 sm:pb-16 text-center">
-        <h1 className="max-w-4xl text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 leading-[1.1]">
+        <h1 className="max-w-4xl text-3xl sm:text-5xl md:text-6xl font-serif font-semibold tracking-tight text-ink leading-[1.1]">
           {t(locale, "seo.h1")}
         </h1>
-        <p className="mt-4 sm:mt-5 max-w-2xl text-sm sm:text-lg text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        <p className="mt-4 sm:mt-5 max-w-2xl text-sm sm:text-lg text-ink-soft leading-relaxed">
           {t(locale, "seo.subtitle")}
         </p>
       </header>
@@ -76,38 +76,38 @@ export default async function SeoCopywritingPage({
 
       {/* Риски чистого ИИ-контента */}
       <section className="flex flex-col items-center px-4 sm:px-6 pb-20 sm:pb-28">
-        <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 text-center mb-6 sm:mb-8">
+        <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink text-center mb-6 sm:mb-8">
           {t(locale, "seo.pain.title")}
         </h2>
-        <p className="max-w-3xl text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed text-center">
+        <p className="max-w-3xl text-sm sm:text-base text-ink-soft leading-relaxed text-center">
           {t(locale, "seo.pain.text")}
         </p>
       </section>
 
       {/* Сравнительная таблица */}
       <section className="flex flex-col items-center px-4 sm:px-6 pb-20 sm:pb-28">
-        <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 text-center mb-8 sm:mb-10">
+        <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink text-center mb-8 sm:mb-10">
           {t(locale, "seo.table.title")}
         </h2>
-        <div className="w-full max-w-4xl overflow-x-auto rounded-2xl border border-zinc-200 dark:border-zinc-800">
+        <div className="w-full max-w-4xl overflow-x-auto rounded-none border border-line">
           <table className="w-full border-collapse text-left text-sm sm:text-base">
-            <thead className="bg-zinc-50 dark:bg-zinc-900">
+            <thead className="bg-ink/5">
               <tr>
                 <th
                   scope="col"
-                  className="px-4 sm:px-5 py-3 sm:py-4 font-semibold text-zinc-900 dark:text-zinc-100 min-w-[8.5rem]"
+                  className="px-4 sm:px-5 py-3 sm:py-4 font-semibold text-ink min-w-[8.5rem]"
                 >
                   {t(locale, "seo.table.col1")}
                 </th>
                 <th
                   scope="col"
-                  className="px-4 sm:px-5 py-3 sm:py-4 font-semibold text-zinc-500 dark:text-zinc-400 min-w-[13rem]"
+                  className="px-4 sm:px-5 py-3 sm:py-4 font-semibold text-muted min-w-[13rem]"
                 >
                   {t(locale, "seo.table.col2")}
                 </th>
                 <th
                   scope="col"
-                  className="px-4 sm:px-5 py-3 sm:py-4 font-semibold text-accent-text bg-accent-soft/40 min-w-[13rem]"
+                  className="px-4 sm:px-5 py-3 sm:py-4 font-semibold text-clay-text bg-clay-soft/40 min-w-[13rem]"
                 >
                   {t(locale, "seo.table.col3")}
                 </th>
@@ -117,18 +117,18 @@ export default async function SeoCopywritingPage({
               {TABLE_ROWS.map((n) => (
                 <tr
                   key={n}
-                  className="border-t border-zinc-200 dark:border-zinc-800 align-top"
+                  className="border-t border-line align-top"
                 >
                   <th
                     scope="row"
-                    className="px-4 sm:px-5 py-3 sm:py-4 font-semibold text-zinc-900 dark:text-zinc-100"
+                    className="px-4 sm:px-5 py-3 sm:py-4 font-semibold text-ink"
                   >
                     {t(locale, `seo.table.r${n}.name`)}
                   </th>
-                  <td className="px-4 sm:px-5 py-3 sm:py-4 text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                  <td className="px-4 sm:px-5 py-3 sm:py-4 text-muted leading-relaxed">
                     {t(locale, `seo.table.r${n}.bad`)}
                   </td>
-                  <td className="px-4 sm:px-5 py-3 sm:py-4 text-zinc-700 dark:text-zinc-300 leading-relaxed bg-accent-soft/20">
+                  <td className="px-4 sm:px-5 py-3 sm:py-4 text-ink-soft leading-relaxed bg-clay-soft/20">
                     {t(locale, `seo.table.r${n}.good`)}
                   </td>
                 </tr>
@@ -140,19 +140,19 @@ export default async function SeoCopywritingPage({
 
       {/* Преимущества для профи */}
       <section className="flex flex-col items-center px-4 sm:px-6 pb-20 sm:pb-28">
-        <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 text-center mb-8 sm:mb-10 max-w-3xl">
+        <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink text-center mb-8 sm:mb-10 max-w-3xl">
           {t(locale, "seo.cards.title")}
         </h2>
         <div className="grid gap-4 sm:gap-5 md:grid-cols-3 w-full max-w-4xl">
           {CARDS.map((n) => (
             <article
               key={n}
-              className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6"
+              className="rounded-none border border-line bg-surface p-5 sm:p-6"
             >
-              <h3 className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              <h3 className="text-base sm:text-lg font-semibold text-ink">
                 {t(locale, `seo.cards.${n}.title`)}
               </h3>
-              <p className="mt-2 text-sm sm:text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-2 text-sm sm:text-base leading-relaxed text-ink-soft">
                 {t(locale, `seo.cards.${n}.text`)}
               </p>
             </article>
@@ -162,19 +162,19 @@ export default async function SeoCopywritingPage({
 
       {/* Отзывы */}
       <section className="flex flex-col items-center px-4 sm:px-6 pb-20 sm:pb-28">
-        <h2 className="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 text-center mb-8 sm:mb-10">
+        <h2 className="text-2xl sm:text-3xl font-serif font-semibold text-ink text-center mb-8 sm:mb-10">
           {t(locale, "seo.reviews.title")}
         </h2>
         <div className="grid gap-4 sm:gap-5 sm:grid-cols-2 w-full max-w-3xl">
           {REVIEWS.map((n) => (
             <figure
               key={n}
-              className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-6 flex flex-col"
+              className="rounded-none border border-line bg-surface p-5 sm:p-6 flex flex-col"
             >
-              <blockquote className="text-sm sm:text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+              <blockquote className="text-sm sm:text-base leading-relaxed text-ink-soft">
                 {t(locale, `seo.review${n}.text`)}
               </blockquote>
-              <figcaption className="mt-4 text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400">
+              <figcaption className="mt-4 text-xs sm:text-sm font-semibold text-muted">
                 — {t(locale, `seo.review${n}.author`)}
               </figcaption>
             </figure>

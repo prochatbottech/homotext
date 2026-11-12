@@ -3,40 +3,56 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #fafafa;
-  --foreground: #18181b;
-  --accent: #1d4ed8;
-  --accent-hover: #1e40af;
-  --accent-soft: #eff6ff;
-  --accent-border: #bfdbfe;
-  --accent-text: #1d4ed8;
+  --paper: #faf9f6;
+  --surface: #fcfbf8;
+  --ink: #141413;
+  --ink-hover: #2e2e2a;
+  --ink-soft: #55554f;
+  --muted: #6e6d66;
+  --line: rgba(20, 20, 19, 0.1);
+  --clay: #c15f3c;
+  --clay-hover: #a84e2e;
+  --clay-text: #a84e2e;
+  --clay-soft: #f4e9e0;
+  --clay-border: #e3cfc0;
   color-scheme: light;
 }
 
 .dark {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --accent: #2563eb;
-  --accent-hover: #3b82f6;
-  --accent-soft: #172554;
-  --accent-border: #1e3a8a;
-  --accent-text: #93c5fd;
+  --paper: #141413;
+  --surface: #1d1c1a;
+  --ink: #faf9f6;
+  --ink-hover: #e9e7df;
+  --ink-soft: #b8b6ae;
+  --muted: #a6a39a;
+  --line: rgba(250, 249, 246, 0.12);
+  --clay: #d27a5a;
+  --clay-hover: #e0a185;
+  --clay-text: #e0a185;
+  --clay-soft: #2a211c;
+  --clay-border: #4a362b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
-  --color-accent-border: var(--accent-border);
-  --color-accent-text: var(--accent-text);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-clay: var(--clay);
+  --color-clay-hover: var(--clay-hover);
+  --color-clay-text: var(--clay-text);
+  --color-clay-soft: var(--clay-soft);
+  --color-clay-border: var(--clay-border);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-source-serif);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
 }

@@ -245,21 +245,21 @@ export default function AuthCallbackPage() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4 py-16 text-center">
-      <h1 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 mb-1">
+      <h1 className="text-xl font-serif font-semibold text-ink mb-1">
         HomoText
       </h1>
-      <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-6">
+      <p className="text-sm text-muted mb-6">
         {ready
           ? translate(lang, provider === "google" ? "auth.googleTitle" : "auth.title")
           : "\u00a0"}
       </p>
 
-      {status && <p className="text-sm text-accent">{status}</p>}
+      {status && <p className="text-sm text-clay">{status}</p>}
       {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
       {ready && (
         <Link
           href={localePath(lang, "/")}
-          className="mt-6 text-sm text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+          className="mt-6 text-sm text-muted hover:text-ink"
         >
           {translate(lang, "auth.backHome")}
         </Link>

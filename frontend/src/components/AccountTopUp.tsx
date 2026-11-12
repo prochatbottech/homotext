@@ -44,12 +44,12 @@ export default function AccountTopUp() {
   if (!authed) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center">
-        <p className="text-sm sm:text-base text-zinc-500 dark:text-zinc-400">
+        <p className="text-sm sm:text-base text-muted">
           {t("topup.needLogin")}
         </p>
         <a
           href={href("/")}
-          className="inline-block mt-6 px-6 py-3 rounded-xl bg-accent text-white font-bold text-sm hover:bg-accent-hover transition-colors min-h-[48px]"
+          className="inline-block mt-6 px-6 py-3 rounded-b-md rounded-t-none bg-ink text-paper font-semibold text-sm hover:bg-ink-hover transition-colors min-h-[48px]"
         >
           {t("topup.login")}
         </a>
@@ -61,7 +61,7 @@ export default function AccountTopUp() {
 
   return (
     <div className="max-w-xl mx-auto px-4 py-12 sm:py-16">
-      <h1 className="text-2xl sm:text-3xl font-bold text-center text-zinc-900 dark:text-zinc-100">
+      <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-center text-ink">
         {t("topup.title")}
       </h1>
 
@@ -69,18 +69,18 @@ export default function AccountTopUp() {
         <p className="mt-4 text-center text-sm text-red-500">{error}</p>
       )}
 
-      <div className="mt-8 p-5 sm:p-6 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-center">
-        <p className="text-base sm:text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+      <div className="mt-8 p-5 sm:p-6 rounded-none border border-line bg-surface text-center">
+        <p className="text-base sm:text-lg font-semibold text-ink">
           {t("topup.balance", { n: n(balance) })}
         </p>
         {status && (
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-muted">
             {t("topup.free", { n: n(status.free_remaining) })}
           </p>
         )}
       </div>
 
-      <h2 className="mt-10 mb-4 text-center text-lg font-bold text-zinc-900 dark:text-zinc-100">
+      <h2 className="mt-10 mb-4 text-center text-lg font-serif font-semibold text-ink">
         {t("topup.packs")}
       </h2>
       <TokenPacks onError={setError} />
@@ -88,7 +88,7 @@ export default function AccountTopUp() {
       <div className="mt-10 text-center">
         <a
           href={href("/")}
-          className="text-sm text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+          className="text-sm text-muted hover:text-ink transition-colors"
         >
           {t("topup.back")}
         </a>
