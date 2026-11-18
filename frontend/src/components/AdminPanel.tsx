@@ -23,6 +23,12 @@ type AdminUser = {
   uses_count: number
   /** Сколько токенов израсходовано за всё время (по таблице usage). */
   tokens_spent: number
+  /** Статус подписки на бота: 'active' | 'blocked' | null (неизвестно). */
+  bot_status: string | null
+  /** Последний заход в приложение (UTC). */
+  last_seen: string | null
+  /** Последнее обращение к боту (UTC). */
+  last_bot_seen: string | null
 }
 
 type Referral = {
@@ -159,7 +165,7 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl sm:text-3xl font-serif font-semibold text-ink">
           Админ-панель
@@ -184,7 +190,9 @@ export default function AdminPanel() {
             <tr>
               <th className="px-4 py-3 font-medium">Почта</th>
               <th className="px-4 py-3 font-medium">Telegram</th>
+              <th className="px-4 py-3 font-medium whitespace-nowrap">Бот</th>
               <th className="px-4 py-3 font-medium whitespace-nowrap">Регистрация</th>
+              <th className="px-4 py-3 font-medium whitespace-nowrap">Посл. визит</th>
               <th className="px-4 py-3 font-medium whitespace-nowrap">Использований</th>
               <th className="px-4 py-3 font-medium whitespace-nowrap">Израсходовано</th>
               <th className="px-4 py-3 font-medium">Остаток</th>
@@ -225,8 +233,31 @@ export default function AdminPanel() {
                     <span className="text-muted">—</span>
                   )}
                 </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  {!u.telegram_id ? (
+                    <span className="text-muted">—</span>
+                  ) : u.bot_status === "blocked" ? (
+                    <span className="text-red-600">Отписался</span>
+                  ) : u.bot_status === "active" ? (
+                    <span className="text-emerald-600">Подписан</span>
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
+                </td>
                 <td className="px-4 py-3 whitespace-nowrap text-ink-soft">
                   {formatRegistered(u.created_at)}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-ink-soft">
+                  {u.last_seen ? (
+                    formatRegistered(u.last_seen)
+                  ) : (
+                    <span className="text-muted">—</span>
+                  )}
+                  {u.last_bot_seen && (
+                    <div className="text-xs text-muted">
+                      бот: {formatRegistered(u.last_bot_seen)}
+                    </div>
+                  )}
                 </td>
                 <td className="px-4 py-3 text-ink-soft">
                   {formatTokens(u.uses_count)}

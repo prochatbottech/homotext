@@ -11,6 +11,7 @@ api.telegram.org с сервера напрямую недоступен — н�
 import httpx
 
 from lib.config import BOT_TOKEN, PROXY_URLS
+from lib.bot_presence import mark_active, mark_blocked
 
 
 async def send_message(chat_id: str | int, text: str) -> bool:
@@ -27,7 +28,12 @@ async def send_message(chat_id: str | int, text: str) -> bool:
             async with httpx.AsyncClient(**kwargs) as client:
                 response = await client.post(url, json=payload)
             if response.status_code == 200:
+                await mark_active(chat_id)
                 return True
+            if response.status_code == 403:
+                # Пользователь заблокировал бота — дальше пробовать прокси смысла нет.
+                await mark_blocked(chat_id)
+                return False
         except Exception:
             continue
     return False

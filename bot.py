@@ -19,6 +19,7 @@ from telegram.ext import (
     CommandHandler,
     MessageHandler,
     CallbackQueryHandler,
+    TypeHandler,
     filters,
     ContextTypes,
 )
@@ -230,6 +231,25 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     await send_welcome(context, update.effective_chat.id, update.effective_user.first_name or "", lang)
+
+
+async def on_any_update(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Отмечает активность в боте: last_bot_seen и статус «подписан»."""
+    tg = update.effective_user
+    if not tg or not tg.id:
+        return
+    db = await get_db()
+    try:
+        user_id = await resolve_user(db, update)
+        await db.execute(
+            "UPDATE users SET last_bot_seen = CURRENT_TIMESTAMP, bot_status = 'active' WHERE id = ?",
+            (user_id,),
+        )
+        await db.commit()
+    except Exception:
+        pass
+    finally:
+        await db.close()
 
 
 async def lang_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -636,6 +656,9 @@ def main():
         )
 
     app = builder.build()
+
+    # Присутствие: любой апдейт обновляет last_bot_seen и статус «подписан».
+    app.add_handler(TypeHandler(Update, on_any_update), group=-1)
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", help_cmd))

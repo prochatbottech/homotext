@@ -91,6 +91,19 @@ app.add_middleware(
 )
 
 
+async def touch_last_seen(db, user_id: str) -> None:
+    """Отметить заход в приложение (не чаще раза в 10 минут)."""
+    try:
+        await db.execute(
+            "UPDATE users SET last_seen = CURRENT_TIMESTAMP "
+            "WHERE id = ? AND (last_seen IS NULL OR last_seen < datetime('now','-10 minutes'))",
+            (user_id,),
+        )
+        await db.commit()
+    except Exception:
+        pass
+
+
 async def require_user_id(request: Request, db) -> str:
     """Требовать вход: очеловечивание доступно только зарегистрированным.
 
@@ -103,6 +116,7 @@ async def require_user_id(request: Request, db) -> str:
     user_id = await get_user_id_from_token(db, auth[7:].strip())
     if not user_id:
         raise HTTPException(status_code=401, detail="Сессия недействительна")
+    await touch_last_seen(db, user_id)
     return user_id
 
 
@@ -1362,6 +1376,8 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
         if not user_id:
             raise HTTPException(status_code=401, detail="Сессия недействительна")
 
+        await touch_last_seen(db, user_id)
+
         cursor = await db.execute(
             """SELECT status, tokens_balance, expires_at, payment_method_id,
                       (expires_at IS NOT NULL AND expires_at > datetime('now')) AS in_period
@@ -1539,6 +1555,7 @@ async def api_admin_users(authorization: str | None = Header(default=None)):
         rows = await db.execute("""
             SELECT u.id, u.email, u.username, u.first_name, u.telegram_id,
                    u.is_admin, u.referred_by, u.referral_code, u.created_at,
+                   u.bot_status, u.last_seen, u.last_bot_seen,
                    (SELECT COUNT(*) FROM users r WHERE r.referred_by = u.id) AS referrals_l1,
                    (SELECT COUNT(*) FROM users r2 WHERE r2.referred_by IN
                        (SELECT id FROM users WHERE referred_by = u.id)) AS referrals_l2,

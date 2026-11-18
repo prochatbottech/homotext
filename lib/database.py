@@ -111,6 +111,14 @@ async def init_db():
         await db.execute("ALTER TABLE users ADD COLUMN lang TEXT")
     if cols and "tone" not in cols:
         await db.execute("ALTER TABLE users ADD COLUMN tone TEXT")
+    # Присутствие: последний заход в приложение, последнее обращение к боту
+    # и известный статус подписки на бота ('active' | 'blocked').
+    if cols and "last_seen" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN last_seen TIMESTAMP")
+    if cols and "last_bot_seen" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN last_bot_seen TIMESTAMP")
+    if cols and "bot_status" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN bot_status TEXT")
 
     # Миграция: добавить payment_method_id в subscriptions (для автоплатежей).
     cursor = await db.execute("PRAGMA table_info(subscriptions)")
