@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { getPosts } from "@/lib/blog"
 import { SITE_URL, publicPath } from "@/lib/seo"
 import { DEFAULT_LOCALE, LOCALES } from "@/lib/i18n"
+import { COMPETITORS } from "@/lib/alternatives"
 
 export const dynamic = "force-static"
 
@@ -28,6 +29,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const path of LOCALIZED_PATHS) {
       entries.push({
         url: `${SITE_URL}${publicPath(locale, path)}`,
+        lastModified,
+      })
+    }
+    for (const c of COMPETITORS) {
+      entries.push({
+        url: `${SITE_URL}${publicPath(locale, `/alternatives/${c.slug}`)}`,
         lastModified,
       })
     }

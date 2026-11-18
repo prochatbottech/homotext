@@ -246,3 +246,10 @@ if __name__ == "__main__":
     finally:
         c.close()
     print("\nFRONTEND DEPLOY DONE")
+
+    if "--indexnow" in sys.argv:
+        print("IndexNow ping…")
+        subprocess.run(
+            [sys.executable, os.path.join(BASE, "scripts", "indexnow.py")],
+            cwd=BASE,
+        )

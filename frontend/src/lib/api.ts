@@ -88,7 +88,9 @@ export async function runTool(
 
   if (!res.ok) {
     const err = (await res.json()) as HumanizeError
-    throw new Error(err.detail || "Something went wrong")
+    const error = new Error(err.detail || "Something went wrong") as Error & { status?: number }
+    error.status = res.status
+    throw error
   }
 
   return res.json()
@@ -123,7 +125,9 @@ export async function humanizePreview(
 
   if (!res.ok) {
     const err = (await res.json()) as HumanizeError
-    throw new Error(err.detail || "Something went wrong")
+    const error = new Error(err.detail || "Something went wrong") as Error & { status?: number }
+    error.status = res.status
+    throw error
   }
 
   return res.json()
@@ -139,7 +143,9 @@ export async function revealPreview(previewId: string): Promise<HumanizeResponse
 
   if (!res.ok) {
     const err = (await res.json()) as HumanizeError
-    throw new Error(err.detail || "Something went wrong")
+    const error = new Error(err.detail || "Something went wrong") as Error & { status?: number }
+    error.status = res.status
+    throw error
   }
 
   return res.json()

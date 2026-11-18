@@ -14,6 +14,7 @@ import {
 import { getToken } from "@/lib/auth"
 import { trackEvent, GA_EVENT_HUMANIZE } from "@/lib/analytics"
 import Markdown from "@/components/Markdown"
+import LimitPaywall from "@/components/LimitPaywall"
 import { useI18n } from "@/components/LocaleProvider"
 import {
   BoldIcon,
@@ -87,7 +88,13 @@ type ToolResponse = HumanizeResponse & {
  * `placeholder` — подсказка для поля ввода humanize (кластерные страницы
  * подставляют свою).
  */
-export default function HumanizeDemo({ placeholder }: { placeholder?: string } = {}) {
+export default function HumanizeDemo({
+  placeholder,
+  source = "home",
+}: {
+  placeholder?: string
+  source?: string
+} = {}) {
   const { t, n, href } = useI18n()
   const [tool, setTool] = useState<ToolId>("humanize")
   const [input, setInput] = useState("")
@@ -109,6 +116,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
   // инструментам (и метка «На тарифе» у тех, у кого подписки нет).
   const [subActive, setSubActive] = useState(false)
   const [teaser, setTeaser] = useState(false)
+  const [paywallOpen, setPaywallOpen] = useState(false)
   const [pendingPreviewId, setPendingPreviewId] = useState<string | null>(null)
   const [changes, setChanges] = useState<ToolResponse["changes"]>(null)
   const [score, setScore] = useState<number | null>(null)
@@ -232,6 +240,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
     if (text.length < minLength) return
 
     trackEvent(GA_EVENT_HUMANIZE, { mode: authed ? "account" : "guest", tool })
+    trackEvent("demo_used", { mode: authed ? "account" : "guest", tool, source })
     setElapsed(0)
     setLoading(true)
     setError("")
@@ -283,6 +292,7 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
         setTeaser(true)
       }
     } catch (e) {
+      if ((e as { status?: number }).status === 402) setPaywallOpen(true)
       setError(e instanceof Error ? e.message : t("demo.error"))
     } finally {
       setLoading(false)
@@ -796,6 +806,8 @@ export default function HumanizeDemo({ placeholder }: { placeholder?: string } =
           </button>
         </div>
       )}
+
+      {paywallOpen && <LimitPaywall onClose={() => setPaywallOpen(false)} />}
     </div>
   )
 }

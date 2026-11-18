@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { fetchSubscriptionStatus, type SubscriptionStatus } from "@/lib/api"
 import { getToken } from "@/lib/auth"
+import { trackEvent } from "@/lib/analytics"
 import { useI18n, useLocaleRedirect } from "@/components/LocaleProvider"
 import { CheckIcon, SpinnerIcon } from "@/components/icons"
 
@@ -63,6 +64,7 @@ export default function PayPage() {
           try {
             sessionStorage.removeItem(PENDING_KEY)
           } catch {}
+          trackEvent("paywall_converted", { pack: p?.pack ?? "pro" })
           setPhase("done")
           return
         }
