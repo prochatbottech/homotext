@@ -102,7 +102,9 @@ export default function LimitPaywall({ onClose }: { onClose: () => void }) {
                 🚀 PRO — {money(pro.price)}/{t("pricing.period")}{" "}
                 <span className="font-mono text-xs text-clay-text">· {t("paywall.best")}</span>
               </span>
-              <span className="text-xs text-ink-soft">
+              <span className="text-xs text-ink-soft">✓ {t("paywall.allTools")}</span>
+              <span className="text-xs text-ink-soft">✓ {t("paywall.timeSaved")}</span>
+              <span className="text-xs text-muted">
                 {n(pro.tokens)} {t("paywall.tokens")}
               </span>
             </button>

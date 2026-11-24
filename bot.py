@@ -218,6 +218,15 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     db = await get_db()
     try:
         user_id = await resolve_user(db, update)
+        payload = context.args[0].strip().lower() if context.args else ""
+        if payload.startswith("src_"):
+            ref_source = payload[4:].strip()
+            if ref_source:
+                await db.execute(
+                    "UPDATE users SET ref_source = ? WHERE id = ? AND ref_source IS NULL",
+                    (ref_source, user_id),
+                )
+                await db.commit()
         lang = await stored_lang(db, user_id)
     finally:
         await db.close()

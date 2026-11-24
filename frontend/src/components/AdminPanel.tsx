@@ -29,6 +29,8 @@ type AdminUser = {
   last_seen: string | null
   /** Последнее обращение к боту (UTC). */
   last_bot_seen: string | null
+  /** Источник органической атрибуции (src_* из /start). */
+  ref_source: string | null
 }
 
 type Referral = {
@@ -216,6 +218,7 @@ export default function AdminPanel() {
                         ? `приглашён: ${u.referred_by_email}`
                         : "органический"}
                       {u.referral_code ? ` · ref: ${u.referral_code}` : ""}
+                      {u.ref_source ? ` · src: ${u.ref_source}` : ""}
                     </div>
                   </button>
                 </td>

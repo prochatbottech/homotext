@@ -929,3 +929,11 @@ export const COMPETITORS: Competitor[] = [
 export function getCompetitor(slug: string): Competitor | undefined {
   return COMPETITORS.find((c) => c.slug === slug)
 }
+
+/** Слаги сравнений для футера: базовый набор + для ru — RU-специфичные. */
+export function footerAlternativeSlugs(locale: Locale): string[] {
+  const base = ["quillbot", "stealthwriter", "wordai"]
+  return locale === "ru"
+    ? [...base, "killer-antiplagiat", "retext-ai"]
+    : base
+}

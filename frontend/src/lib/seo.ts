@@ -109,7 +109,7 @@ export function homeJsonLd(locale: Locale) {
         name: "HomoText",
         url,
         applicationCategory: "BusinessApplication",
-        operatingSystem: "Web, Chrome, Yandex Browser",
+        operatingSystem: t(locale, "seo.operatingSystem"),
         description: t(locale, "meta.description"),
         inLanguage: locale,
         isAccessibleForFree: true,

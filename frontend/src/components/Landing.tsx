@@ -6,6 +6,7 @@ import HumanizeDemo from "@/components/HumanizeDemo"
 import Pricing from "@/components/Pricing"
 import { Branded, useI18n } from "@/components/LocaleProvider"
 import { proPack } from "@/lib/pricing"
+import { getCompetitor, footerAlternativeSlugs } from "@/lib/alternatives"
 
 /**
  * Лендинг вынесен в компонент, чтобы его рендерили обе ветки маршрутов:
@@ -74,7 +75,7 @@ export default function Landing() {
       <footer className="mt-auto py-6 sm:py-8 px-4 text-center text-[11px] sm:text-xs text-muted leading-relaxed">
         <span className="block sm:inline">HomoText</span>
         <span className="hidden sm:inline"> &middot; </span>
-        <span className="block sm:inline">DeepSeek V4 Pro</span>
+        <span className="block sm:inline">{t("footer.engine")}</span>
         <div className="mt-3 flex items-center justify-center gap-4 flex-wrap">
           <a
             href={href("/students")}
@@ -135,6 +136,27 @@ export default function Landing() {
           >
             {t("blog.title")}
           </a>
+        </div>
+
+        <div className="mt-3 flex items-center justify-center gap-x-4 gap-y-2 flex-wrap">
+          <a
+            href={href("/alternatives")}
+            className="font-semibold hover:text-ink transition-colors"
+          >
+            {t("alternatives.title")}
+          </a>
+          {footerAlternativeSlugs(locale).map((slug) => {
+            const c = getCompetitor(slug)
+            return c ? (
+              <a
+                key={slug}
+                href={href(`/alternatives/${slug}`)}
+                className="hover:text-ink transition-colors"
+              >
+                {c.name}
+              </a>
+            ) : null
+          })}
         </div>
       </footer>
     </div>

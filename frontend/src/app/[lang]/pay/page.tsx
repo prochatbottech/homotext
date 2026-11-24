@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 import { fetchSubscriptionStatus, type SubscriptionStatus } from "@/lib/api"
 import { getToken } from "@/lib/auth"
 import { trackEvent } from "@/lib/analytics"
-import { useI18n, useLocaleRedirect } from "@/components/LocaleProvider"
+import { currencyFor, useI18n, useLocaleRedirect } from "@/components/LocaleProvider"
 import { CheckIcon, SpinnerIcon } from "@/components/icons"
 
 const PENDING_KEY = "homotext_pending_payment"
@@ -32,7 +32,7 @@ function readPending(): Pending | null {
 }
 
 export default function PayPage() {
-  const { t, n, href } = useI18n()
+  const { t, n, href, locale } = useI18n()
   useLocaleRedirect()
   const [phase, setPhase] = useState<Phase>("waiting")
   const [pending, setPending] = useState<Pending | null>(null)
@@ -64,7 +64,11 @@ export default function PayPage() {
           try {
             sessionStorage.removeItem(PENDING_KEY)
           } catch {}
-          trackEvent("paywall_converted", { pack: p?.pack ?? "pro" })
+          trackEvent("paywall_converted", {
+            pack: p?.pack ?? "pro",
+            locale,
+            currency: currencyFor(locale),
+          })
           setPhase("done")
           return
         }

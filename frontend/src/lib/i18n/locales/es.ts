@@ -58,7 +58,7 @@ const es: Dictionary = {
     "Un token es la unidad de volumen con la que se factura. En promedio, cerca de 1 token por carácter: un texto de 3000 caracteres son unos 3000 tokens. Así, 100 000 tokens equivalen a unas 30 pasadas.",
   "faq.5.q": "¿En qué idiomas funciona HomoText?",
   "faq.5.a":
-    "La interfaz y el procesamiento están disponibles en ruso, inglés, español y portugués. Puedes usar el navegador (Chrome y Yandex Browser) y el bot de Telegram @homotext_ai_bot, con el mismo saldo de tokens.",
+    "La interfaz y el procesamiento están disponibles en ruso, inglés, español y portugués. Puedes usar el navegador (Chrome, Edge, Brave) y el bot de Telegram @homotext_ai_bot, con el mismo saldo de tokens.",
 
   // ─── Pie de página ──────────────────────────────────────────────────────
   "footer.partners": "Socios",
@@ -164,6 +164,13 @@ const es: Dictionary = {
   "paywall.best": "Más rentable",
   "paywall.tokens": "tokens",
   "paywall.note": "Pago con tarjeta o SBP",
+  "paywall.allTools": "Las 7 herramientas del estudio",
+  "paywall.timeSaved": "Ahorra más de 15 horas de edición manual al mes",
+  "footer.engine": "Motor de sintaxis anti-patrones",
+  "footer.alternatives": "Alternativas",
+  "alternatives.title": "HomoText frente a la competencia",
+  "alternatives.subtitle": "Comparativas honestas de herramientas de humanización de IA: elige la que encaje en tu flujo de trabajo.",
+  "seo.operatingSystem": "Web, Chrome, Edge, Brave",
   "pricing.pack.pro": "Suscripción Pro",
   "pricing.pack.month": "Acceso mensual",
   "pricing.pack.s": "Paquete S",
@@ -174,9 +181,9 @@ const es: Dictionary = {
   "pricing.tokenExplainer":
     "Un token es la unidad de volumen por la que facturamos. Se cobra tanto el texto original como el resultado: 3000 caracteres ≈ 3000 tokens. Así que {n} tokens son unas 30 pasadas sobre un texto de 3000 caracteres.",
   "pricing.feature1": "{n} tokens/mes — los no usados se acumulan",
-  "pricing.feature2": "Procesado con DeepSeek V4 Pro",
+  "pricing.feature2": "Motor de sintaxis anti-patrones (elimina clichés de IA y el ritmo robótico)",
   "pricing.feature3":
-    "Extensión de navegador (Chrome y Yandex Browser) — cuenta compartida con el sitio",
+    "Extensión de Chrome (funciona en Chrome, Edge, Brave) — cuenta compartida con el sitio",
   "pricing.feature4": "Bot de Telegram @homotext_ai_bot — el mismo saldo de tokens",
   "pricing.feature5": "Cancela cuando quieras",
   "pricing.subscribe": "Suscribirse — {price}/{period}",

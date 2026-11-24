@@ -1556,6 +1556,7 @@ async def api_admin_users(authorization: str | None = Header(default=None)):
             SELECT u.id, u.email, u.username, u.first_name, u.telegram_id,
                    u.is_admin, u.referred_by, u.referral_code, u.created_at,
                    u.bot_status, u.last_seen, u.last_bot_seen,
+                   u.ref_source,
                    (SELECT COUNT(*) FROM users r WHERE r.referred_by = u.id) AS referrals_l1,
                    (SELECT COUNT(*) FROM users r2 WHERE r2.referred_by IN
                        (SELECT id FROM users WHERE referred_by = u.id)) AS referrals_l2,

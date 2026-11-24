@@ -119,6 +119,8 @@ async def init_db():
         await db.execute("ALTER TABLE users ADD COLUMN last_bot_seen TIMESTAMP")
     if cols and "bot_status" not in cols:
         await db.execute("ALTER TABLE users ADD COLUMN bot_status TEXT")
+    if cols and "ref_source" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN ref_source TEXT")
 
     # Миграция: добавить payment_method_id в subscriptions (для автоплатежей).
     cursor = await db.execute("PRAGMA table_info(subscriptions)")

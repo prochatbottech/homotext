@@ -19,6 +19,7 @@ const LOCALIZED_PATHS = [
   "/chatgpt-bypass",
   "/support",
   "/blog",
+  "/alternatives",
 ]
 
 export default function sitemap(): MetadataRoute.Sitemap {

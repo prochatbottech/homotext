@@ -58,7 +58,7 @@ const en: Dictionary = {
     "A token is the unit of text volume used for billing. On average, about 1 token per character: a 3,000-character text costs roughly 3,000 tokens. So 100,000 tokens is about 30 runs.",
   "faq.5.q": "Which languages does HomoText support?",
   "faq.5.a":
-    "The interface and processing are available in Russian, English, Spanish and Portuguese. You can work in the browser (Chrome and Yandex Browser) and in the Telegram bot @homotext_ai_bot — with a shared token balance.",
+    "The interface and processing are available in Russian, English, Spanish and Portuguese. You can work in the browser (Chrome, Edge, Brave) and in the Telegram bot @homotext_ai_bot — with a shared token balance.",
 
   // ─── Footer ─────────────────────────────────────────────────────────────
   "footer.partners": "Partners",
@@ -164,6 +164,13 @@ const en: Dictionary = {
   "paywall.best": "Best value",
   "paywall.tokens": "tokens",
   "paywall.note": "Pay by card or SBP",
+  "paywall.allTools": "All 7 studio tools",
+  "paywall.timeSaved": "Saves 15+ hours of manual editing per month",
+  "footer.engine": "Anti-pattern syntax engine",
+  "footer.alternatives": "Alternatives",
+  "alternatives.title": "HomoText vs competitors",
+  "alternatives.subtitle": "Honest comparisons of AI humanizer tools: pick the one that fits your workflow.",
+  "seo.operatingSystem": "Web, Chrome, Edge, Brave",
   "pricing.pack.pro": "Pro subscription",
   "pricing.pack.month": "Monthly access",
   "pricing.pack.s": "Top-up S",
@@ -174,9 +181,9 @@ const en: Dictionary = {
   "pricing.tokenExplainer":
     "A token is the unit of text volume we bill by. Both the source text and the result are charged: 3,000 characters ≈ 3,000 tokens. So {n} tokens is about 30 runs on a 3,000-character text.",
   "pricing.feature1": "{n} tokens/month — unused tokens carry over",
-  "pricing.feature2": "Powered by DeepSeek V4 Pro",
+  "pricing.feature2": "Anti-pattern syntax engine (removes AI clichés & robotic rhythm)",
   "pricing.feature3":
-    "Browser extension (Chrome and Yandex Browser) — shared account with the site",
+    "Chrome extension (works in Chrome, Edge, Brave) — shared account with the site",
   "pricing.feature4": "Telegram bot @homotext_ai_bot — same token balance",
   "pricing.feature5": "Cancel any time",
   "pricing.subscribe": "Subscribe — {price}/{period}",
