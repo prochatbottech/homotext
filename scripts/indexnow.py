@@ -39,6 +39,10 @@ def build_urls() -> list[str]:
         urls.append(f"https://{HOST}/alternatives/{slug}")
         for lang in ("en", "es", "pt"):
             urls.append(f"https://{HOST}/{lang}/alternatives/{slug}")
+    # Индексная страница хаба — тоже отправляем.
+    urls.append(f"https://{HOST}/alternatives")
+    for lang in ("en", "es", "pt"):
+        urls.append(f"https://{HOST}/{lang}/alternatives")
     return urls
 
 

@@ -106,7 +106,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "How much does HomoText cost?",
-            answer: "5 free attempts at sign-up. Then PRO at 490 ₽/month (100 000 tokens) or one-off token packs.",
+            answer: "5 free attempts at sign-up. Then PRO at $9/month (100 000 tokens) or one-off token packs.",
           },
           {
             question: "Is there an extension?",
@@ -142,7 +142,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "¿Cuánto cuesta HomoText?",
-            answer: "5 intentos gratis al registrarse. Luego PRO por 490 ₽/mes (100 000 tokens) o paquetes de tokens.",
+            answer: "5 intentos gratis al registrarse. Luego PRO por $9/mes (100 000 tokens) o paquetes de tokens.",
           },
           {
             question: "¿Tiene extensión?",
@@ -178,7 +178,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "Quanto custa o HomoText?",
-            answer: "5 tentativas grátis no cadastro. Depois PRO por 490 ₽/mês (100 000 tokens) ou pacotes de tokens.",
+            answer: "5 tentativas grátis no cadastro. Depois PRO por $9/mês (100 000 tokens) ou pacotes de tokens.",
           },
           {
             question: "Tem extensão?",
@@ -262,7 +262,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "How many free attempts?",
-            answer: "5 free humanization attempts at sign-up. Then PRO at 490 ₽/month or token packs.",
+            answer: "5 free humanization attempts at sign-up. Then PRO at $9/month or token packs.",
           },
         ],
       },
@@ -298,7 +298,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "¿Cuántos intentos gratis?",
-            answer: "5 intentos gratis de humanización al registrarse. Luego PRO por 490 ₽/mes o paquetes de tokens.",
+            answer: "5 intentos gratis de humanización al registrarse. Luego PRO por $9/mes o paquetes de tokens.",
           },
         ],
       },
@@ -334,7 +334,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "Quantas tentativas grátis?",
-            answer: "5 tentativas grátis de humanização no cadastro. Depois PRO por 490 ₽/mês ou pacotes de tokens.",
+            answer: "5 tentativas grátis de humanização no cadastro. Depois PRO por $9/mês ou pacotes de tokens.",
           },
         ],
       },
@@ -410,7 +410,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "How much does it cost?",
-            answer: "5 free attempts at sign-up, then PRO at 490 ₽/month or token packs.",
+            answer: "5 free attempts at sign-up, then PRO at $9/month or token packs.",
           },
         ],
       },
@@ -445,7 +445,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "¿Cuánto cuesta?",
-            answer: "5 intentos gratis al registrarse, luego PRO por 490 ₽/mes o paquetes de tokens.",
+            answer: "5 intentos gratis al registrarse, luego PRO por $9/mes o paquetes de tokens.",
           },
         ],
       },
@@ -480,7 +480,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "Quanto custa?",
-            answer: "5 tentativas grátis no cadastro, depois PRO por 490 ₽/mês ou pacotes de tokens.",
+            answer: "5 tentativas grátis no cadastro, depois PRO por $9/mês ou pacotes de tokens.",
           },
         ],
       },
@@ -531,18 +531,18 @@ export const COMPETITORS: Competitor[] = [
           "To fool detectors, those services deliberately corrupt text with typos. HomoText makes text alive without orthographic mess.",
         metaTitle: "HomoText vs StealthWriter: text without typos (2026)",
         metaDescription:
-          "A StealthWriter and WriteHuman alternative: living text without deliberate errors, payable in rubles.",
+          "A StealthWriter and WriteHuman alternative: living text without deliberate errors, payable in USD.",
         cta: "Try free",
         jtbdHeading: "Fooling a detector ≠ writing well",
         jtbdText: [
           "Hard-bypass services (StealthWriter, WriteHuman) deliberately inject grammar errors to drop the AI score to 0%. The result is unreadable text you'd be ashamed to send.",
-          "HomoText puts readability first: it removes clichés and breaks rhythm without turning text into mush. And it's payable in rubles — no foreign card needed.",
+          "HomoText puts readability first: it removes clichés and breaks rhythm without turning text into mush. And it's payable in USD — no foreign card needed.",
         ],
         demoPlaceholder: "Paste text that bypass services have mangled…",
         killbox: [
           { feature: "Readability", homotext: "High, no errors", competitor: "Deliberate typos" },
-          { feature: "Payment from RU", homotext: "Card / SBP, rubles", competitor: "Foreign card" },
-          { feature: "PRO", homotext: "490 ₽/month", competitor: "$12–20/month" },
+          { feature: "Payment from RU", homotext: "Card / SBP, USD", competitor: "Foreign card" },
+          { feature: "PRO", homotext: "$9/month", competitor: "$12–20/month" },
           { feature: "Extension", homotext: "Chrome (browser)", competitor: "Web" },
         ],
         faq: [
@@ -552,11 +552,11 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "How do I pay from Russia?",
-            answer: "Card or SBP payment in rubles — no foreign card required.",
+            answer: "Card or SBP payment in USD — no foreign card required.",
           },
           {
             question: "How much does it cost?",
-            answer: "5 free attempts at sign-up, then PRO at 490 ₽/month or token packs.",
+            answer: "5 free attempts at sign-up, then PRO at $9/month or token packs.",
           },
         ],
       },
@@ -566,18 +566,18 @@ export const COMPETITORS: Competitor[] = [
           "Para engañar a los detectores, esos servicios corrompen el texto con erratas. HomoText da texto vivo sin basura ortográfica.",
         metaTitle: "HomoText vs StealthWriter: texto sin erratas (2026)",
         metaDescription:
-          "Una alternativa a StealthWriter y WriteHuman: texto vivo sin errores deliberados, pagable en rublos.",
+          "Una alternativa a StealthWriter y WriteHuman: texto vivo sin errores deliberados, pagable en USD.",
         cta: "Probar gratis",
         jtbdHeading: "Engañar a un detector ≠ escribir bien",
         jtbdText: [
           "Los servicios de evasión dura (StealthWriter, WriteHuman) inyectan errores gramaticales a propósito para bajar la puntuación de IA a 0%. El resultado es texto ilegible.",
-          "HomoText prioriza la legibilidad: elimina clichés y rompe el ritmo sin convertir el texto en papilla. Y se paga en rublos, sin tarjeta extranjera.",
+          "HomoText prioriza la legibilidad: elimina clichés y rompe el ritmo sin convertir el texto en papilla. Y se paga en USD, sin tarjeta extranjera.",
         ],
         demoPlaceholder: "Pega el texto que los servicios de evasión han destrozado…",
         killbox: [
           { feature: "Legibilidad", homotext: "Alta, sin errores", competitor: "Erratas deliberadas" },
-          { feature: "Pago desde RU", homotext: "Tarjeta / SBP, rublos", competitor: "Tarjeta extranjera" },
-          { feature: "PRO", homotext: "490 ₽/mes", competitor: "$12–20/mes" },
+          { feature: "Pago desde RU", homotext: "Tarjeta / SBP, USD", competitor: "Tarjeta extranjera" },
+          { feature: "PRO", homotext: "$9/mes", competitor: "$12–20/mes" },
           { feature: "Extensión", homotext: "Chrome (navegador)", competitor: "Web" },
         ],
         faq: [
@@ -587,11 +587,11 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "¿Cómo pago desde Rusia?",
-            answer: "Pago con tarjeta o SBP en rublos, sin tarjeta extranjera.",
+            answer: "Pago con tarjeta o SBP en USD, sin tarjeta extranjera.",
           },
           {
             question: "¿Cuánto cuesta?",
-            answer: "5 intentos gratis al registrarse, luego PRO por 490 ₽/mes o paquetes de tokens.",
+            answer: "5 intentos gratis al registrarse, luego PRO por $9/mes o paquetes de tokens.",
           },
         ],
       },
@@ -601,18 +601,18 @@ export const COMPETITORS: Competitor[] = [
           "Para enganar detectores, esses serviços corrompem o texto com erros. O HomoText dá texto vivo sem lixo ortográfico.",
         metaTitle: "HomoText vs StealthWriter: texto sem erros (2026)",
         metaDescription:
-          "Uma alternativa ao StealthWriter e WriteHuman: texto vivo sem erros deliberados, pagável em rublos.",
+          "Uma alternativa ao StealthWriter e WriteHuman: texto vivo sem erros deliberados, pagável em USD.",
         cta: "Testar grátis",
         jtbdHeading: "Enganar um detector ≠ escrever bem",
         jtbdText: [
           "Serviços de evasão dura (StealthWriter, WriteHuman) injetam erros gramaticais de propósito para zerar a pontuação de IA. O resultado é texto ilegível.",
-          "O HomoText prioriza a legibilidade: remove clichês e quebra o ritmo sem virar papinha. E se paga em rublos, sem cartão estrangeiro.",
+          "O HomoText prioriza a legibilidade: remove clichês e quebra o ritmo sem virar papinha. E se paga em USD, sem cartão estrangeiro.",
         ],
         demoPlaceholder: "Cole o texto que os serviços de evasão estragaram…",
         killbox: [
           { feature: "Legibilidade", homotext: "Alta, sem erros", competitor: "Erros deliberados" },
-          { feature: "Pagamento da Rússia", homotext: "Cartão / SBP, rublos", competitor: "Cartão estrangeiro" },
-          { feature: "PRO", homotext: "490 ₽/mês", competitor: "$12–20/mês" },
+          { feature: "Pagamento da Rússia", homotext: "Cartão / SBP, USD", competitor: "Cartão estrangeiro" },
+          { feature: "PRO", homotext: "$9/mês", competitor: "$12–20/mês" },
           { feature: "Extensão", homotext: "Chrome (navegador)", competitor: "Web" },
         ],
         faq: [
@@ -622,11 +622,11 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "Como pago da Rússia?",
-            answer: "Pagamento por cartão ou SBP em rublos, sem cartão estrangeiro.",
+            answer: "Pagamento por cartão ou SBP em USD, sem cartão estrangeiro.",
           },
           {
             question: "Quanto custa?",
-            answer: "5 tentativas grátis no cadastro, depois PRO por 490 ₽/mês ou pacotes de tokens.",
+            answer: "5 tentativas grátis no cadastro, depois PRO por $9/mês ou pacotes de tokens.",
           },
         ],
       },
@@ -689,7 +689,7 @@ export const COMPETITORS: Competitor[] = [
           { feature: "Stability", homotext: "Deterministic engine", competitor: "Different result every time" },
           { feature: "Time", homotext: "One click", competitor: "Mega-prompts + manual edits" },
           { feature: "Extension", homotext: "Chrome (browser)", competitor: "—" },
-          { feature: "Price", homotext: "5 free + 490 ₽/month", competitor: "Depends on LLM plan" },
+          { feature: "Price", homotext: "5 free + $9/month", competitor: "Depends on LLM plan" },
         ],
         faq: [
           {
@@ -702,7 +702,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "How much does it cost?",
-            answer: "5 free attempts at sign-up, then PRO at 490 ₽/month or token packs.",
+            answer: "5 free attempts at sign-up, then PRO at $9/month or token packs.",
           },
         ],
       },
@@ -724,7 +724,7 @@ export const COMPETITORS: Competitor[] = [
           { feature: "Estabilidad", homotext: "Motor determinista", competitor: "Resultado distinto cada vez" },
           { feature: "Tiempo", homotext: "Un clic", competitor: "Mega-prompts + edición manual" },
           { feature: "Extensión", homotext: "Chrome (navegador)", competitor: "—" },
-          { feature: "Precio", homotext: "5 gratis + 490 ₽/mes", competitor: "Según el plan de la LLM" },
+          { feature: "Precio", homotext: "5 gratis + $9/mes", competitor: "Según el plan de la LLM" },
         ],
         faq: [
           {
@@ -737,7 +737,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "¿Cuánto cuesta?",
-            answer: "5 intentos gratis al registrarse, luego PRO por 490 ₽/mes o paquetes de tokens.",
+            answer: "5 intentos gratis al registrarse, luego PRO por $9/mes o paquetes de tokens.",
           },
         ],
       },
@@ -759,7 +759,7 @@ export const COMPETITORS: Competitor[] = [
           { feature: "Estabilidade", homotext: "Motor determinista", competitor: "Resultado diferente a cada vez" },
           { feature: "Tempo", homotext: "Um clique", competitor: "Mega-prompts + edição manual" },
           { feature: "Extensão", homotext: "Chrome (navegador)", competitor: "—" },
-          { feature: "Preço", homotext: "5 grátis + 490 ₽/mês", competitor: "Depende do plano da LLM" },
+          { feature: "Preço", homotext: "5 grátis + $9/mês", competitor: "Depende do plano da LLM" },
         ],
         faq: [
           {
@@ -772,7 +772,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "Quanto custa?",
-            answer: "5 tentativas grátis no cadastro, depois PRO por 490 ₽/mês ou pacotes de tokens.",
+            answer: "5 tentativas grátis no cadastro, depois PRO por $9/mês ou pacotes de tokens.",
           },
         ],
       },
@@ -823,16 +823,16 @@ export const COMPETITORS: Competitor[] = [
           "WordAI is an expensive text spinner. HomoText is honest editing with micro-payments and a free tier.",
         metaTitle: "HomoText vs WordAI: affordable editing (2026)",
         metaDescription:
-          "A cheaper WordAI alternative: 5 free attempts, PRO at 490 ₽/month and token packs from 290 ₽.",
+          "A cheaper WordAI alternative: 5 free attempts, PRO at $9/month and token packs from $5.",
         cta: "Try free",
         jtbdHeading: "Spinning is not editing",
         jtbdText: [
           "WordAI is built on spinning — rotating synonym lists. The text stays artificial, and the subscription costs about $50 a month.",
-          "HomoText rewrites syntax and rhythm, with freelancer economics: 5 free attempts, PRO at 490 ₽/month and token packs.",
+          "HomoText rewrites syntax and rhythm, with freelancer economics: 5 free attempts, PRO at $9/month and token packs.",
         ],
         demoPlaceholder: "Paste text that WordAI has spun…",
         killbox: [
-          { feature: "Price", homotext: "490 ₽/month + packs from 290 ₽", competitor: "≈$50/month" },
+          { feature: "Price", homotext: "$9/month + packs from $5", competitor: "≈$50/month" },
           { feature: "Mechanism", homotext: "Syntax and rhythm", competitor: "Synonym spinning" },
           { feature: "Free tier", homotext: "5 attempts at sign-up", competitor: "None" },
           { feature: "Extension", homotext: "Chrome (browser)", competitor: "—" },
@@ -844,7 +844,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "Is there a free plan?",
-            answer: "Yes, 5 free attempts at sign-up. Then PRO at 490 ₽/month or token packs.",
+            answer: "Yes, 5 free attempts at sign-up. Then PRO at $9/month or token packs.",
           },
           {
             question: "Is there an extension?",
@@ -858,16 +858,16 @@ export const COMPETITORS: Competitor[] = [
           "WordAI es un costoso spinner de texto. HomoText es edición honesta con micro-pagos y nivel gratuito.",
         metaTitle: "HomoText vs WordAI: edición asequible (2026)",
         metaDescription:
-          "Una alternativa a WordAI más barata: 5 intentos gratis, PRO por 490 ₽/mes y paquetes de tokens desde 290 ₽.",
+          "Una alternativa a WordAI más barata: 5 intentos gratis, PRO por $9/mes y paquetes de tokens desde $5.",
         cta: "Probar gratis",
         jtbdHeading: "El spinning no es edición",
         jtbdText: [
           "WordAI se basa en spinning: rotar listas de sinónimos. El texto sigue siendo artificial y la suscripción cuesta unos $50 al mes.",
-          "HomoText reescribe sintaxis y ritmo, con economía de freelancer: 5 intentos gratis, PRO por 490 ₽/mes y paquetes de tokens.",
+          "HomoText reescribe sintaxis y ritmo, con economía de freelancer: 5 intentos gratis, PRO por $9/mes y paquetes de tokens.",
         ],
         demoPlaceholder: "Pega el texto que WordAI ha “spineado”…",
         killbox: [
-          { feature: "Precio", homotext: "490 ₽/mes + paquetes desde 290 ₽", competitor: "≈$50/mes" },
+          { feature: "Precio", homotext: "$9/mes + paquetes desde $5", competitor: "≈$50/mes" },
           { feature: "Mecanismo", homotext: "Sintaxis y ritmo", competitor: "Spinning de sinónimos" },
           { feature: "Nivel gratuito", homotext: "5 intentos al registrarse", competitor: "Ninguno" },
           { feature: "Extensión", homotext: "Chrome (navegador)", competitor: "—" },
@@ -879,7 +879,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "¿Hay plan gratuito?",
-            answer: "Sí, 5 intentos gratis al registrarse. Luego PRO por 490 ₽/mes o paquetes de tokens.",
+            answer: "Sí, 5 intentos gratis al registrarse. Luego PRO por $9/mes o paquetes de tokens.",
           },
           {
             question: "¿Tiene extensión?",
@@ -893,16 +893,16 @@ export const COMPETITORS: Competitor[] = [
           "O WordAI é um spinner de texto caro. O HomoText é edição honesta com micro-pagamentos e nível gratuito.",
         metaTitle: "HomoText vs WordAI: edição acessível (2026)",
         metaDescription:
-          "Uma alternativa ao WordAI mais barata: 5 tentativas grátis, PRO por 490 ₽/mês e pacotes de tokens desde 290 ₽.",
+          "Uma alternativa ao WordAI mais barata: 5 tentativas grátis, PRO por $9/mês e pacotes de tokens desde $5.",
         cta: "Testar grátis",
         jtbdHeading: "Spinning não é edição",
         jtbdText: [
           "O WordAI se baseia em spinning: girar listas de sinônimos. O texto continua artificial e a assinatura custa cerca de $50 por mês.",
-          "O HomoText reescreve sintaxe e ritmo, com economia de freelancer: 5 tentativas grátis, PRO por 490 ₽/mês e pacotes de tokens.",
+          "O HomoText reescreve sintaxe e ritmo, com economia de freelancer: 5 tentativas grátis, PRO por $9/mês e pacotes de tokens.",
         ],
         demoPlaceholder: "Cole o texto que o WordAI “spinnou”…",
         killbox: [
-          { feature: "Preço", homotext: "490 ₽/mês + pacotes desde 290 ₽", competitor: "≈$50/mês" },
+          { feature: "Preço", homotext: "$9/mês + pacotes desde $5", competitor: "≈$50/mês" },
           { feature: "Mecanismo", homotext: "Sintaxe e ritmo", competitor: "Spinning de sinônimos" },
           { feature: "Nível gratuito", homotext: "5 tentativas no cadastro", competitor: "Nenhum" },
           { feature: "Extensão", homotext: "Chrome (navegador)", competitor: "—" },
@@ -914,7 +914,7 @@ export const COMPETITORS: Competitor[] = [
           },
           {
             question: "Existe plano gratuito?",
-            answer: "Sim, 5 tentativas grátis no cadastro. Depois PRO por 490 ₽/mês ou pacotes de tokens.",
+            answer: "Sim, 5 tentativas grátis no cadastro. Depois PRO por $9/mês ou pacotes de tokens.",
           },
           {
             question: "Tem extensão?",
