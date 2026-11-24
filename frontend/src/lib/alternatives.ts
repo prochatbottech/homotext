@@ -78,12 +78,12 @@ export const COMPETITORS: Competitor[] = [
         ],
       },
       en: {
-        h1: "HomoText — a QuillBot alternative for Russian",
+        h1: "HomoText — a QuillBot alternative for natural text",
         subtitle:
-          "QuillBot paraphrases English well, but on Russian it works like a synonymizer. HomoText rewrites the syntax and breaks the machine rhythm — the text becomes alive.",
-        metaTitle: "HomoText vs QuillBot: the best Russian alternative (2026)",
+          "QuillBot mostly swaps words for synonyms, so the machine rhythm stays. HomoText rewrites the syntax and breaks the machine rhythm — the text becomes alive.",
+        metaTitle: "HomoText vs QuillBot: natural rhythm, no AI clichés (2026)",
         metaDescription:
-          "Looking for a QuillBot alternative for Russian? HomoText breaks the robot rhythm and removes AI clichés instead of just swapping synonyms. Chrome extension included.",
+          "Looking for a QuillBot alternative? HomoText breaks the robot rhythm, favors active voice and removes AI clichés instead of just swapping synonyms. Chrome extension included.",
         cta: "Try free",
         jtbdHeading: "Synonyms don't fix “plastic” text",
         jtbdText: [
@@ -93,16 +93,16 @@ export const COMPETITORS: Competitor[] = [
         demoPlaceholder: "Paste text that QuillBot paraphrased too mechanically…",
         killbox: [
           { feature: "Mechanism", homotext: "Rewrites syntax, breaks rhythm", competitor: "Swaps words for synonyms" },
-          { feature: "Russian language", homotext: "Native (infostyle)", competitor: "Basic, English-centric" },
+          { feature: "Natural rhythm", homotext: "Breaks machine-even cadence, favors active voice", competitor: "Swaps words for synonyms" },
           { feature: "AI clichés", homotext: "Removes automatically", competitor: "Keeps ChatGPT structure" },
           { feature: "Extension", homotext: "Chrome (browser)", competitor: "Chrome" },
           { feature: "PRO", homotext: "100 000 tokens/month + packs", competitor: "USD subscription" },
         ],
         faq: [
           {
-            question: "How is HomoText better than QuillBot for Russian?",
+            question: "How is HomoText better than QuillBot?",
             answer:
-              "HomoText is trained on Russian infostyle: it removes clichés and turns passive voice into active. QuillBot just looks up synonyms.",
+              "HomoText rebuilds a natural rhythm, favors active voice and removes AI clichés. QuillBot mostly swaps synonyms.",
           },
           {
             question: "How much does HomoText cost?",
@@ -115,12 +115,12 @@ export const COMPETITORS: Competitor[] = [
         ],
       },
       es: {
-        h1: "HomoText — alternativa a QuillBot para el ruso",
+        h1: "HomoText — alternativa a QuillBot para un texto natural",
         subtitle:
-          "QuillBot parafrasea bien el inglés, pero en ruso funciona como un sinonimizador. HomoText reescribe la sintaxis y rompe el ritmo mecánico: el texto cobra vida.",
-        metaTitle: "HomoText vs QuillBot: la mejor alternativa en ruso (2026)",
+          "QuillBot sobre todo cambia palabras por sinónimos, así que el ritmo mecánico se queda. HomoText reescribe la sintaxis y rompe el ritmo mecánico: el texto cobra vida.",
+        metaTitle: "HomoText vs QuillBot: ritmo natural, sin clichés de IA (2026)",
         metaDescription:
-          "¿Buscas una alternativa a QuillBot en ruso? HomoText rompe el ritmo robótico y elimina clichés de IA en vez de solo cambiar sinónimos. Extensión para Chrome.",
+          "¿Buscas una alternativa a QuillBot? HomoText rompe el ritmo robótico, favorece la voz activa y elimina clichés de IA en vez de solo cambiar sinónimos. Extensión para Chrome.",
         cta: "Probar gratis",
         jtbdHeading: "Los sinónimos no arreglan el texto “plástico”",
         jtbdText: [
@@ -130,15 +130,15 @@ export const COMPETITORS: Competitor[] = [
         demoPlaceholder: "Pega el texto que QuillBot parafraseó demasiado mecánico…",
         killbox: [
           { feature: "Mecanismo", homotext: "Reescribe sintaxis, rompe el ritmo", competitor: "Cambia palabras por sinónimos" },
-          { feature: "Idioma ruso", homotext: "Nativo (infoestilo)", competitor: "Básico, centrado en inglés" },
+          { feature: "Ritmo natural", homotext: "Rompe la cadencia mecánica y favorece la voz activa", competitor: "Cambia palabras por sinónimos" },
           { feature: "Clichés de IA", homotext: "Elimina automáticamente", competitor: "Mantiene la estructura de ChatGPT" },
           { feature: "Extensión", homotext: "Chrome (navegador)", competitor: "Chrome" },
           { feature: "PRO", homotext: "100 000 tokens/mes + paquetes", competitor: "Suscripción en $" },
         ],
         faq: [
           {
-            question: "¿Por qué HomoText es mejor que QuillBot en ruso?",
-            answer: "HomoText está entrenado en infoestilo ruso: elimina clichés y convierte la voz pasiva en activa. QuillBot solo busca sinónimos.",
+            question: "¿Por qué HomoText es mejor que QuillBot?",
+            answer: "HomoText reconstruye un ritmo natural, favorece la voz activa y elimina clichés de IA. QuillBot sobre todo busca sinónimos.",
           },
           {
             question: "¿Cuánto cuesta HomoText?",
@@ -151,12 +151,12 @@ export const COMPETITORS: Competitor[] = [
         ],
       },
       pt: {
-        h1: "HomoText — alternativa ao QuillBot para o russo",
+        h1: "HomoText — alternativa ao QuillBot para um texto natural",
         subtitle:
-          "O QuillBot parafraseia bem em inglês, mas em russo funciona como um sinonimizador. O HomoText reescreve a sintaxe e quebra o ritmo mecânico: o texto ganha vida.",
-        metaTitle: "HomoText vs QuillBot: a melhor alternativa em russo (2026)",
+          "O QuillBot principalmente troca palavras por sinônimos, então o ritmo mecânico fica. O HomoText reescreve a sintaxe e quebra o ritmo mecânico: o texto ganha vida.",
+        metaTitle: "HomoText vs QuillBot: ritmo natural, sem clichês de IA (2026)",
         metaDescription:
-          "Procurando uma alternativa ao QuillBot em russo? O HomoText quebra o ritmo robótico e remove clichês de IA em vez de só trocar sinônimos. Extensão para Chrome.",
+          "Procurando uma alternativa ao QuillBot? O HomoText quebra o ritmo robótico, favorece a voz ativa e remove clichês de IA em vez de só trocar sinônimos. Extensão para Chrome.",
         cta: "Testar grátis",
         jtbdHeading: "Sinônimos não resolvem o texto “plástico”",
         jtbdText: [
@@ -166,15 +166,15 @@ export const COMPETITORS: Competitor[] = [
         demoPlaceholder: "Cole o texto que o QuillBot parafraseou de forma mecânica demais…",
         killbox: [
           { feature: "Mecanismo", homotext: "Reescreve a sintaxe, quebra o ritmo", competitor: "Troca palavras por sinônimos" },
-          { feature: "Idioma russo", homotext: "Nativo (infoestilo)", competitor: "Básico, centrado em inglês" },
+          { feature: "Ritmo natural", homotext: "Quebra a cadência mecânica e favorece a voz ativa", competitor: "Troca palavras por sinônimos" },
           { feature: "Clichês de IA", homotext: "Remove automaticamente", competitor: "Mantém a estrutura do ChatGPT" },
           { feature: "Extensão", homotext: "Chrome (navegador)", competitor: "Chrome" },
           { feature: "PRO", homotext: "100 000 tokens/mês + pacotes", competitor: "Assinatura em $" },
         ],
         faq: [
           {
-            question: "Por que o HomoText é melhor que o QuillBot em russo?",
-            answer: "O HomoText é treinado em infoestilo russo: remove clichês e transforma a voz passiva em ativa. O QuillBot só busca sinônimos.",
+            question: "Por que o HomoText é melhor que o QuillBot?",
+            answer: "O HomoText reconstrói um ritmo natural, favorece a voz ativa e remove clichês de IA. O QuillBot principalmente busca sinônimos.",
           },
           {
             question: "Quanto custa o HomoText?",
@@ -536,12 +536,12 @@ export const COMPETITORS: Competitor[] = [
         jtbdHeading: "Fooling a detector ≠ writing well",
         jtbdText: [
           "Hard-bypass services (StealthWriter, WriteHuman) deliberately inject grammar errors to drop the AI score to 0%. The result is unreadable text you'd be ashamed to send.",
-          "HomoText puts readability first: it removes clichés and breaks rhythm without turning text into mush. And it's payable in USD — no foreign card needed.",
+          "HomoText puts readability first: it removes clichés and breaks rhythm without turning text into mush. And it's payable in USD.",
         ],
         demoPlaceholder: "Paste text that bypass services have mangled…",
         killbox: [
           { feature: "Readability", homotext: "High, no errors", competitor: "Deliberate typos" },
-          { feature: "Payment from RU", homotext: "Card / SBP, USD", competitor: "Foreign card" },
+          { feature: "Pricing", homotext: "$9/month, no annual lock-in, packs from $5", competitor: "Annual commitment" },
           { feature: "PRO", homotext: "$9/month", competitor: "$12–20/month" },
           { feature: "Extension", homotext: "Chrome (browser)", competitor: "Web" },
         ],
@@ -551,8 +551,8 @@ export const COMPETITORS: Competitor[] = [
             answer: "We don't break grammar to please a detector: text stays living and clean, without deliberate typos.",
           },
           {
-            question: "How do I pay from Russia?",
-            answer: "Card or SBP payment in USD — no foreign card required.",
+            question: "Is there a long-term commitment?",
+            answer: "No. PRO is $9/month with no forced annual plan, and one-off packs start at $5. Cancel any time.",
           },
           {
             question: "How much does it cost?",
@@ -571,12 +571,12 @@ export const COMPETITORS: Competitor[] = [
         jtbdHeading: "Engañar a un detector ≠ escribir bien",
         jtbdText: [
           "Los servicios de evasión dura (StealthWriter, WriteHuman) inyectan errores gramaticales a propósito para bajar la puntuación de IA a 0%. El resultado es texto ilegible.",
-          "HomoText prioriza la legibilidad: elimina clichés y rompe el ritmo sin convertir el texto en papilla. Y se paga en USD, sin tarjeta extranjera.",
+          "HomoText prioriza la legibilidad: elimina clichés y rompe el ritmo sin convertir el texto en papilla. Y se paga en USD.",
         ],
         demoPlaceholder: "Pega el texto que los servicios de evasión han destrozado…",
         killbox: [
           { feature: "Legibilidad", homotext: "Alta, sin errores", competitor: "Erratas deliberadas" },
-          { feature: "Pago desde RU", homotext: "Tarjeta / SBP, USD", competitor: "Tarjeta extranjera" },
+          { feature: "Precio", homotext: "$9/mes, sin plan anual forzado, paquetes desde $5", competitor: "Compromiso anual" },
           { feature: "PRO", homotext: "$9/mes", competitor: "$12–20/mes" },
           { feature: "Extensión", homotext: "Chrome (navegador)", competitor: "Web" },
         ],
@@ -586,8 +586,8 @@ export const COMPETITORS: Competitor[] = [
             answer: "No rompemos la gramática para contentar a un detector: el texto sigue vivo y limpio, sin erratas deliberadas.",
           },
           {
-            question: "¿Cómo pago desde Rusia?",
-            answer: "Pago con tarjeta o SBP en USD, sin tarjeta extranjera.",
+            question: "¿Hay un compromiso a largo plazo?",
+            answer: "No. PRO cuesta $9/mes sin plan anual forzado y los paquetes únicos parten de $5. Cancela cuando quieras.",
           },
           {
             question: "¿Cuánto cuesta?",
@@ -606,12 +606,12 @@ export const COMPETITORS: Competitor[] = [
         jtbdHeading: "Enganar um detector ≠ escrever bem",
         jtbdText: [
           "Serviços de evasão dura (StealthWriter, WriteHuman) injetam erros gramaticais de propósito para zerar a pontuação de IA. O resultado é texto ilegível.",
-          "O HomoText prioriza a legibilidade: remove clichês e quebra o ritmo sem virar papinha. E se paga em USD, sem cartão estrangeiro.",
+          "O HomoText prioriza a legibilidade: remove clichês e quebra o ritmo sem virar papinha. E se paga em USD.",
         ],
         demoPlaceholder: "Cole o texto que os serviços de evasão estragaram…",
         killbox: [
           { feature: "Legibilidade", homotext: "Alta, sem erros", competitor: "Erros deliberados" },
-          { feature: "Pagamento da Rússia", homotext: "Cartão / SBP, USD", competitor: "Cartão estrangeiro" },
+          { feature: "Preço", homotext: "$9/mês, sem plano anual forçado, pacotes a partir de $5", competitor: "Compromisso anual" },
           { feature: "PRO", homotext: "$9/mês", competitor: "$12–20/mês" },
           { feature: "Extensão", homotext: "Chrome (navegador)", competitor: "Web" },
         ],
@@ -621,8 +621,8 @@ export const COMPETITORS: Competitor[] = [
             answer: "Não quebramos a gramática para agradar um detector: o texto continua vivo e limpo, sem erros deliberados.",
           },
           {
-            question: "Como pago da Rússia?",
-            answer: "Pagamento por cartão ou SBP em USD, sem cartão estrangeiro.",
+            question: "Há compromisso de longo prazo?",
+            answer: "Não. O PRO custa $9/mês sem plano anual forçado e os pacotes avulsos partem de $5. Cancele quando quiser.",
           },
           {
             question: "Quanto custa?",

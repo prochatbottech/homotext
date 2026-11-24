@@ -272,6 +272,22 @@ async def get_referred_by(db, user_id: str) -> str | None:
     return row["referred_by"] if row else None
 
 
+async def apply_ref_source(db, user_id: str, payload: str) -> bool:
+    """Записать источник атрибуции из диплинка `?start=src_*`. Первый выигрывает."""
+    payload = (payload or "").strip().lower()
+    if not payload.startswith("src_"):
+        return False
+    source = payload[4:].strip()
+    if not source:
+        return False
+    cursor = await db.execute(
+        "UPDATE users SET ref_source = ? WHERE id = ? AND ref_source IS NULL",
+        (source, user_id),
+    )
+    await db.commit()
+    return cursor.rowcount > 0
+
+
 async def merge_users(db, target_id: str, absorbed_id: str) -> None:
     """Слить absorbed_id в target_id: перенести баланс/usage/telegram-данные,
     удалить absorbed. Не делает commit — вызывающий коммитит."""

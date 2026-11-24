@@ -163,7 +163,7 @@ const pt: Dictionary = {
   "paywall.once": "Pagamento único, sem renovação",
   "paywall.best": "Mais vantajoso",
   "paywall.tokens": "tokens",
-  "paywall.note": "Pague com cartão ou SBP",
+  "paywall.note": "Pague com cartão",
   "paywall.allTools": "As 7 ferramentas do estúdio",
   "paywall.timeSaved": "Economiza mais de 15 horas de edição manual por mês",
   "footer.engine": "Motor de sintaxe anti-padrões",
@@ -192,7 +192,7 @@ const pt: Dictionary = {
   "pricing.tokens": "{n} tokens",
   "pricing.loginToPay": "Entre na sua conta para pagar",
   "pricing.paymentNote":
-    "Pagamento via YooKassa. Aceitamos MIR, Visa, Mastercard e SBP. A assinatura é renovada mensalmente. Cancele quando quiser.",
+    "Pagamento via YooKassa. Aceitamos Visa e Mastercard. A assinatura é renovada mensalmente. Cancele quando quiser.",
 
   // ─── Gestão da assinatura ───────────────────────────────────────────────
   "sub.title": "Assinatura",

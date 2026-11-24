@@ -143,7 +143,7 @@ export default function Landing() {
             href={href("/alternatives")}
             className="font-semibold hover:text-ink transition-colors"
           >
-            {t("alternatives.title")}
+            {t("footer.alternatives")}
           </a>
           {footerAlternativeSlugs(locale).map((slug) => {
             const c = getCompetitor(slug)

@@ -48,7 +48,7 @@ from lib.config import (
     ALL_PACKS,
     SUBSCRIPTION_PACKS,
 )
-from lib.users import get_referred_by
+from lib.users import apply_ref_source, get_referred_by
 from lib.yookassa_client import create_payment
 from lib.orders import reserve_order, mark_order_created
 
@@ -214,19 +214,15 @@ async def send_welcome(context: ContextTypes.DEFAULT_TYPE, chat_id: int, first_n
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Первый вход — выбор языка; дальше приветствие на выбранном языке."""
+    """Первый вход — выбор языка; дальше приветствие на выбранном языке.
+
+    Диплинк `?start=src_*` пишет источник органической атрибуции.
+    """
     db = await get_db()
     try:
         user_id = await resolve_user(db, update)
         payload = context.args[0].strip().lower() if context.args else ""
-        if payload.startswith("src_"):
-            ref_source = payload[4:].strip()
-            if ref_source:
-                await db.execute(
-                    "UPDATE users SET ref_source = ? WHERE id = ? AND ref_source IS NULL",
-                    (ref_source, user_id),
-                )
-                await db.commit()
+        await apply_ref_source(db, user_id, payload)
         lang = await stored_lang(db, user_id)
     finally:
         await db.close()

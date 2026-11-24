@@ -163,7 +163,7 @@ const en: Dictionary = {
   "paywall.once": "One-time, no auto-renewal",
   "paywall.best": "Best value",
   "paywall.tokens": "tokens",
-  "paywall.note": "Pay by card or SBP",
+  "paywall.note": "Pay by card",
   "paywall.allTools": "All 7 studio tools",
   "paywall.timeSaved": "Saves 15+ hours of manual editing per month",
   "footer.engine": "Anti-pattern syntax engine",
@@ -192,7 +192,7 @@ const en: Dictionary = {
   "pricing.tokens": "{n} tokens",
   "pricing.loginToPay": "Sign in to your account to pay",
   "pricing.paymentNote":
-    "Payment via YooKassa. We accept MIR, Visa, Mastercard and SBP. The subscription renews monthly. Cancel any time.",
+    "Payment via YooKassa. We accept Visa and Mastercard. The subscription renews monthly. Cancel any time.",
 
   // ─── Subscription management ────────────────────────────────────────────
   "sub.title": "Subscription",
