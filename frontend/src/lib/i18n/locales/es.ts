@@ -192,7 +192,7 @@ const es: Dictionary = {
   "pricing.tokens": "{n} tokens",
   "pricing.loginToPay": "Entra en tu cuenta para pagar",
   "pricing.paymentNote":
-    "Pago mediante YooKassa. Aceptamos Visa y Mastercard. La suscripción se renueva cada mes. Cancela cuando quieras.",
+    "Pago mediante Robokassa. Aceptamos Visa y Mastercard. La suscripción se renueva cada mes. Cancela cuando quieras.",
 
   // ─── Gestión de la suscripción ──────────────────────────────────────────
   "sub.title": "Suscripción",

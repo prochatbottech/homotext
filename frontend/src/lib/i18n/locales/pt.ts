@@ -192,7 +192,7 @@ const pt: Dictionary = {
   "pricing.tokens": "{n} tokens",
   "pricing.loginToPay": "Entre na sua conta para pagar",
   "pricing.paymentNote":
-    "Pagamento via YooKassa. Aceitamos Visa e Mastercard. A assinatura é renovada mensalmente. Cancele quando quiser.",
+    "Pagamento via Robokassa. Aceitamos Visa e Mastercard. A assinatura é renovada mensalmente. Cancele quando quiser.",
 
   // ─── Gestão da assinatura ───────────────────────────────────────────────
   "sub.title": "Assinatura",
