@@ -112,7 +112,7 @@ export async function humanizePreview(
   text: string,
   style: string = "student",
   extraInstruction?: string
-): Promise<{ preview_id: string }> {
+): Promise<{ preview_id: string; snippet?: string }> {
   const res = await fetch(`${API_BASE}/api/humanize-preview`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

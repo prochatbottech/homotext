@@ -131,7 +131,7 @@ const es: Dictionary = {
   "demo.copied": "Copiado",
   "demo.teaserTitle": "¡Tu texto está listo!",
   "demo.teaserHint":
-    "Regístrate para ver el resultado. Tras entrar con Telegram o Google obtienes 5 pasadas gratis de regalo.",
+    "Regístrate para ver el texto completo. Tras entrar con Telegram o Google obtienes 5 pasadas gratis de regalo.",
   "demo.teaserButton": "Registrarse",
   "demo.limitHint": "Hasta {n} caracteres por pasada.",
   "demo.freeLimitHint": "Pasadas gratis restantes: {left}. Hasta {n} caracteres por pasada.",

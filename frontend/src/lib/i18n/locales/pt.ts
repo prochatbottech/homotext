@@ -131,7 +131,7 @@ const pt: Dictionary = {
   "demo.copied": "Copiado",
   "demo.teaserTitle": "Seu texto está pronto!",
   "demo.teaserHint":
-    "Cadastre-se para ver o resultado. Após entrar com Telegram ou Google, você ganha 5 execuções grátis.",
+    "Cadastre-se para ver o texto completo. Após entrar com Telegram ou Google, você ganha 5 execuções grátis.",
   "demo.teaserButton": "Cadastrar-se",
   "demo.limitHint": "Até {n} caracteres por execução.",
   "demo.freeLimitHint": "Execuções grátis restantes: {left}. Até {n} caracteres por execução.",

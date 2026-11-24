@@ -1001,10 +1001,24 @@ async def api_humanize(req: HumanizeRequest, request: Request):
         await db.close()
 
 
+def _preview_snippet(text: str, limit: int = 220) -> str:
+    """Первые 1–2 предложения результата для teaser-превью; полный текст — после входа."""
+    text = (text or "").strip()
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    idx = max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? "), cut.rfind("…"))
+    if idx >= 60:
+        return cut[: idx + 1].strip()
+    sp = cut.rfind(" ")
+    return (cut[:sp] if sp >= 60 else cut).strip() + "…"
+
+
 @app.post("/api/humanize-preview")
 async def api_humanize_preview(req: PreviewRequest, request: Request):
-    """Анонимная обработка для teaser/gate. Результат НЕ отдаётся сразу — только
-    preview_id; сам текст отдаёт /api/reveal-preview уже авторизованному."""
+    """Анонимная обработка для teaser/gate. Полный текст НЕ отдаётся — только
+    preview_id + короткий snippet для превью; целиком текст отдаёт
+    /api/reveal-preview уже авторизованному."""
     if req.style not in STYLES:
         raise HTTPException(status_code=400, detail="Неизвестный стиль")
 
@@ -1040,7 +1054,10 @@ async def api_humanize_preview(req: PreviewRequest, request: Request):
             "DELETE FROM previews WHERE created_at < datetime('now', '-30 minutes')"
         )
         await db.commit()
-        return {"preview_id": preview_id}
+        return {
+            "preview_id": preview_id,
+            "snippet": _preview_snippet(result["humanized"]),
+        }
     finally:
         await db.close()
 

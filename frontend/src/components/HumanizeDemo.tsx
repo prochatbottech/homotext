@@ -116,6 +116,7 @@ export default function HumanizeDemo({
   // инструментам (и метка «На тарифе» у тех, у кого подписки нет).
   const [subActive, setSubActive] = useState(false)
   const [teaser, setTeaser] = useState(false)
+  const [teaserText, setTeaserText] = useState("")
   const [paywallOpen, setPaywallOpen] = useState(false)
   const [pendingPreviewId, setPendingPreviewId] = useState<string | null>(null)
   const [changes, setChanges] = useState<ToolResponse["changes"]>(null)
@@ -249,6 +250,7 @@ export default function HumanizeDemo({
     setUsage("")
     setView("preview")
     setTeaser(false)
+    setTeaserText("")
     setChanges(null)
     setScore(null)
     setReasons(null)
@@ -283,12 +285,13 @@ export default function HumanizeDemo({
         setFreeLeft(result.free_remaining)
         setUsage(buildUsage(result))
       } else {
-        const { preview_id } = await humanizePreview(
+        const { preview_id, snippet } = await humanizePreview(
           input,
           style,
           instruction.trim() || undefined
         )
         setPendingPreviewId(preview_id)
+        setTeaserText(snippet ?? "")
         setTeaser(true)
       }
     } catch (e) {
@@ -610,29 +613,44 @@ export default function HumanizeDemo({
               {t("demo.humanLabel")}
             </span>
           </div>
-          <div className="relative rounded-none border border-line bg-surface overflow-hidden">
-            <div className="p-4 sm:p-5 select-none" aria-hidden>
-              <div className="space-y-2 blur-sm opacity-40">
-                <div className="h-3 w-full bg-ink/10" />
-                <div className="h-3 w-11/12 bg-ink/10" />
-                <div className="h-3 w-4/5 bg-ink/10" />
-                <div className="h-3 w-10/12 bg-ink/10" />
+          {teaserText ? (
+            <div className="rounded-none border border-line bg-surface overflow-hidden">
+              <div className="p-4 sm:p-5">
+                <p className="whitespace-pre-wrap text-ink text-sm sm:text-base leading-relaxed">
+                  {teaserText}
+                </p>
+                <div className="mt-3 space-y-2" aria-hidden>
+                  <div className="h-3 w-full bg-ink/10 blur-[3px]" />
+                  <div className="h-3 w-11/12 bg-ink/10 blur-[3px]" />
+                  <div className="h-3 w-4/5 bg-ink/10 blur-[3px]" />
+                </div>
               </div>
             </div>
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center bg-surface/80 backdrop-blur-[2px]">
-              <p className="font-serif font-semibold text-ink">
-                {t("demo.teaserTitle")}
-              </p>
-              <p className="text-sm text-ink-soft leading-relaxed max-w-sm">
-                {t("demo.teaserHint")}
-              </p>
-              <button
-                onClick={() => window.dispatchEvent(new Event("homotext:open-auth"))}
-                className="mt-1 px-6 py-3 rounded-b-md rounded-t-none bg-ink text-paper font-semibold text-sm hover:bg-ink-hover transition-colors min-h-[44px]"
-              >
-                {t("demo.teaserButton")}
-              </button>
+          ) : (
+            <div className="rounded-none border border-line bg-surface overflow-hidden">
+              <div className="p-4 sm:p-5 select-none" aria-hidden>
+                <div className="space-y-2 blur-sm opacity-40">
+                  <div className="h-3 w-full bg-ink/10" />
+                  <div className="h-3 w-11/12 bg-ink/10" />
+                  <div className="h-3 w-4/5 bg-ink/10" />
+                  <div className="h-3 w-10/12 bg-ink/10" />
+                </div>
+              </div>
             </div>
+          )}
+          <div className="flex flex-col items-center gap-3 rounded-none border border-line bg-surface p-4 sm:p-5 text-center">
+            <p className="font-serif font-semibold text-ink">
+              {t("demo.teaserTitle")}
+            </p>
+            <p className="text-sm text-ink-soft leading-relaxed max-w-sm">
+              {t("demo.teaserHint")}
+            </p>
+            <button
+              onClick={() => window.dispatchEvent(new Event("homotext:open-auth"))}
+              className="mt-1 px-6 py-3 rounded-b-md rounded-t-none bg-ink text-paper font-semibold text-sm hover:bg-ink-hover transition-colors min-h-[44px]"
+            >
+              {t("demo.teaserButton")}
+            </button>
           </div>
         </div>
       )}

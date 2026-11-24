@@ -131,7 +131,7 @@ const en: Dictionary = {
   "demo.copied": "Copied",
   "demo.teaserTitle": "Your text is ready!",
   "demo.teaserHint":
-    "Sign up to see the result. After signing in via Telegram or Google you get 5 free runs as a gift.",
+    "Sign up to see the full text. After signing in via Telegram or Google you get 5 free runs as a gift.",
   "demo.teaserButton": "Sign up",
   "demo.limitHint": "Up to {n} characters per run.",
   "demo.freeLimitHint": "Free runs left: {left}. Up to {n} characters per run.",
