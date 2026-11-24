@@ -1,3 +1,5 @@
+import SocialLinks from "@/components/SocialLinks"
+
 /**
  * Футер кластерной страницы: возврат на главную и перелинковка с соседними
  * кластерами. Ссылки приходят пропами — каждая страница сама решает, на кого
@@ -22,6 +24,7 @@ export default function ClusterFooter({
           </a>
         ))}
       </div>
+      <SocialLinks />
     </footer>
   )
 }

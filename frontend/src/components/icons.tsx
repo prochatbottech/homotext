@@ -139,6 +139,25 @@ export function TelegramIcon({ className = "" }: IconProps) {
   )
 }
 
+export function VkIcon({ className = "" }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <rect width="24" height="24" rx="5" fill="#0077FF" />
+      <text
+        x="12"
+        y="16.5"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="700"
+        fontFamily="system-ui, sans-serif"
+        fill="#fff"
+      >
+        VK
+      </text>
+    </svg>
+  )
+}
+
 export function YandexIcon({ className = "" }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden="true">

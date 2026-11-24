@@ -4,6 +4,7 @@ import Examples from "@/components/Examples"
 import Faq from "@/components/Faq"
 import HumanizeDemo from "@/components/HumanizeDemo"
 import Pricing from "@/components/Pricing"
+import SocialLinks from "@/components/SocialLinks"
 import { Branded, useI18n } from "@/components/LocaleProvider"
 import { proPack } from "@/lib/pricing"
 import { getCompetitor, footerAlternativeSlugs } from "@/lib/alternatives"
@@ -158,6 +159,8 @@ export default function Landing() {
             ) : null
           })}
         </div>
+
+        <SocialLinks />
       </footer>
     </div>
   )
