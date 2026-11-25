@@ -509,6 +509,47 @@ const pt: Dictionary = {
   "bypass.backHome": "← Voltar ao início",
   "footer.bypass": "Antidetector de ChatGPT",
 
+  // ─── Cluster «Detector de IA» (/ai-detector) ─────────────────────────────
+  "meta.detector.title":
+    "Verificar se um texto é IA — detector de IA online | HomoText",
+  "meta.detector.description":
+    "Verifique se um texto foi escrito por IA: pontuação 0–100% e motivos. Grátis, 5 execuções de presente.",
+
+  "detector.h1": "Verificar se um texto é de IA — detector online",
+  "detector.subtitle":
+    "Cole o texto para ver a probabilidade de IA (0–100%) e o porquê. Se parecer de máquina, humanize já.",
+  "detector.demoPlaceholder":
+    "Cole o texto que quer verificar (até 1.000 caracteres)...",
+
+  "detector.cards.title": "Como funciona a detecção de IA",
+  "detector.cards.1.title": "Pontuação 0–100%",
+  "detector.cards.1.text":
+    "Mostramos a probabilidade de o texto ter sido gerado por IA e quais sinais apontam para isso.",
+  "detector.cards.2.title": "3 motivos",
+  "detector.cards.2.text":
+    "Não é só um número: destrinchamos clichês, ritmo uniforme e vocabulário que entregam o texto.",
+  "detector.cards.3.title": "Humanize em um clique",
+  "detector.cards.3.text":
+    "Achou rastros de IA? Transforme o texto em escrita natural nesta mesma janela.",
+
+  "detector.faq.title": "Dúvidas sobre detecção de IA",
+  "detector.faq.1.q": "O detector de IA é preciso?",
+  "detector.faq.1.a":
+    "A pontuação é orientativa, não um veredito: detectores podem errar nos dois sentidos. Use como sinal.",
+  "detector.faq.2.q": "A verificação de texto com IA é grátis?",
+  "detector.faq.2.a":
+    "Sim: 5 execuções grátis após entrar com Telegram ou Google, sem cartão.",
+  "detector.faq.3.q": "E se meu texto for marcado como IA?",
+  "detector.faq.3.a":
+    "Passe pelo HomoText: removemos clichês e o ritmo de máquina para que leia como humano.",
+
+  "detector.cta.title": "Verifique seu texto agora",
+  "detector.cta.text":
+    "Cole seu texto acima para ver o quanto soa a máquina e humanize em um clique.",
+  "detector.cta.button": "Verificar texto",
+  "detector.backHome": "← Voltar ao início",
+  "footer.detector": "Detector de IA",
+
   // ─── Conta (/account) ───────────────────────────────────────────────────
   "meta.account.title": "Conta — HomoText",
   "meta.account.description":

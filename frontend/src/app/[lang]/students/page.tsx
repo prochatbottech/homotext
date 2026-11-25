@@ -152,6 +152,10 @@ export default async function StudentsPage({
             href: localePath(locale, "/chatgpt-bypass"),
             label: t(locale, "footer.bypass"),
           },
+          {
+            href: localePath(locale, "/ai-detector"),
+            label: t(locale, "footer.detector"),
+          },
         ]}
       />
     </>

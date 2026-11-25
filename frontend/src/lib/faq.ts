@@ -49,3 +49,13 @@ export function bypassFaqItems(locale: Locale): FaqItem[] {
     answer: t(locale, `bypass.faq.${n}.a`),
   }))
 }
+
+/** FAQ кластера «ИИ-детектор» (/ai-detector). */
+export const DETECTOR_FAQ_KEYS = [1, 2, 3] as const
+
+export function detectorFaqItems(locale: Locale): FaqItem[] {
+  return DETECTOR_FAQ_KEYS.map((n) => ({
+    question: t(locale, `detector.faq.${n}.q`),
+    answer: t(locale, `detector.faq.${n}.a`),
+  }))
+}

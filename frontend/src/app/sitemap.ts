@@ -17,6 +17,7 @@ const LOCALIZED_PATHS = [
   "/students",
   "/seo-copywriting",
   "/chatgpt-bypass",
+  "/ai-detector",
   "/support",
   "/blog",
   "/alternatives",

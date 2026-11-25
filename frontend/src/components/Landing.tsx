@@ -97,6 +97,12 @@ export default function Landing() {
             {t("footer.bypass")}
           </a>
           <a
+            href={href("/ai-detector")}
+            className="hover:text-ink transition-colors"
+          >
+            {t("footer.detector")}
+          </a>
+          <a
             href={href("/partner")}
             className="hover:text-ink transition-colors"
           >

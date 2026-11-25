@@ -149,6 +149,10 @@ export default async function ChatGptBypassPage({
             href: localePath(locale, "/seo-copywriting"),
             label: t(locale, "footer.seo"),
           },
+          {
+            href: localePath(locale, "/ai-detector"),
+            label: t(locale, "footer.detector"),
+          },
         ]}
       />
     </>

@@ -43,6 +43,10 @@ def build_urls() -> list[str]:
     urls.append(f"https://{HOST}/alternatives")
     for lang in ("en", "es", "pt"):
         urls.append(f"https://{HOST}/{lang}/alternatives")
+    # Кластер «ИИ-детектор» (ru на корне, en/es/pt — с префиксом).
+    urls.append(f"https://{HOST}/ai-detector")
+    for lang in ("en", "es", "pt"):
+        urls.append(f"https://{HOST}/{lang}/ai-detector")
     return urls
 
 
