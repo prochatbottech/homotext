@@ -924,6 +924,156 @@ export const COMPETITORS: Competitor[] = [
       },
     },
   },
+  {
+    slug: "prostotext",
+    name: "ProstoText",
+    content: {
+      ru: {
+        h1: "HomoText — альтернатива ProstoText: 4 языка и 7 инструментов",
+        subtitle:
+          "ProstoText переписывает тексты на русском и считает оплату словами. HomoText работает на 4 языках, с 7 инструментами студии и общим балансом с ботом и расширением.",
+        metaTitle: "HomoText vs ProstoText: сравнение сервисов очеловечивания (2026)",
+        metaDescription:
+          "ProstoText — хьюманайзер только для русского. HomoText — 4 языка, 7 инструментов, PRO 490 ₽/мес и 5 бесплатных попыток.",
+        cta: "Попробовать бесплатно",
+        jtbdHeading: "Очеловечивание — не только для русского",
+        jtbdText: [
+          "ProstoText создан под русский язык: переписывает текст, убирая шаблоны, и считает оплату словами. Для английского, испанского или португальского он не подходит.",
+          "HomoText перестраивает синтаксис и ритм на 4 языках и даёт 7 инструментов в одной студии — от очеловечивания до грамматики.",
+        ],
+        demoPlaceholder: "Вставьте текст, который нужно очеловечить (до 1000 символов)...",
+        killbox: [
+          { feature: "Языки", homotext: "RU + EN/ES/PT", competitor: "Только русский" },
+          { feature: "Инструменты", homotext: "7 в одной студии", competitor: "Хьюманайзер + детектор" },
+          { feature: "Оплата", homotext: "Токены, PRO 490 ₽/мес", competitor: "Слова, от 149 ₽ за 5 000 слов" },
+          { feature: "Бесплатно", homotext: "5 попыток при регистрации", competitor: "1 текст до 300 слов" },
+          { feature: "Доступ", homotext: "Расширение Chrome + бот", competitor: "Загрузка .docx" },
+        ],
+        faq: [
+          {
+            question: "Чем HomoText отличается от ProstoText?",
+            answer: "ProstoText — хьюманайзер только для русского с оплатой словами. HomoText — 4 языка, 7 инструментов, оплата токенами и общий баланс с ботом и расширением.",
+          },
+          {
+            question: "Что выгоднее — токены или слова?",
+            answer: "У нас ~1 токен на символ: 100 000 токенов ≈ 30 обработок по 3 000 знаков. У ProstoText — слова: 5 000 слов за 149 ₽. Для больших текстов сравнивайте по объёму.",
+          },
+          {
+            question: "Можно ли очеловечить текст на английском?",
+            answer: "В HomoText — да, на русском, английском, испанском и португальском. ProstoText работает только с русским.",
+          },
+        ],
+      },
+      en: {
+        h1: "HomoText — a ProstoText alternative that works in 4 languages",
+        subtitle:
+          "ProstoText humanizes Russian text and bills by word. HomoText works in Russian, English, Spanish and Portuguese, with 7 studio tools and a shared balance across bot and extension.",
+        metaTitle: "HomoText vs ProstoText: multilingual humanizer comparison (2026)",
+        metaDescription:
+          "ProstoText is Russian-only and bills by word. HomoText humanizes in 4 languages with 7 tools, PRO $9/month and 5 free runs.",
+        cta: "Try free",
+        jtbdHeading: "Humanization beyond Russian",
+        jtbdText: [
+          "ProstoText is built for Russian and bills by word count. For English, Spanish or Portuguese text it isn't an option.",
+          "HomoText rewrites syntax and rhythm in four languages and gives you seven tools in one studio — from humanizing to grammar.",
+        ],
+        demoPlaceholder: "Paste the text you want to humanize (up to 1,000 characters)...",
+        killbox: [
+          { feature: "Languages", homotext: "RU + EN/ES/PT", competitor: "Russian only" },
+          { feature: "Tools", homotext: "7 in one studio", competitor: "Humanizer + detector" },
+          { feature: "Billing", homotext: "Tokens, PRO $9/month", competitor: "Words, RU payment" },
+          { feature: "Free tier", homotext: "5 runs at sign-up", competitor: "1 text up to 300 words" },
+          { feature: "Extras", homotext: "Chrome extension + bot", competitor: ".docx upload" },
+        ],
+        faq: [
+          {
+            question: "How is HomoText different from ProstoText?",
+            answer: "ProstoText is a Russian-only humanizer billed by word. HomoText works in four languages with seven tools, token billing and a shared balance.",
+          },
+          {
+            question: "Tokens or words — which is cheaper?",
+            answer: "We charge about 1 token per character: 100,000 tokens ≈ 30 runs on a 3,000-character text. ProstoText bills by word. Compare by volume for long texts.",
+          },
+          {
+            question: "Can I humanize English text?",
+            answer: "Yes — HomoText works in Russian, English, Spanish and Portuguese. ProstoText handles Russian only.",
+          },
+        ],
+      },
+      es: {
+        h1: "HomoText — alternativa a ProstoText en 4 idiomas",
+        subtitle:
+          "ProstoText humaniza texto en ruso y cobra por palabras. HomoText trabaja en ruso, inglés, español y portugués, con 7 herramientas y saldo compartido con bot y extensión.",
+        metaTitle: "HomoText vs ProstoText: comparación de humanizadores (2026)",
+        metaDescription:
+          "ProstoText solo funciona en ruso y cobra por palabras. HomoText humaniza en 4 idiomas con 7 herramientas, PRO $9/mes y 5 pasadas gratis.",
+        cta: "Probar gratis",
+        jtbdHeading: "Humanización más allá del ruso",
+        jtbdText: [
+          "ProstoText está pensado para el ruso y cobra por número de palabras. Para texto en inglés, español o portugués no es una opción.",
+          "HomoText reescribe sintaxis y ritmo en cuatro idiomas y ofrece siete herramientas en un mismo estudio.",
+        ],
+        demoPlaceholder: "Pega el texto que quieres humanizar (hasta 1.000 caracteres)...",
+        killbox: [
+          { feature: "Idiomas", homotext: "RU + EN/ES/PT", competitor: "Solo ruso" },
+          { feature: "Herramientas", homotext: "7 en un estudio", competitor: "Humanizador + detector" },
+          { feature: "Facturación", homotext: "Tokens, PRO $9/mes", competitor: "Palabras, pago RU" },
+          { feature: "Nivel gratis", homotext: "5 pasadas al registrarse", competitor: "1 texto de hasta 300 palabras" },
+          { feature: "Extras", homotext: "Extensión Chrome + bot", competitor: "Subida de .docx" },
+        ],
+        faq: [
+          {
+            question: "¿En qué se diferencia HomoText de ProstoText?",
+            answer: "ProstoText es un humanizador solo en ruso que cobra por palabras. HomoText trabaja en cuatro idiomas con siete herramientas y facturación por tokens.",
+          },
+          {
+            question: "¿Qué conviene más, tokens o palabras?",
+            answer: "Cobramos ~1 token por carácter: 100 000 tokens ≈ 30 pasadas sobre un texto de 3 000 caracteres. ProstoText cobra por palabras. Compara por volumen.",
+          },
+          {
+            question: "¿Puedo humanizar texto en inglés?",
+            answer: "Sí — HomoText funciona en ruso, inglés, español y portugués. ProstoText solo maneja ruso.",
+          },
+        ],
+      },
+      pt: {
+        h1: "HomoText — alternativa ao ProstoText em 4 idiomas",
+        subtitle:
+          "O ProstoText humaniza texto em russo e cobra por palavras. O HomoText trabalha em russo, inglês, espanhol e português, com 7 ferramentas e saldo compartilhado.",
+        metaTitle: "HomoText vs ProstoText: comparação de humanizadores (2026)",
+        metaDescription:
+          "O ProstoText só funciona em russo e cobra por palavras. O HomoText humaniza em 4 idiomas com 7 ferramentas, PRO $9/mês e 5 execuções grátis.",
+        cta: "Testar grátis",
+        jtbdHeading: "Humanização além do russo",
+        jtbdText: [
+          "O ProstoText foi feito para o russo e cobra por número de palavras. Para texto em inglês, espanhol ou português ele não é uma opção.",
+          "O HomoText reescreve sintaxe e ritmo em quatro idiomas e oferece sete ferramentas em um só estúdio.",
+        ],
+        demoPlaceholder: "Cole o texto que quer humanizar (até 1.000 caracteres)...",
+        killbox: [
+          { feature: "Idiomas", homotext: "RU + EN/ES/PT", competitor: "Só russo" },
+          { feature: "Ferramentas", homotext: "7 em um estúdio", competitor: "Humanizador + detector" },
+          { feature: "Cobrança", homotext: "Tokens, PRO $9/mês", competitor: "Palavras, pagamento RU" },
+          { feature: "Nível grátis", homotext: "5 execuções no cadastro", competitor: "1 texto de até 300 palavras" },
+          { feature: "Extras", homotext: "Extensão Chrome + bot", competitor: "Upload de .docx" },
+        ],
+        faq: [
+          {
+            question: "Como o HomoText difere do ProstoText?",
+            answer: "O ProstoText é um humanizador só em russo que cobra por palavras. O HomoText trabalha em quatro idiomas com sete ferramentas e cobrança por tokens.",
+          },
+          {
+            question: "O que compensa mais, tokens ou palavras?",
+            answer: "Cobramos ~1 token por caractere: 100.000 tokens ≈ 30 execuções em um texto de 3.000 caracteres. O ProstoText cobra por palavras. Compare pelo volume.",
+          },
+          {
+            question: "Posso humanizar texto em inglês?",
+            answer: "Sim — o HomoText funciona em russo, inglês, espanhol e português. O ProstoText só lida com russo.",
+          },
+        ],
+      },
+    },
+  },
 ]
 
 export function getCompetitor(slug: string): Competitor | undefined {
@@ -934,6 +1084,6 @@ export function getCompetitor(slug: string): Competitor | undefined {
 export function footerAlternativeSlugs(locale: Locale): string[] {
   const base = ["quillbot", "stealthwriter", "wordai"]
   return locale === "ru"
-    ? [...base, "killer-antiplagiat", "retext-ai"]
+    ? [...base, "killer-antiplagiat", "retext-ai", "prostotext"]
     : base
 }

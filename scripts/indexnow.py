@@ -30,6 +30,7 @@ SLUGS = [
     "stealthwriter",
     "chatgpt",
     "wordai",
+    "prostotext",
 ]
 
 
