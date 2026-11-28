@@ -52,9 +52,10 @@ from lib.config import (
 from lib.yookassa_client import create_payment, handle_webhook
 from lib import robokassa_client
 from lib.orders import reserve_order, mark_order_created, mark_order_paid
-from lib.auth import hash_password, verify_password, new_session_token, verify_telegram_auth, verify_telegram_init_data
+from lib.auth import hash_password, verify_password, new_session_token, new_api_key, hash_api_key, verify_telegram_auth, verify_telegram_init_data
 from lib.users import (
     get_user_id_from_token,
+    get_user_id_from_api_key,
     get_user,
     get_or_create_user_by_telegram,
     attach_yandex,
@@ -113,7 +114,11 @@ async def require_user_id(request: Request, db) -> str:
     auth = request.headers.get("authorization", "")
     if not auth.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Войдите, чтобы очеловечить текст")
-    user_id = await get_user_id_from_token(db, auth[7:].strip())
+    token = auth[7:].strip()
+    user_id = await get_user_id_from_token(db, token)
+    if not user_id:
+        # Долгоживущий API-ключ (MCP и внешние клиенты) — тот же пользователь.
+        user_id = await get_user_id_from_api_key(db, token)
     if not user_id:
         raise HTTPException(status_code=401, detail="Сессия недействительна")
     await touch_last_seen(db, user_id)
@@ -1381,6 +1386,64 @@ async def api_unsubscribe(authorization: str | None = Header(default=None)):
         await db.close()
 
 
+@app.get("/api/key")
+async def api_get_key(authorization: str | None = Header(default=None)):
+    """Текущий API-ключ (маска) для MCP/внешних клиентов. Полный ключ — только при создании."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+        cursor = await db.execute("SELECT api_key_prefix FROM users WHERE id = ?", (user_id,))
+        row = await cursor.fetchone()
+        return {"prefix": (row["api_key_prefix"] if row else None)}
+    finally:
+        await db.close()
+
+
+@app.post("/api/key")
+async def api_create_key(authorization: str | None = Header(default=None)):
+    """Создать/пересоздать API-ключ. Полный ключ возвращается один раз."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+        key = new_api_key()
+        await db.execute(
+            "UPDATE users SET api_key_hash = ?, api_key_prefix = ? WHERE id = ?",
+            (hash_api_key(key), key[:8], user_id),
+        )
+        await db.commit()
+        return {"key": key, "prefix": key[:8]}
+    finally:
+        await db.close()
+
+
+@app.delete("/api/key")
+async def api_delete_key(authorization: str | None = Header(default=None)):
+    """Отозвать API-ключ."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+        await db.execute(
+            "UPDATE users SET api_key_hash = NULL, api_key_prefix = NULL WHERE id = ?",
+            (user_id,),
+        )
+        await db.commit()
+        return {"ok": True}
+    finally:
+        await db.close()
+
+
 @app.get("/api/subscription-status")
 async def api_subscription_status(authorization: str | None = Header(default=None)):
     """Статус подписки, норма токенов и расход по текущему пользователю."""
@@ -1390,6 +1453,8 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
     db = await get_db()
     try:
         user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            user_id = await get_user_id_from_api_key(db, authorization[7:].strip())
         if not user_id:
             raise HTTPException(status_code=401, detail="Сессия недействительна")
 

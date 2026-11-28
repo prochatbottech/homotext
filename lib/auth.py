@@ -25,6 +25,14 @@ def new_session_token() -> str:
     return secrets.token_urlsafe(32)
 
 
+def new_api_key() -> str:
+    return "hk_" + secrets.token_urlsafe(32)
+
+
+def hash_api_key(key: str) -> str:
+    return hashlib.sha256(key.encode()).hexdigest()
+
+
 def verify_telegram_auth(data: dict, bot_token: str, max_age: int = 86400) -> bool:
     """Проверить подпись данных Telegram Login Widget."""
     data = dict(data)

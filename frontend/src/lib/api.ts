@@ -215,3 +215,32 @@ export async function fetchSubscriptionStatus(): Promise<SubscriptionStatus> {
   if (!res.ok) throw new Error("Не удалось получить статус подписки")
   return res.json()
 }
+
+export type ApiKeyInfo = { prefix: string | null }
+export type ApiKeyCreated = { key: string; prefix: string }
+
+export async function fetchApiKey(): Promise<ApiKeyInfo> {
+  const res = await fetch(`${API_BASE}/api/key`, { headers: authHeaders() })
+  if (!res.ok) throw new Error("Не удалось получить API-ключ")
+  return res.json()
+}
+
+export async function createApiKey(): Promise<ApiKeyCreated> {
+  const res = await fetch(`${API_BASE}/api/key`, {
+    method: "POST",
+    headers: authHeaders(),
+  })
+  if (!res.ok) {
+    const err = (await res.json()) as HumanizeError
+    throw new Error(err.detail || "Не удалось создать ключ")
+  }
+  return res.json()
+}
+
+export async function deleteApiKey(): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/key`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  })
+  if (!res.ok) throw new Error("Не удалось удалить ключ")
+}

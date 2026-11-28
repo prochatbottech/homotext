@@ -290,6 +290,15 @@ const ru = {
   "account.googleLinked": "✓ Google привязан",
   "account.googlePrompt": "Привяжи Google, чтобы входить на сайт по кнопке:",
   "account.googleLink": "Привязать Google",
+  "account.apiKey.title": "API-ключ (MCP)",
+  "account.apiKey.hint":
+    "Для внешних инструментов и MCP: вставьте ключ в конфиг Claude, Cursor или MiMoCode.",
+  "account.apiKey.none": "Ключ не создан.",
+  "account.apiKey.shownOnce":
+    "Показывается один раз — скопируйте сейчас. Потом будет видна только маска.",
+  "account.apiKey.create": "Создать ключ",
+  "account.apiKey.rotate": "Пересоздать ключ",
+  "account.apiKey.delete": "Удалить",
   "account.affiliate": "Партнёрская программа",
   "account.copy": "Копировать",
   "account.referrals": "Рефералы: {l1} (+ {l2} уровня 2)",

@@ -121,6 +121,11 @@ async def init_db():
         await db.execute("ALTER TABLE users ADD COLUMN bot_status TEXT")
     if cols and "ref_source" not in cols:
         await db.execute("ALTER TABLE users ADD COLUMN ref_source TEXT")
+    # Долгоживущий API-ключ для MCP/внешних клиентов (храним хэш + префикс).
+    if cols and "api_key_hash" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN api_key_hash TEXT")
+    if cols and "api_key_prefix" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN api_key_prefix TEXT")
 
     # Миграция: добавить payment_method_id в subscriptions (для автоплатежей).
     cursor = await db.execute("PRAGMA table_info(subscriptions)")

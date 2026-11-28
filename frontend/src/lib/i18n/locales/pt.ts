@@ -285,6 +285,15 @@ const pt: Dictionary = {
   "account.googleLinked": "✓ Google vinculado",
   "account.googlePrompt": "Vincule o Google para entrar com um clique:",
   "account.googleLink": "Vincular Google",
+  "account.apiKey.title": "Chave de API (MCP)",
+  "account.apiKey.hint":
+    "Para ferramentas externas e MCP: cole a chave na configuração do Claude, Cursor ou MiMoCode.",
+  "account.apiKey.none": "Nenhuma chave criada.",
+  "account.apiKey.shownOnce":
+    "Exibida uma vez: copie agora. Depois você verá apenas um prefixo mascarado.",
+  "account.apiKey.create": "Criar chave",
+  "account.apiKey.rotate": "Regenerar chave",
+  "account.apiKey.delete": "Excluir",
   "account.affiliate": "Programa de parceiros",
   "account.copy": "Copiar",
   "account.referrals": "Indicações: {l1} (+ {l2} de nível 2)",

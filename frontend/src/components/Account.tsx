@@ -14,6 +14,7 @@ import {
   logout,
 } from "@/lib/auth"
 import { captureRef, getRef, fetchAffiliate, AffiliateStats } from "@/lib/affiliate"
+import { fetchApiKey, createApiKey, deleteApiKey } from "@/lib/api"
 import { GoogleIcon, TelegramIcon, YandexIcon } from "@/components/icons"
 import { useI18n } from "@/components/LocaleProvider"
 import { isInternational } from "@/lib/pricing"
@@ -53,6 +54,9 @@ export default function Account({
   const [copied, setCopied] = useState(false)
   const [topUpOpen, setTopUpOpen] = useState(false)
   const [topUpError, setTopUpError] = useState("")
+  const [apiKeyPrefix, setApiKeyPrefix] = useState<string | null>(null)
+  const [apiKey, setApiKey] = useState<string | null>(null)
+  const [apiKeyError, setApiKeyError] = useState("")
 
   const refresh = () => {
     if (!getToken()) return
@@ -71,6 +75,39 @@ export default function Account({
     captureRef()
     refresh()
   }, [])
+
+  useEffect(() => {
+    if (!user?.user_id) {
+      setApiKeyPrefix(null)
+      setApiKey(null)
+      return
+    }
+    fetchApiKey()
+      .then((r) => setApiKeyPrefix(r.prefix))
+      .catch(() => setApiKeyPrefix(null))
+  }, [user?.user_id])
+
+  const handleCreateKey = async () => {
+    setApiKeyError("")
+    try {
+      const r = await createApiKey()
+      setApiKey(r.key)
+      setApiKeyPrefix(r.prefix)
+    } catch (e) {
+      setApiKeyError(e instanceof Error ? e.message : "")
+    }
+  }
+
+  const handleDeleteKey = async () => {
+    setApiKeyError("")
+    try {
+      await deleteApiKey()
+      setApiKey(null)
+      setApiKeyPrefix(null)
+    } catch (e) {
+      setApiKeyError(e instanceof Error ? e.message : "")
+    }
+  }
 
   // Вход через попап: провайдер (Telegram/Яндекс) возвращает токен сообщением,
   // поэтому модалка и введённый текст остаются на месте — без перезагрузки.
@@ -353,6 +390,40 @@ export default function Account({
             </button>
           </div>
         )}
+
+        <div className="text-left space-y-2 border-t border-line pt-3">
+          <p className="text-xs font-semibold text-ink">{t("account.apiKey.title")}</p>
+          <p className="text-xs text-muted">{t("account.apiKey.hint")}</p>
+          {apiKey ? (
+            <>
+              <p className="text-xs font-mono break-all bg-surface border border-line p-2">
+                {apiKey}
+              </p>
+              <p className="text-xs text-muted">{t("account.apiKey.shownOnce")}</p>
+            </>
+          ) : apiKeyPrefix ? (
+            <p className="text-xs font-mono text-ink-soft">{apiKeyPrefix}…</p>
+          ) : (
+            <p className="text-xs text-muted">{t("account.apiKey.none")}</p>
+          )}
+          {apiKeyError && <p className="text-xs text-red-600">{apiKeyError}</p>}
+          <div className="flex gap-2 flex-wrap">
+            <button
+              onClick={handleCreateKey}
+              className="px-3 py-2 rounded-none border border-line bg-surface text-ink font-semibold text-xs hover:bg-ink/5 transition-colors min-h-[40px]"
+            >
+              {apiKeyPrefix ? t("account.apiKey.rotate") : t("account.apiKey.create")}
+            </button>
+            {apiKeyPrefix && !apiKey && (
+              <button
+                onClick={handleDeleteKey}
+                className="px-3 py-2 rounded-none border border-red-200 text-red-600 font-semibold text-xs hover:bg-red-50 transition-colors min-h-[40px]"
+              >
+                {t("account.apiKey.delete")}
+              </button>
+            )}
+          </div>
+        </div>
 
         {affiliate && (
           <div className="text-left space-y-2 border-t border-line pt-3">

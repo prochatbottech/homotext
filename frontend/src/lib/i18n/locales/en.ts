@@ -285,6 +285,15 @@ const en: Dictionary = {
   "account.googleLinked": "✓ Google linked",
   "account.googlePrompt": "Link Google to sign in with one click:",
   "account.googleLink": "Link Google",
+  "account.apiKey.title": "API key (MCP)",
+  "account.apiKey.hint":
+    "For external tools and MCP: paste the key into Claude, Cursor or MiMoCode config.",
+  "account.apiKey.none": "No key created.",
+  "account.apiKey.shownOnce":
+    "Shown once — copy it now. Afterwards you'll only see a masked prefix.",
+  "account.apiKey.create": "Create key",
+  "account.apiKey.rotate": "Regenerate key",
+  "account.apiKey.delete": "Delete",
   "account.affiliate": "Partner programme",
   "account.copy": "Copy",
   "account.referrals": "Referrals: {l1} (+ {l2} in tier 2)",

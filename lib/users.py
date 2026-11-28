@@ -234,6 +234,18 @@ async def get_user_id_from_token(db, token: str) -> str | None:
     return row["user_id"] if row else None
 
 
+async def get_user_id_from_api_key(db, key: str) -> str | None:
+    from lib.auth import hash_api_key
+
+    if not key:
+        return None
+    cursor = await db.execute(
+        "SELECT id FROM users WHERE api_key_hash = ?", (hash_api_key(key),)
+    )
+    row = await cursor.fetchone()
+    return row["id"] if row else None
+
+
 async def get_user(db, user_id: str):
     cursor = await db.execute("SELECT * FROM users WHERE id = ?", (user_id,))
     return await cursor.fetchone()
