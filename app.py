@@ -1598,10 +1598,10 @@ async def api_affiliate(authorization: str | None = Header(default=None)):
 
 
 @app.get("/api/admin/affiliate")
-async def api_admin_affiliate(x_admin_key: str | None = Header(default=None)):
-    require_admin(x_admin_key)
+async def api_admin_affiliate(authorization: str | None = Header(default=None)):
     db = await get_db()
     try:
+        await require_admin_session(db, authorization)
         rows = await db.execute("""
             SELECT u.id, u.email, u.username, u.first_name, u.referral_code,
                    (SELECT COUNT(*) FROM users r1 WHERE r1.referred_by = u.id) AS l1,
@@ -1621,10 +1621,10 @@ async def api_admin_affiliate(x_admin_key: str | None = Header(default=None)):
 
 
 @app.post("/api/admin/affiliate/payout")
-async def api_admin_payout(req: PayoutRequest, x_admin_key: str | None = Header(default=None)):
-    require_admin(x_admin_key)
+async def api_admin_payout(req: PayoutRequest, authorization: str | None = Header(default=None)):
     db = await get_db()
     try:
+        await require_admin_session(db, authorization)
         await db.execute(
             "UPDATE affiliate_commissions SET paid = 1 WHERE parent_user_id = ? AND paid = 0",
             (req.user_id,),

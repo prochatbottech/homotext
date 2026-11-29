@@ -43,6 +43,18 @@ type Referral = {
   tokens_balance: number
 }
 
+type AffiliateRow = {
+  id: string
+  email: string | null
+  username: string | null
+  first_name: string | null
+  referral_code: string | null
+  l1: number
+  l2: number
+  earned: number
+  unpaid: number
+}
+
 function authHeaders(): Record<string, string> {
   const token = getToken()
   return token ? { Authorization: `Bearer ${token}` } : {}
@@ -79,6 +91,9 @@ export default function AdminPanel() {
   const [referrals, setReferrals] = useState<Record<string, Referral[]>>({})
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState("")
+  const [tab, setTab] = useState<"users" | "affiliate">("users")
+  const [affiliates, setAffiliates] = useState<AffiliateRow[]>([])
+  const [affiliateBusy, setAffiliateBusy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setStatus("loading")
@@ -141,6 +156,44 @@ export default function AdminPanel() {
     } catch {}
   }
 
+  const loadAffiliates = useCallback(async () => {
+    setError("")
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/affiliate`, { headers: authHeaders() })
+      if (!res.ok) throw new Error("Ошибка загрузки партнёрки")
+      setAffiliates(await res.json())
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка")
+    }
+  }, [])
+
+  useEffect(() => {
+    if (tab === "affiliate") loadAffiliates()
+  }, [tab, loadAffiliates])
+
+  const markPaid = async (a: AffiliateRow) => {
+    setAffiliateBusy(a.id)
+    setError("")
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/affiliate/payout`, {
+        method: "POST",
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: a.id }),
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.detail || "Ошибка")
+      }
+      setAffiliates((prev) =>
+        prev.map((x) => (x.id === a.id ? { ...x, unpaid: 0 } : x))
+      )
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка")
+    } finally {
+      setAffiliateBusy(null)
+    }
+  }
+
   if (status === "loading") {
     return <p className="text-center py-16 text-muted">Загрузка…</p>
   }
@@ -180,11 +233,36 @@ export default function AdminPanel() {
         </button>
       </header>
 
-      <p className="text-sm text-muted">
-        Всего пользователей: {users.length}
-      </p>
+      <div className="flex gap-2 border-b border-line">
+        <button
+          onClick={() => setTab("users")}
+          className={`px-3 py-2 rounded-none text-sm font-semibold transition-colors border-b-2 -mb-px ${
+            tab === "users"
+              ? "border-clay text-clay-text"
+              : "border-transparent text-muted hover:text-ink"
+          }`}
+        >
+          Пользователи
+        </button>
+        <button
+          onClick={() => setTab("affiliate")}
+          className={`px-3 py-2 rounded-none text-sm font-semibold transition-colors border-b-2 -mb-px ${
+            tab === "affiliate"
+              ? "border-clay text-clay-text"
+              : "border-transparent text-muted hover:text-ink"
+          }`}
+        >
+          Партнёрская программа
+        </button>
+      </div>
 
       {error && <p className="text-sm text-red-500">{error}</p>}
+
+      {tab === "users" && (
+        <>
+          <p className="text-sm text-muted">
+            Всего пользователей: {users.length}
+          </p>
 
       <div className="rounded-none border border-line overflow-x-auto bg-surface">
         <table className="w-full text-sm">
@@ -317,6 +395,68 @@ export default function AdminPanel() {
               ))}
             </ul>
           )}
+        </div>
+      )}
+        </>
+      )}
+
+      {tab === "affiliate" && (
+        <div className="rounded-none border border-line overflow-x-auto bg-surface">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-muted border-b border-line">
+              <tr>
+                <th className="px-4 py-3 font-medium">Партнёр</th>
+                <th className="px-4 py-3 font-medium">Ref-код</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Привёл</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">Заработано</th>
+                <th className="px-4 py-3 font-medium whitespace-nowrap">К выплате</th>
+                <th className="px-4 py-3 font-medium">Действие</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {affiliates.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-6 text-center text-muted">
+                    Пока нет партнёров.
+                  </td>
+                </tr>
+              ) : (
+                affiliates.map((a) => (
+                  <tr key={a.id} className="hover:bg-ink/5">
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-ink">
+                        {a.email || a.first_name || a.username || "—"}
+                      </div>
+                      {a.username && a.username !== a.email && (
+                        <div className="text-xs text-muted">@{a.username}</div>
+                      )}
+                    </td>
+                    <td className="px-4 py-3 text-ink-soft font-mono text-xs">
+                      {a.referral_code || "—"}
+                    </td>
+                    <td className="px-4 py-3 text-ink-soft">
+                      {a.l1} <span className="text-muted">(+{a.l2})</span>
+                    </td>
+                    <td className="px-4 py-3 text-ink-soft">
+                      {formatTokens(a.earned)} ₽
+                    </td>
+                    <td className="px-4 py-3 text-ink-soft font-semibold">
+                      {formatTokens(a.unpaid)} ₽
+                    </td>
+                    <td className="px-4 py-3">
+                      <button
+                        onClick={() => markPaid(a)}
+                        disabled={a.unpaid === 0 || affiliateBusy === a.id}
+                        className="px-3 py-1 rounded-none text-xs font-semibold bg-emerald-100 text-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        {affiliateBusy === a.id ? "…" : "Выплачено"}
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
         </div>
       )}
     </div>
