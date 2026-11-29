@@ -353,6 +353,10 @@ async def humanize(
     3. Шум-инъекции по профилю стиля.
     """
     style_cfg = STYLES.get(style) or STYLES[DEFAULT_STYLE]
+    # Авто-детект дисциплины, если не задана явно: включаем доменные правила
+    # только для академической семьи стилей (для остальных правила не применяются).
+    if discipline is None and style in humantext_rules.ACADEMIC_STYLES:
+        discipline = humantext_rules.detect_discipline(text)
     system = build_system_prompt(style, extra, discipline)
     result, tokens = await _call(system, text, temperature=0.95)
 

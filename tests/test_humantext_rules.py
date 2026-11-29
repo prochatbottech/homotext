@@ -88,3 +88,48 @@ def test_validate_repeated_cliche_fails():
     result = h.validate(text)
     assert result["passed"] is False
     assert any("таким образом" in v for v in result["violations"])
+
+
+# --- Проверка авто-детекта в конвейере (humanize) ---
+
+from lib import yandexgpt  # noqa: E402
+
+
+def _bursty_ok() -> str:
+    return (
+        "Коротко. "
+        "А это длинное предложение, которое содержит много слов и тянется, чтобы "
+        "показать разброс длины и не уронить валидатор в ретрай. "
+        "Снова фраза. "
+        "И ещё одна длинная конструкция с перечислением фактов, цифр и пояснений, "
+        "которая занимает много места и делает ритм текста неровным."
+    )
+
+
+async def test_humanize_auto_detect_law(monkeypatch):
+    captured = {}
+
+    async def fake_call(system, text, temperature=0.95):
+        captured["system"] = system
+        return _bursty_ok(), 10
+
+    monkeypatch.setattr(yandexgpt, "_call", fake_call)
+    law_text = "Истец обратился в суд, судья рассмотрел статью 159 УК, договор нарушен."
+    await yandexgpt.humanize(law_text, style="academic")
+    assert "СТИЛОМЕТРИЧЕСКИЙ ПРОФИЛЬ" in captured["system"]
+    # law-правило подключилось авто-детектом (без явного discipline)
+    assert "далеко не безупречно" in captured["system"]
+
+
+async def test_humanize_generic_text_universal_only(monkeypatch):
+    captured = {}
+
+    async def fake_call(system, text, temperature=0.95):
+        captured["system"] = system
+        return _bursty_ok(), 10
+
+    monkeypatch.setattr(yandexgpt, "_call", fake_call)
+    generic = "Сегодня хорошая погода, я гулял в парке и читал книгу."
+    await yandexgpt.humanize(generic, style="academic")
+    assert "СТИЛОМЕТРИЧЕСКИЙ ПРОФИЛЬ" in captured["system"]
+    assert "далеко не безупречно" not in captured["system"]
