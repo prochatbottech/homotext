@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { getRef } from "@/lib/affiliate"
 import { parseTgAuthResult } from "@/lib/auth"
+import { trackEvent } from "@/lib/analytics"
 import { useI18n } from "@/components/LocaleProvider"
 
 const BOT_ID = "8951912426"
@@ -68,6 +69,7 @@ export default function TgLoginPage() {
         throw new Error(e.detail || t("tg.error"))
       }
       const data = await res.json()
+      trackEvent("login_telegram", { provider: "telegram" })
 
       // Окно расширения: оконного opener нет, отдаём результат в service worker.
       const extId = new URLSearchParams(window.location.search).get("ext") || ""
