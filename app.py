@@ -51,6 +51,7 @@ from lib.config import (
 )
 from lib.yookassa_client import create_payment, handle_webhook
 from lib import robokassa_client
+from lib import humantext_rules
 from lib.orders import reserve_order, mark_order_created, mark_order_paid
 from lib.auth import hash_password, verify_password, new_session_token, new_api_key, hash_api_key, verify_telegram_auth, verify_telegram_init_data
 from lib.users import (
@@ -138,6 +139,8 @@ class HumanizeRequest(BaseModel):
     tool: str = "humanize"
     # Тема/промпт для generate (для остальных инструментов игнорируется).
     topic: str | None = Field(None, max_length=2000)
+    # Дисциплина текста (для стилометрических правил). None — авто-детект.
+    discipline: str | None = None
 
 
 class HumanizeResponse(BaseModel):
@@ -940,6 +943,8 @@ async def api_humanize(req: HumanizeRequest, request: Request):
         raise HTTPException(status_code=400, detail="Неизвестный инструмент")
     if req.tool == "humanize" and req.style not in STYLES:
         raise HTTPException(status_code=400, detail="Неизвестный стиль")
+    if req.discipline is not None and req.discipline.strip().lstrip("#").lower() not in humantext_rules.DISCIPLINES:
+        raise HTTPException(status_code=400, detail="Неизвестная дисциплина")
 
     db = await get_db()
     try:
@@ -947,7 +952,8 @@ async def api_humanize(req: HumanizeRequest, request: Request):
 
         try:
             result = await run_tool_for_user(
-                db, user_id, req.tool, req.text, req.style, req.extra_instruction, req.topic
+                db, user_id, req.tool, req.text, req.style, req.extra_instruction,
+                req.topic, discipline=req.discipline,
             )
         except LimitExceeded:
             raise HTTPException(

@@ -28,6 +28,7 @@ def _run_tool(
     style: str | None = None,
     extra_instruction: str | None = None,
     topic: str | None = None,
+    discipline: str | None = None,
 ) -> dict:
     body = {"tool": tool, "text": text}
     if style:
@@ -36,6 +37,8 @@ def _run_tool(
         body["extra_instruction"] = extra_instruction
     if topic:
         body["topic"] = topic
+    if discipline:
+        body["discipline"] = discipline
     r = httpx.post(f"{BASE}/api/humanize", json=body, headers=_headers(), timeout=180)
     if r.status_code == 401:
         raise RuntimeError("HomoText: ключ недействителен (проверьте HOMOTEXT_API_KEY)")
@@ -53,9 +56,18 @@ def _run_tool(
 
 
 @mcp.tool()
-def humanize(text: str, style: str = "student", extra_instruction: str | None = None) -> str:
-    """Очеловечить текст: убрать следы ИИ, штампы и машинный ритм, сохранив смысл."""
-    return _run_tool("humanize", text, style, extra_instruction)["humanized"]
+def humanize(
+    text: str,
+    style: str = "student",
+    extra_instruction: str | None = None,
+    discipline: str | None = None,
+) -> str:
+    """Очеловечить текст: убрать следы ИИ, штампы и машинный ритм, сохранив смысл.
+
+    discipline (опционально) — предметная область для стилометрических правил:
+    law | economics | tech_it | medicine | humanities | natural_sciences.
+    """
+    return _run_tool("humanize", text, style, extra_instruction, discipline=discipline)["humanized"]
 
 
 @mcp.tool()

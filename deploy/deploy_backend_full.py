@@ -25,7 +25,7 @@ if not PASSWORD:
 # Список собирается динамически: раньше он был ручным, и новый модуль в lib/
 # (например lib/core.py или lib/robokassa_client.py) мог не доехать на сервер,
 # из-за чего app.py падал на ImportError после рестарта.
-FILES = ["app.py", "bot.py"] + sorted(
+FILES = ["app.py", "bot.py", "lib/humantext_rules.json"] + sorted(
     f"lib/{name}"
     for name in os.listdir(os.path.join(BASE, "lib"))
     if name.endswith(".py")
@@ -122,10 +122,13 @@ if __name__ == "__main__":
             local = os.path.join(BASE, rel)
             remote = "/opt/homotext/" + rel.replace("\\", "/")
             upload(c, local, remote)
-            code, out, err = run(c, f"/opt/homotext/venv/bin/python3 -m py_compile {remote} && echo PYOK")
-            if "PYOK" not in out:
-                sys.exit(f"SERVER COMPILE FAILED {remote}: {err[:300]}")
-            print(f"py_compile {rel}: OK")
+            if rel.endswith(".py"):
+                code, out, err = run(c, f"/opt/homotext/venv/bin/python3 -m py_compile {remote} && echo PYOK")
+                if "PYOK" not in out:
+                    sys.exit(f"SERVER COMPILE FAILED {remote}: {err[:300]}")
+                print(f"py_compile {rel}: OK")
+            else:
+                print(f"upload {rel}: OK")
 
         print("restart homotext-api…")
         run(c, "systemctl restart homotext-api", quiet=False)

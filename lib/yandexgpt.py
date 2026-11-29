@@ -5,6 +5,8 @@ import re
 import httpx
 from dotenv import load_dotenv
 
+from lib import humantext_rules
+
 load_dotenv()
 
 DEEPSEEK_KEY = os.getenv("DEEPSEEK_API_KEY")
@@ -323,8 +325,8 @@ def _post_process(text: str, profile: dict) -> str:
     return text
 
 
-def build_system_prompt(style: str, extra: str | None) -> str:
-    """Системный промпт: базовый пресет + свободная инструкция пользователя."""
+def build_system_prompt(style: str, extra: str | None, discipline: str | None = None) -> str:
+    """Системный промпт: базовый пресет + свободная инструкция + стилометрический профиль."""
     style_cfg = STYLES.get(style) or STYLES[DEFAULT_STYLE]
     prompt = style_cfg["prompt"]
     if extra and extra.strip():
@@ -332,17 +334,40 @@ def build_system_prompt(style: str, extra: str | None) -> str:
             "\n\nДОПОЛНИТЕЛЬНАЯ ИНСТРУКЦИЯ ПОЛЬЗОВАТЕЛЯ (выполни её поверх стиля, "
             "язык вывода не меняй):\n" + extra.strip()
         )
+    block = humantext_rules.build_stylometric_block(discipline, style)
+    if block:
+        prompt += "\n\n" + block
     return prompt
 
 
-async def humanize(text: str, passes: int = 2, style: str = DEFAULT_STYLE, extra: str | None = None) -> dict:
+async def humanize(
+    text: str,
+    passes: int = 2,
+    style: str = DEFAULT_STYLE,
+    extra: str | None = None,
+    discipline: str | None = None,
+) -> dict:
     """
-    1. Переписывание в выбранном стиле одним API-вызовом
-    2. Шум-инъекции по профилю стиля
+    1. Переписывание в выбранном стиле одним API-вызовом.
+    2. Пост-валидация «человечности» (burstiness + повторы клише) с одним ретраем.
+    3. Шум-инъекции по профилю стиля.
     """
     style_cfg = STYLES.get(style) or STYLES[DEFAULT_STYLE]
-    system = build_system_prompt(style, extra)
+    system = build_system_prompt(style, extra, discipline)
     result, tokens = await _call(system, text, temperature=0.95)
+
+    # Валидируем ДО шум-инъекций: опечатки/гомоглифы исказили бы метрики.
+    if style in humantext_rules.ACADEMIC_STYLES:
+        check = humantext_rules.validate(result, discipline)
+        if not check["passed"]:
+            corrective = humantext_rules.build_corrective_directive(check["violations"])
+            if corrective:
+                result2, tokens2 = await _call(
+                    system + "\n\n" + corrective, text, temperature=0.95
+                )
+                if humantext_rules.validate(result2, discipline)["passed"]:
+                    result, tokens = result2, tokens + tokens2
+
     result = _post_process(result, style_cfg["noise"])
     return {"humanized": result, "tokens_used": tokens, "style": style_cfg["label"]}
 

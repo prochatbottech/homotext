@@ -15,7 +15,7 @@ def patch_humanize(monkeypatch):
     """Заглушка модели: возвращает заданный ответ и число токенов."""
 
     def _patch(tokens_used: int = 100, text: str = "живой текст"):
-        async def _fake(text_in, passes=2, style="student", extra=None):
+        async def _fake(text_in, passes=2, style="student", extra=None, discipline=None):
             return {"humanized": text, "tokens_used": tokens_used, "style": "Студенческий"}
 
         monkeypatch.setattr(core, "humanize", _fake)
@@ -102,7 +102,7 @@ async def test_balance_never_goes_negative(db, make_user, add_usage, patch_human
 async def test_tone_is_passed_to_model(db, make_user, monkeypatch):
     seen = {}
 
-    async def _fake(text_in, passes=2, style="student", extra=None):
+    async def _fake(text_in, passes=2, style="student", extra=None, discipline=None):
         seen["extra"] = extra
         return {"humanized": "ок", "tokens_used": 10, "style": "x"}
 

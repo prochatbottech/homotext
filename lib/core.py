@@ -178,6 +178,7 @@ async def run_tool_for_user(
     style: str | None = None,
     extra: str | None = None,
     topic: str | None = None,
+    discipline: str | None = None,
 ) -> dict:
     """Запустить инструмент текстовой студии с учётом баланса и лимитов.
 
@@ -215,7 +216,7 @@ async def run_tool_for_user(
         raise TextTooLong(len(text), limit, free_attempt)
 
     if tool == "humanize":
-        result = await humanize(text, style=style or DEFAULT_STYLE, extra=extra)
+        result = await humanize(text, style=style or DEFAULT_STYLE, extra=extra, discipline=discipline)
         output = {
             "humanized": result["humanized"],
             "tokens_used": result["tokens_used"],
@@ -262,9 +263,12 @@ async def humanize_for_user(
     text: str,
     style: str,
     extra: str | None = None,
+    discipline: str | None = None,
 ) -> dict:
     """Очеловечивание — частный случай `run_tool_for_user` (обратная совместимость)."""
-    return await run_tool_for_user(db, user_id, "humanize", text, style=style, extra=extra)
+    return await run_tool_for_user(
+        db, user_id, "humanize", text, style=style, extra=extra, discipline=discipline
+    )
 
 
 async def credit_tokens(

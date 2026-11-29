@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0.0",
+  "project": "HomoText",
+  "calibration_corpus": {
+    "source": "z:\\Downloads\\рефераты\\docs",
+    "total_archives_indexed": 7224,
+    "calibrated_sample_docs": 756,
+    "calibrated_total_words": 4245396,
+    "era": "1996-2001 (pre-LLM human baseline)"
+  },
+  "global_targets": {
+    "mean_sentence_length_words": 20.11,
+    "burstiness_cv_min": 0.72,
+    "burstiness_cv_target": 0.80,
+    "short_sentences_le7_words_pct": 16.27,
+    "long_sentences_ge30_words_pct": 16.50,
+    "parentheses_per_1k_words": 9.20,
+    "inline_dash_per_1k_words": 10.28
+  },
+  "ai_cliche_frequency_caps_per_1k_words": {
+    "подводя итог": 0.015,
+    "в заключение": 0.015,
+    "данный подход / инструмент / метод": 0.019,
+    "на сегодняшний день": 0.029,
+    "следует отметить": 0.049,
+    "более того": 0.054,
+    "в свою очередь": 0.096,
+    "в настоящее время": 0.215,
+    "кроме того": 0.225,
+    "таким образом": 0.438
+  },
+  "discipline_profiles": {
+    "#economics": {
+      "calibrated_docs": 140,
+      "mean_sent_len_words": 21.87,
+      "burstiness_cv": 0.82,
+      "short_sents_le7_pct": 12.93,
+      "long_sents_ge30_pct": 19.47,
+      "first_person_sg_per_1k": 0.203,
+      "parentheses_per_1k": 8.305
+    },
+    "#law": {
+      "calibrated_docs": 137,
+      "mean_sent_len_words": 20.80,
+      "burstiness_cv": 0.83,
+      "short_sents_le7_pct": 15.85,
+      "long_sents_ge30_pct": 19.15,
+      "first_person_sg_per_1k": 0.722,
+      "parentheses_per_1k": 9.847
+    },
+    "#humanities": {
+      "calibrated_docs": 131,
+      "mean_sent_len_words": 20.11,
+      "burstiness_cv": 0.73,
+      "short_sents_le7_pct": 17.37,
+      "long_sents_ge30_pct": 16.12,
+      "first_person_sg_per_1k": 1.880,
+      "parentheses_per_1k": 6.106
+    },
+    "#natural_sciences": {
+      "calibrated_docs": 132,
+      "mean_sent_len_words": 18.89,
+      "burstiness_cv": 0.69,
+      "short_sents_le7_pct": 15.70,
+      "long_sents_ge30_pct": 14.63,
+      "first_person_sg_per_1k": 0.446,
+      "parentheses_per_1k": 8.660
+    },
+    "#tech_it": {
+      "calibrated_docs": 113,
+      "mean_sent_len_words": 21.44,
+      "burstiness_cv": 0.90,
+      "short_sents_le7_pct": 14.71,
+      "long_sents_ge30_pct": 16.79,
+      "first_person_sg_per_1k": 0.421,
+      "parentheses_per_1k": 12.985
+    },
+    "#medicine": {
+      "calibrated_docs": 103,
+      "mean_sent_len_words": 16.91,
+      "burstiness_cv": 0.86,
+      "short_sents_le7_pct": 22.40,
+      "long_sents_ge30_pct": 11.49,
+      "first_person_sg_per_1k": 0.670,
+      "parentheses_per_1k": 9.993
+    }
+  },
+  "rules": [
+    {
+      "id": "uni_syn_paragraph_asymmetry_01",
+      "layer": "micro_imperfection",
+      "scope": "cross-domain",
+      "discipline_tags": ["#universal", "#economics", "#medicine", "#tech_it"],
+      "prompt_injection": "Чередуй плотные аналитические абзацы (6–10 предложений) с короткими одно-двухстрочными абзацами-тезисами. Не заменяй ключевой термин абзаца натужными синонимами ('данный инструмент', 'указанный подход') — повторяй исходный термин напрямую.",
+      "trigger": "Любой связный теоретический или аналитический раздел",
+      "intensity_weight": 0.96,
+      "safety_cap": "Не более 2–3 прямых повторов одного термина в соседних предложениях; доля 'данный подход' <= 0.019 на 1000 слов"
+    },
+    {
+      "id": "hum_syn_contrast_punch_01",
+      "layer": "syntax",
+      "scope": "cross-domain",
+      "discipline_tags": ["#universal", "#humanities", "#medicine"],
+      "prompt_injection": "После сложного многочастного предложения (25–40 слов) ставь короткую, резкую констатацию на 4–7 слов, фиксирующую главный вывод или контраст, вместо того чтобы дописывать ещё одно придаточное.",
+      "trigger": "Завершение аргумента или переход к противоречию",
+      "intensity_weight": 0.94,
+      "safety_cap": "Целевая доля коротких предложений (<= 7 слов): 15–22% от общего числа предложений (для #medicine до 22.4%)"
+    },
+    {
+      "id": "nat_lex_active_simple_verb_01",
+      "layer": "lexicon",
+      "scope": "cross-domain",
+      "discipline_tags": ["#universal", "#natural_sciences", "#tech_it"],
+      "prompt_injection": "Заменяй пассивные канцелярские номинализации ('осуществляется формирование', 'производится высадка', 'достигается путём проведения') на прямые активные глаголы ('делают', 'сажают', 'строят', 'предотвращают').",
+      "trigger": "Описание технологических процессов, экспериментов или практических мер",
+      "intensity_weight": 0.93,
+      "safety_cap": "Сохранять точную предметную терминологию существительных"
+    },
+    {
+      "id": "uni_mi_conclusion_grounding_01",
+      "layer": "micro_imperfection",
+      "scope": "cross-domain",
+      "discipline_tags": ["#universal", "#economics", "#law"],
+      "prompt_injection": "В заключении избегай пафосных обобщений и клише ('В заключение', 'Подводя итог'). После краткой фиксации проблем заверши текст конкретным внешним фактом, цифрой или мнением экспертов.",
+      "trigger": "Генерация раздела 'Заключение' или финального абзаца главы",
+      "intensity_weight": 0.92,
+      "safety_cap": "Связывать финальный факт с темой работы одним вводным предложением; 'в заключение'/'подводя итог' <= 0.015 на 1000 слов"
+    },
+    {
+      "id": "uni_cog_first_person_scope_01",
+      "layer": "cognitive",
+      "scope": "cross-domain",
+      "discipline_tags": ["#universal", "#humanities", "#economics", "#tech_it"],
+      "prompt_injection": "Используй 1-е лицо единственного числа ('в своей работе я уделю внимание...', 'на мой взгляд...') для объяснения границ темы во введении или субъективной оценки в выводах, заменяя безличные клише ('представляется целесообразным').",
+      "trigger": "Обоснование выбора аспектов во введении или итоговое сравнение подходов",
+      "intensity_weight": 0.88,
+      "safety_cap": "Для #humanities до ~1.88 вхождений на 1000 слов; для #economics строго <= 0.25 на 1000 слов (1 раз на работу)"
+    },
+    {
+      "id": "hum_dis_oral_quote_intro_01",
+      "layer": "discourse",
+      "scope": "domain-specific",
+      "discipline_tags": ["#humanities"],
+      "prompt_injection": "Вводи цитаты и примеры без шаблона 'В качестве иллюстрации можно привести...'. Используй живые связки ('Вот, например...', 'А вот как описан...') и допускай зачин абзаца с 'Ведь...'.",
+      "trigger": "Введение художественной или исторической цитаты и контрастного примера",
+      "intensity_weight": 0.87,
+      "safety_cap": "Только для #humanities; не чаще 1 раза на 2–3 цитаты"
+    },
+    {
+      "id": "law_lex_evaluative_register_01",
+      "layer": "lexicon",
+      "scope": "domain-specific",
+      "discipline_tags": ["#law"],
+      "prompt_injection": "После точной ссылки на норму закона (статью, постановление) добавляй сдержанную оценочную формулировку в полуразговорном ключе ('далеко не безупречно', 'вряд ли правомерно', 'вызывает сомнения') вместо канцелярского 'представляется юридически необоснованным'.",
+      "trigger": "Комментирование коллизии норм или судебной/правоприменительной практики",
+      "intensity_weight": 0.85,
+      "safety_cap": "Не чаще 1 раза на 3–4 абзаца; никогда внутри цитирования самой нормы"
+    },
+    {
+      "id": "nat_cog_taxonomy_hedge_01",
+      "layer": "cognitive",
+      "scope": "cross-domain",
+      "discipline_tags": ["#natural_sciences", "#economics"],
+      "prompt_injection": "При делении явления на категории добавляй маркер методологической условности ('весьма условно', 'в известной степени') и периодически заменяй 'по сравнению с' на 'нежели'.",
+      "trigger": "Введение классификаций или сравнение научных дисциплин/методов",
+      "intensity_weight": 0.84,
+      "safety_cap": "Не более 1–2 раз на работу"
+    },
+    {
+      "id": "med_lex_hedging_contrast_01",
+      "layer": "lexicon",
+      "scope": "cross-domain",
+      "discipline_tags": ["#medicine", "#natural_sciences", "#universal"],
+      "prompt_injection": "Внутри абзацев с высокой плотностью специальной терминологии вставляй 1–2 простых разговорных маркера неопределённости или времени ('каким-то образом', 'как бы то ни было', 'каких-нибудь').",
+      "trigger": "Описание не до конца изученных механизмов, гипотез или исторического контекста",
+      "intensity_weight": 0.82,
+      "safety_cap": "Суммарная частота разговорных хеджей ~0.33 на 1000 слов; исключить из строгих определений и формул"
+    },
+    {
+      "id": "hum_cog_mundane_aside_01",
+      "layer": "cognitive",
+      "scope": "cross-domain",
+      "discipline_tags": ["#humanities", "#universal"],
+      "prompt_injection": "Разбавляй абстрактное теоретизирование короткой приземлённой оговоркой от лица читателя ('известно всем и без философии', 'понятно и на бытовом уровне', 'нам, современным читателям').",
+      "trigger": "Обсуждение философских, психологических или социальных понятий",
+      "intensity_weight": 0.80,
+      "safety_cap": "Не чаще 1 раза на смысловой раздел"
+    },
+    {
+      "id": "it_lex_pragmatic_metaphor_01",
+      "layer": "lexicon",
+      "scope": "domain-specific",
+      "discipline_tags": ["#tech_it"],
+      "prompt_injection": "При описании практических сбоев и угроз в IT заменяй шаблонные 'технические риски' на более живые прикладные формулировки ('неприятности', 'узкие места', пояснения в скобках для читателя).",
+      "trigger": "Вводная часть или описание пользовательских проблем в IT-текстах",
+      "intensity_weight": 0.78,
+      "safety_cap": "Только во введении и описании мотивации; для #tech_it целевая плотность скобок ~13.0 на 1000 слов"
+    }
+  ]
+}
