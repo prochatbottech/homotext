@@ -64,6 +64,20 @@ export const HUMANIZE_STYLES = [
 ] as const
 export type HumanizeStyle = (typeof HUMANIZE_STYLES)[number]
 
+/** Дисциплины для стилометрических правил (только академическая семья стилей). */
+export const DISCIPLINES = [
+  "law",
+  "economics",
+  "tech_it",
+  "medicine",
+  "humanities",
+  "natural_sciences",
+] as const
+export type Discipline = (typeof DISCIPLINES)[number]
+
+/** Стили, для которых имеет смысл выбор дисциплины. */
+export const ACADEMIC_STYLE_KEYS: readonly string[] = ["academic", "student", "school"]
+
 /** Запустить инструмент текстовой студии (один endpoint, параметр `tool`). */
 export async function runTool(
   tool: ToolId,
@@ -72,6 +86,7 @@ export async function runTool(
     style?: string
     extraInstruction?: string
     topic?: string
+    discipline?: string
   }
 ): Promise<ToolResponse> {
   const res = await fetch(`${API_BASE}/api/humanize`, {
@@ -83,6 +98,7 @@ export async function runTool(
       extra_instruction: payload.extraInstruction || undefined,
       tool,
       topic: payload.topic || undefined,
+      discipline: payload.discipline || undefined,
     }),
   })
 
@@ -111,7 +127,8 @@ export async function humanizeText(
 export async function humanizePreview(
   text: string,
   style: string = "student",
-  extraInstruction?: string
+  extraInstruction?: string,
+  discipline?: string
 ): Promise<{ preview_id: string; snippet?: string }> {
   const res = await fetch(`${API_BASE}/api/humanize-preview`, {
     method: "POST",
@@ -120,6 +137,7 @@ export async function humanizePreview(
       text,
       style,
       extra_instruction: extraInstruction || undefined,
+      discipline: discipline || undefined,
     }),
   })
 

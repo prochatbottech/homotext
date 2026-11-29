@@ -8,6 +8,8 @@ import {
   runTool,
   TOOL_IDS,
   HUMANIZE_STYLES,
+  DISCIPLINES,
+  ACADEMIC_STYLE_KEYS,
   type HumanizeResponse,
   type ToolId,
 } from "@/lib/api"
@@ -100,6 +102,7 @@ export default function HumanizeDemo({
   const [input, setInput] = useState("")
   const [output, setOutput] = useState("")
   const [style, setStyle] = useState("student")
+  const [discipline, setDiscipline] = useState("")
   const [instruction, setInstruction] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
@@ -280,6 +283,7 @@ export default function HumanizeDemo({
           text: input,
           style,
           extraInstruction: instruction.trim() || undefined,
+          discipline: discipline || undefined,
         })
         setOutput(result.humanized)
         setFreeLeft(result.free_remaining)
@@ -288,7 +292,8 @@ export default function HumanizeDemo({
         const { preview_id, snippet } = await humanizePreview(
           input,
           style,
-          instruction.trim() || undefined
+          instruction.trim() || undefined,
+          discipline || undefined
         )
         setPendingPreviewId(preview_id)
         setTeaserText(snippet ?? "")
@@ -538,6 +543,29 @@ export default function HumanizeDemo({
               ))}
             </div>
           </div>
+
+          {ACADEMIC_STYLE_KEYS.includes(style) && (
+            <div className="space-y-2 sm:space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-clay shrink-0" />
+                <span className="font-mono text-[10px] sm:text-xs uppercase tracking-wider text-muted">
+                  {t("demo.disciplineLabel")}
+                </span>
+              </div>
+              <select
+                value={discipline}
+                onChange={(e) => setDiscipline(e.target.value)}
+                className="w-full py-2.5 px-3 rounded-none border border-line bg-surface text-ink-soft text-sm focus:outline-none focus:border-clay-border transition-colors min-h-[44px]"
+              >
+                <option value="">{t("demo.disciplineAuto")}</option>
+                {DISCIPLINES.map((d) => (
+                  <option key={d} value={d}>
+                    {t(`discipline.${d}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="space-y-2 sm:space-y-3">
             <div className="flex items-center gap-2">
