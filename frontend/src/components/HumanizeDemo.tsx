@@ -93,12 +93,14 @@ type ToolResponse = HumanizeResponse & {
 export default function HumanizeDemo({
   placeholder,
   source = "home",
+  initialTool = "humanize",
 }: {
   placeholder?: string
   source?: string
+  initialTool?: ToolId
 } = {}) {
   const { t, n, href } = useI18n()
-  const [tool, setTool] = useState<ToolId>("humanize")
+  const [tool, setTool] = useState<ToolId>(initialTool)
   const [input, setInput] = useState("")
   const [output, setOutput] = useState("")
   const [style, setStyle] = useState("student")

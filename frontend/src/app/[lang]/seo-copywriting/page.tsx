@@ -210,6 +210,10 @@ export default async function SeoCopywritingPage({
             href: localePath(locale, "/ai-detector"),
             label: t(locale, "footer.detector"),
           },
+          {
+            href: localePath(locale, "/ai-humanizer"),
+            label: t(locale, "footer.humanizer"),
+          },
         ]}
       />
     </>

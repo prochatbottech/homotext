@@ -156,6 +156,10 @@ export default async function StudentsPage({
             href: localePath(locale, "/ai-detector"),
             label: t(locale, "footer.detector"),
           },
+          {
+            href: localePath(locale, "/undetectable-ai"),
+            label: t(locale, "footer.undetectable"),
+          },
         ]}
       />
     </>

@@ -345,9 +345,9 @@ const pt: Dictionary = {
 
   // ─── Cluster «Estudantes» (/students) ───────────────────────────────────
   "meta.students.title":
-    "Burlar a detecção de IA online — aumente a originalidade do seu TCC e trabalhos | HomoText",
+    "Burlar a detecção de IA do Turnitin e GPTZero — aumente a originalidade do seu TCC | HomoText",
   "meta.students.description":
-    "Como passar pelos detectores de IA no seu trabalho ou TCC? O HomoText remove as marcas de IA e eleva a originalidade acima de 90% em um clique. Passe na verificação da faculdade sem reescrita manual.",
+    "Como passar pela detecção de IA do Turnitin e GPTZero no seu TCC ou trabalho? O HomoText remove as marcas de IA e eleva a originalidade acima de 90% em um clique.",
 
   "students.h1": "Como burlar a detecção de IA em 2026 com humanização neural de texto",
   "students.subtitle":
@@ -528,7 +528,7 @@ const pt: Dictionary = {
 
   // ─── Cluster «Detector de IA» (/ai-detector) ─────────────────────────────
   "meta.detector.title":
-    "Verificar se um texto é IA — detector de IA online | HomoText",
+    "Detector de IA grátis — verifique se um texto é IA online | HomoText",
   "meta.detector.description":
     "Verifique se um texto foi escrito por IA: pontuação 0–100% e motivos. Grátis, 5 execuções de presente.",
 
@@ -566,6 +566,88 @@ const pt: Dictionary = {
   "detector.cta.button": "Verificar texto",
   "detector.backHome": "← Voltar ao início",
   "footer.detector": "Detector de IA",
+
+  // ─── Cluster «Humanizador de texto» (/ai-humanizer) ──────────────────────
+  "meta.humanizer.title":
+    "Humanizador de texto IA grátis — humanizar texto IA online | HomoText",
+  "meta.humanizer.description":
+    "Humanizador de texto IA grátis: reescreva o texto do ChatGPT, Claude e Gemini em escrita humana e natural. Humanize texto IA online em um clique.",
+
+  "humanizer.h1": "Humanizador de texto IA — faça o texto soar humano",
+  "humanizer.subtitle":
+    "Reescreva o texto gerado por IA em escrita humana e natural. Remova clichês de IA e o ritmo mecânico, preservando o sentido. As 5 primeiras execuções são grátis.",
+  "humanizer.demoPlaceholder":
+    "Cole texto do ChatGPT, Claude ou Gemini (até 1000 caracteres)...",
+
+  "humanizer.cards.title": "Como funciona o humanizador de texto",
+  "humanizer.cards.1.title": "Quebra o ritmo mecânico",
+  "humanizer.cards.1.text":
+    "A IA escreve frases uniformes e previsíveis. Reconstruímos a sintaxe para que se leia como escrita por uma pessoa.",
+  "humanizer.cards.2.title": "Remove clichês de IA",
+  "humanizer.cards.2.text":
+    "As frases feitas e o preenchimento que denunciam o texto são removidos, não apenas trocados por sinônimos.",
+  "humanizer.cards.3.title": "Preserva o sentido",
+  "humanizer.cards.3.text":
+    "Fatos, números e tom permanecem. Só muda a casca robótica.",
+
+  "humanizer.faq.title": "Humanizador de texto IA — perguntas frequentes",
+  "humanizer.faq.1.q": "O que é um humanizador de texto IA?",
+  "humanizer.faq.1.a":
+    "Um serviço que reescreve o texto gerado por IA em linguagem humana natural: remove clichês, equilibra o ritmo e faz o texto soar humano sem mudar o sentido ou os fatos.",
+  "humanizer.faq.2.q": "O humanizador de IA é grátis?",
+  "humanizer.faq.2.a":
+    "Sim: as primeiras 5 execuções são grátis após o cadastro, até 1.500 caracteres cada. Depois, assinatura Pro ou pacotes de tokens.",
+  "humanizer.faq.3.q": "Com quais modelos de IA funciona?",
+  "humanizer.faq.3.a":
+    "Com texto do ChatGPT, Claude, Gemini, DeepSeek e YandexGPT — em português, inglês, espanhol e russo.",
+
+  "humanizer.cta.title": "Humanize seu texto agora mesmo",
+  "humanizer.cta.text":
+    "Cole seu texto acima: o humanizador remove os clichês de IA e o ritmo mecânico em um clique.",
+  "humanizer.cta.button": "Humanizar texto IA",
+  "humanizer.backHome": "← Voltar ao início",
+  "footer.humanizer": "Humanizador de texto",
+
+  // ─── Cluster «IA indetectável» (/undetectable-ai) ────────────────────────
+  "meta.undetectable.title":
+    "IA indetectável — faça o texto de IA passar por humano | HomoText",
+  "meta.undetectable.description":
+    "Reescreva o texto de IA para que não pareça mais gerado: remova as marcas do ChatGPT e do Claude. Texto natural e humano — 5 execuções grátis.",
+
+  "undetectable.h1": "IA indetectável — texto que não parece gerado por IA",
+  "undetectable.subtitle":
+    "Reescreva o texto de IA em escrita humana e natural, sem pegada mecânica. Remova as marcas do ChatGPT, Claude e Gemini — confira em qualquer detector.",
+  "undetectable.demoPlaceholder":
+    "Cole um texto que um detector marca como IA (até 1000 caracteres)...",
+
+  "undetectable.cards.title": "Por que os detectores marcam seu texto",
+  "undetectable.cards.1.title": "Baixa perplexidade",
+  "undetectable.cards.1.text":
+    "O modelo escolhe a palavra mais provável, então o texto fica suave e previsível demais. Adicionamos variedade léxica viva.",
+  "undetectable.cards.2.title": "Ritmo uniforme",
+  "undetectable.cards.2.text":
+    "Humanos escrevem de forma irregular: frases curtas ao lado de longas. Devolvemos esse ritmo natural e desigual.",
+  "undetectable.cards.3.title": "Construções prontas",
+  "undetectable.cards.3.text":
+    "Frases de preenchimento e clichês denunciam o texto. Nós as removemos, sem caracteres ocultos nem truques.",
+
+  "undetectable.faq.title": "IA indetectável — perguntas frequentes",
+  "undetectable.faq.1.q": "O que é IA indetectável?",
+  "undetectable.faq.1.a":
+    "Texto reescrito para não ser distinguido com segurança da escrita humana: sem ritmo mecânico, sem clichês, sem marcas de modelo.",
+  "undetectable.faq.2.q": "A IA indetectável pode ser detectada?",
+  "undetectable.faq.2.a":
+    "Os detectores evoluem constantemente, então não há garantia de 100%. Mas removemos exatamente os sinais que eles procuram (perplexidade e explosões), então o texto passa de forma natural. Confira em qualquer detector.",
+  "undetectable.faq.3.q": "É legal?",
+  "undetectable.faq.3.a":
+    "Sim. O HomoText é um editor de estilo legal: torna seu rascunho natural e legível em vez de enganar verificadores com truques técnicos.",
+
+  "undetectable.cta.title": "Faça seu texto soar humano",
+  "undetectable.cta.text":
+    "Cole seu texto acima: removemos a pegada mecânica para que ele deixe de parecer gerado por IA.",
+  "undetectable.cta.button": "Humanizar texto IA",
+  "undetectable.backHome": "← Voltar ao início",
+  "footer.undetectable": "IA indetectável",
 
   // ─── Conta (/account) ───────────────────────────────────────────────────
   "meta.account.title": "Conta — HomoText",

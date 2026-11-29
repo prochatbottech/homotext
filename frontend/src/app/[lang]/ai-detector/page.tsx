@@ -68,6 +68,7 @@ export default async function AiDetectorPage({
         <HumanizeDemo
           placeholder={t(locale, "detector.demoPlaceholder")}
           source="ai-detector"
+          initialTool="detect"
         />
       </section>
 
@@ -120,6 +121,10 @@ export default async function AiDetectorPage({
           {
             href: localePath(locale, "/students"),
             label: t(locale, "footer.students"),
+          },
+          {
+            href: localePath(locale, "/ai-humanizer"),
+            label: t(locale, "footer.humanizer"),
           },
         ]}
       />

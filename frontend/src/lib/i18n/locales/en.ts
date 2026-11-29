@@ -345,9 +345,9 @@ const en: Dictionary = {
 
   // ─── Students cluster (/students) ───────────────────────────────────────
   "meta.students.title":
-    "Bypass AI detection online — raise your thesis & coursework originality | HomoText",
+    "Bypass Turnitin & GPTZero AI Detection — Raise Thesis Originality | HomoText",
   "meta.students.description":
-    "How to get past AI detectors in your coursework or thesis? HomoText strips AI markers and lifts originality above 90% in one click. Pass your university check without manual rewriting.",
+    "How to get past Turnitin and GPTZero AI detection in your coursework or thesis? HomoText strips AI markers and lifts originality above 90% in one click.",
 
   "students.h1": "How to bypass AI detection in 2026 with neural text humanization",
   "students.subtitle":
@@ -528,7 +528,7 @@ const en: Dictionary = {
 
   // ─── AI detector cluster (/ai-detector) ──────────────────────────────────
   "meta.detector.title":
-    "Check if text is AI — online AI detector | HomoText",
+    "Free AI Detector — Check if Text is AI Online | HomoText",
   "meta.detector.description":
     "Check whether a text was written by AI: a 0–100% score and reasons. Free, with 5 runs as a gift.",
 
@@ -566,6 +566,88 @@ const en: Dictionary = {
   "detector.cta.button": "Check text",
   "detector.backHome": "← Back to home",
   "footer.detector": "AI detector",
+
+  // ─── AI humanizer cluster (/ai-humanizer) ────────────────────────────────
+  "meta.humanizer.title":
+    "AI Text Humanizer — Humanize AI Text Online | HomoText",
+  "meta.humanizer.description":
+    "Free AI text humanizer: rewrite ChatGPT, Claude and Gemini output into natural human writing. Humanize AI text online in one click.",
+
+  "humanizer.h1": "AI Text Humanizer — Make AI Text Sound Human",
+  "humanizer.subtitle":
+    "Rewrite AI-generated text into natural, human writing. Remove AI clichés and the machine rhythm — keep your meaning. First 5 runs are free.",
+  "humanizer.demoPlaceholder":
+    "Paste ChatGPT, Claude or Gemini text (up to 1,000 characters)...",
+
+  "humanizer.cards.title": "How the AI text humanizer works",
+  "humanizer.cards.1.title": "Breaks the machine rhythm",
+  "humanizer.cards.1.text":
+    "AI writes in even, predictable sentences. We rebuild the syntax so it reads like a person wrote it.",
+  "humanizer.cards.2.title": "Removes AI clichés",
+  "humanizer.cards.2.text":
+    "The stock phrases and filler that give text away are stripped — not just swapped for synonyms.",
+  "humanizer.cards.3.title": "Keeps your meaning",
+  "humanizer.cards.3.text":
+    "Facts, figures and tone survive. Only the robotic shell changes.",
+
+  "humanizer.faq.title": "AI text humanizer — FAQ",
+  "humanizer.faq.1.q": "What is an AI text humanizer?",
+  "humanizer.faq.1.a":
+    "A service that rewrites AI-generated text into natural human language: it removes clichés, evens out the rhythm and makes the wording feel human without changing your meaning or facts.",
+  "humanizer.faq.2.q": "Is the AI humanizer free?",
+  "humanizer.faq.2.a":
+    "Yes — the first 5 runs are free after sign-up, up to 1,500 characters each. After that, a Pro subscription or token packs.",
+  "humanizer.faq.3.q": "Which AI models does it work with?",
+  "humanizer.faq.3.a":
+    "ChatGPT, Claude, Gemini, DeepSeek and YandexGPT output — in English, Spanish, Portuguese and Russian.",
+
+  "humanizer.cta.title": "Humanize your text right now",
+  "humanizer.cta.text":
+    "Paste your text above — the humanizer strips the AI clichés and machine rhythm in one click.",
+  "humanizer.cta.button": "Humanize AI text",
+  "humanizer.backHome": "← Back to home",
+  "footer.humanizer": "AI text humanizer",
+
+  // ─── Undetectable AI cluster (/undetectable-ai) ──────────────────────────
+  "meta.undetectable.title":
+    "Undetectable AI — Make AI Text Pass as Human | HomoText",
+  "meta.undetectable.description":
+    "Rewrite AI text so it no longer reads machine-generated: strip the ChatGPT and Claude watermarks. Natural, human text — 5 runs free.",
+
+  "undetectable.h1": "Undetectable AI — Text That Doesn't Read AI-Generated",
+  "undetectable.subtitle":
+    "Rewrite AI text into natural, human writing with no machine fingerprint. Strip the ChatGPT, Claude and Gemini watermarks — verify the result in any detector.",
+  "undetectable.demoPlaceholder":
+    "Paste text a detector flags as AI (up to 1,000 characters)...",
+
+  "undetectable.cards.title": "Why detectors flag your text",
+  "undetectable.cards.1.title": "Low perplexity",
+  "undetectable.cards.1.text":
+    "Models pick the most probable word, so text reads too smooth and predictable. We add living lexical variety.",
+  "undetectable.cards.2.title": "Even rhythm",
+  "undetectable.cards.2.text":
+    "Humans write unevenly — short sentences next to long ones. We restore that natural, ragged rhythm.",
+  "undetectable.cards.3.title": "Stock constructions",
+  "undetectable.cards.3.text":
+    "Lead-in phrases and clichés give machine text away. We remove them — no hidden characters, no tricks.",
+
+  "undetectable.faq.title": "Undetectable AI — FAQ",
+  "undetectable.faq.1.q": "What is undetectable AI?",
+  "undetectable.faq.1.a":
+    "Text rewritten so it can't be confidently told apart from human writing: no machine rhythm, no clichés, no model watermarks.",
+  "undetectable.faq.2.q": "Can undetectable AI be detected?",
+  "undetectable.faq.2.a":
+    "Detectors keep improving, so there's no 100% guarantee. But we remove exactly the signals they look for (perplexity and burstiness), so the text passes naturally. Verify the output in any detector.",
+  "undetectable.faq.3.q": "Is it legal?",
+  "undetectable.faq.3.a":
+    "Yes. HomoText is a legal style editor: it makes your draft natural and readable rather than fooling checkers with technical tricks.",
+
+  "undetectable.cta.title": "Make your text read human",
+  "undetectable.cta.text":
+    "Paste your text above — we remove the machine fingerprint so it stops reading AI-generated.",
+  "undetectable.cta.button": "Humanize AI text",
+  "undetectable.backHome": "← Back to home",
+  "footer.undetectable": "Undetectable AI",
 
   // ─── Account (/account) ─────────────────────────────────────────────────
   "meta.account.title": "Account — HomoText",

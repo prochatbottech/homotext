@@ -18,6 +18,8 @@ const LOCALIZED_PATHS = [
   "/seo-copywriting",
   "/chatgpt-bypass",
   "/ai-detector",
+  "/ai-humanizer",
+  "/undetectable-ai",
   "/support",
   "/blog",
   "/alternatives",

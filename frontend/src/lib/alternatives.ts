@@ -1074,6 +1074,590 @@ export const COMPETITORS: Competitor[] = [
       },
     },
   },
+  {
+    slug: "undetectable-ai",
+    name: "Undetectable.ai",
+    content: {
+      ru: {
+        h1: "HomoText — альтернатива Undetectable.ai для живого текста",
+        subtitle:
+          "Undetectable.ai — «чёрный ящик» для обхода детекторов. HomoText — прозрачная стилистическая редактура: текст читается как человеческий и не теряет смысл.",
+        metaTitle: "HomoText vs Undetectable.ai: живой текст без «чёрного ящика» (2026)",
+        metaDescription:
+          "Аналог Undetectable.ai: очеловечиваем текст прозрачно — перестраиваем синтаксис и ритм, без скрытых трюков. 5 попыток бесплатно, PRO 490 ₽/мес.",
+        cta: "Очеловечить текст",
+        jtbdHeading: "«Невидимость» ради невидимости портит текст",
+        jtbdText: [
+          "Undetectable.ai нацелен на прохождение детекторов, но не гарантирует читабельность: результат может остаться «пластиковым».",
+          "HomoText работает на уровне синтаксиса — убирает машинный ритм и штампы, чтобы текст был живым, а не просто незаметным для алгоритмов.",
+        ],
+        demoPlaceholder: "Вставьте текст, который нужно сделать живым (до 1000 символов)...",
+        killbox: [
+          { feature: "Механика", homotext: "Синтаксис и ритм, прозрачно", competitor: "Чёрный ящик обхода" },
+          { feature: "Качество", homotext: "Читается как живой автор", competitor: "Может остаться «пластиковым»" },
+          { feature: "Детектор", homotext: "Встроен — проверка сразу", competitor: "—" },
+          { feature: "Цена", homotext: "5 бесплатно + 490 ₽/мес", competitor: "Подписка в $" },
+        ],
+        faq: [
+          {
+            question: "Чем HomoText лучше Undetectable.ai?",
+            answer: "Мы прозрачно перестраиваем синтаксис и ритм, а не гонимся за «невидимостью». Результат читается как живой текст, а не как маскировка.",
+          },
+          {
+            question: "Есть ли встроенный детектор?",
+            answer: "Да: проверка ИИ (0–100%) встроена в ту же студию, поэтому результат можно сразу проверить после очеловечивания.",
+          },
+          {
+            question: "Сколько стоит HomoText?",
+            answer: "5 бесплатных попыток при регистрации. Дальше — PRO за 490 ₽/мес или пакеты токенов.",
+          },
+        ],
+      },
+      en: {
+        h1: "HomoText — an Undetectable.ai alternative for natural text",
+        subtitle:
+          "Undetectable.ai is a black box for bypassing detectors. HomoText is transparent style editing: text reads human and keeps its meaning.",
+        metaTitle: "HomoText vs Undetectable.ai: natural text, no black box (2026)",
+        metaDescription:
+          "An Undetectable.ai alternative that humanizes text transparently — rewriting syntax and rhythm with no hidden tricks. 5 runs free, PRO $9/month.",
+        cta: "Humanize text",
+        jtbdHeading: "Invisibility for its own sake ruins text",
+        jtbdText: [
+          "Undetectable.ai optimizes for passing detectors, not readability: the output can still read plastic.",
+          "HomoText works at the syntax level — it removes the machine rhythm and clichés so text reads alive, not just invisible to algorithms.",
+        ],
+        demoPlaceholder: "Paste text you want to make sound human (up to 1,000 characters)...",
+        killbox: [
+          { feature: "Mechanism", homotext: "Syntax and rhythm, transparent", competitor: "Black-box bypass" },
+          { feature: "Quality", homotext: "Reads like a real author", competitor: "Can stay “plastic”" },
+          { feature: "Detector", homotext: "Built in — check right away", competitor: "—" },
+          { feature: "Price", homotext: "5 free + $9/month", competitor: "USD subscription" },
+        ],
+        faq: [
+          {
+            question: "How is HomoText better than Undetectable.ai?",
+            answer: "We transparently rewrite syntax and rhythm instead of chasing invisibility. The result reads like human writing, not a disguise.",
+          },
+          {
+            question: "Is there a built-in detector?",
+            answer: "Yes: an AI check (0–100%) sits in the same studio, so you can verify the output right after humanizing.",
+          },
+          {
+            question: "How much does HomoText cost?",
+            answer: "5 free runs at sign-up. Then PRO at $9/month or token packs.",
+          },
+        ],
+      },
+      es: {
+        h1: "HomoText — alternativa a Undetectable.ai para texto natural",
+        subtitle:
+          "Undetectable.ai es una caja negra para evadir detectores. HomoText es edición de estilo transparente: el texto suena humano y conserva el sentido.",
+        metaTitle: "HomoText vs Undetectable.ai: texto natural, sin caja negra (2026)",
+        metaDescription:
+          "Una alternativa a Undetectable.ai que humaniza el texto de forma transparente, reescribiendo sintaxis y ritmo sin trucos ocultos. 5 pasadas gratis, PRO $9/mes.",
+        cta: "Humanizar texto",
+        jtbdHeading: "La invisibilidad por sí misma arruina el texto",
+        jtbdText: [
+          "Undetectable.ai optimiza para pasar detectores, no para la legibilidad: el resultado puede seguir sonando plástico.",
+          "HomoText trabaja a nivel de sintaxis: elimina el ritmo mecánico y los clichés para que el texto suene vivo, no solo invisible.",
+        ],
+        demoPlaceholder: "Pega el texto que quieres humanizar (hasta 1.000 caracteres)...",
+        killbox: [
+          { feature: "Mecanismo", homotext: "Sintaxis y ritmo, transparente", competitor: "Caja negra de evasión" },
+          { feature: "Calidad", homotext: "Se lee como un autor real", competitor: "Puede quedar “plástico”" },
+          { feature: "Detector", homotext: "Integrado — verifica al momento", competitor: "—" },
+          { feature: "Precio", homotext: "5 gratis + $9/mes", competitor: "Suscripción en $" },
+        ],
+        faq: [
+          {
+            question: "¿Por qué HomoText es mejor que Undetectable.ai?",
+            answer: "Reescribimos sintaxis y ritmo de forma transparente en lugar de perseguir la invisibilidad. El resultado suena humano, no disfrazado.",
+          },
+          {
+            question: "¿Hay un detector integrado?",
+            answer: "Sí: la comprobación de IA (0–100%) está en el mismo estudio, así puedes verificar el resultado justo después de humanizar.",
+          },
+          {
+            question: "¿Cuánto cuesta HomoText?",
+            answer: "5 pasadas gratis al registrarse. Luego PRO por $9/mes o paquetes de tokens.",
+          },
+        ],
+      },
+      pt: {
+        h1: "HomoText — alternativa ao Undetectable.ai para texto natural",
+        subtitle:
+          "O Undetectable.ai é uma caixa-preta para burlar detectores. O HomoText é edição de estilo transparente: o texto soa humano e mantém o sentido.",
+        metaTitle: "HomoText vs Undetectable.ai: texto natural, sem caixa-preta (2026)",
+        metaDescription:
+          "Uma alternativa ao Undetectable.ai que humaniza o texto de forma transparente, reescrevendo sintaxe e ritmo sem truques ocultos. 5 execuções grátis, PRO $9/mês.",
+        cta: "Humanizar texto",
+        jtbdHeading: "Invisibilidade por si só estraga o texto",
+        jtbdText: [
+          "O Undetectable.ai otimiza para passar nos detectores, não para a legibilidade: o resultado pode continuar soando plástico.",
+          "O HomoText trabalha no nível da sintaxe: remove o ritmo mecânico e os clichês para o texto soar vivo, não apenas invisível.",
+        ],
+        demoPlaceholder: "Cole o texto que quer humanizar (até 1.000 caracteres)...",
+        killbox: [
+          { feature: "Mecanismo", homotext: "Sintaxe e ritmo, transparente", competitor: "Caixa-preta de evasão" },
+          { feature: "Qualidade", homotext: "Lê-se como um autor real", competitor: "Pode ficar “plástico”" },
+          { feature: "Detector", homotext: "Embutido — verifique já", competitor: "—" },
+          { feature: "Preço", homotext: "5 grátis + $9/mês", competitor: "Assinatura em $" },
+        ],
+        faq: [
+          {
+            question: "Por que o HomoText é melhor que o Undetectable.ai?",
+            answer: "Reescrevemos sintaxe e ritmo de forma transparente em vez de perseguir a invisibilidade. O resultado soa humano, não disfarçado.",
+          },
+          {
+            question: "Há detector embutido?",
+            answer: "Sim: a verificação de IA (0–100%) fica no mesmo estúdio, então você confere o resultado logo após humanizar.",
+          },
+          {
+            question: "Quanto custa o HomoText?",
+            answer: "5 execuções grátis no cadastro. Depois PRO por $9/mês ou pacotes de tokens.",
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: "stealthgpt",
+    name: "StealthGPT",
+    content: {
+      ru: {
+        h1: "HomoText — альтернатива StealthGPT без серой зоны",
+        subtitle:
+          "StealthGPT продаёт «невидимость» для детекторов. HomoText — легальная редактура: текст становится живым, а не спрятанным.",
+        metaTitle: "HomoText vs StealthGPT: легальная редактура вместо трюков (2026)",
+        metaDescription:
+          "Аналог StealthGPT без серой зоны: перестраиваем синтаксис и ритм, ничего не маскируя. 5 попыток бесплатно, PRO 490 ₽/мес.",
+        cta: "Очеловечить текст",
+        jtbdHeading: "Стелс-режим не делает текст лучше",
+        jtbdText: [
+          "StealthGPT позиционируется как инструмент «невидимости», но прятать текст от алгоритмов — серая зона, а качество подачи остаётся прежним.",
+          "HomoText ставит читабельность на первое место: убирает штампы и ломает машинный ритм, оставаясь легальным стилистическим редактором.",
+        ],
+        demoPlaceholder: "Вставьте текст, который звучит машинно (до 1000 символов)...",
+        killbox: [
+          { feature: "Позиция", homotext: "Легальный редактор", competitor: "Серая зона «невидимости»" },
+          { feature: "Результат", homotext: "Живой и читабельный", competitor: "Текст «спрятан», но не улучшен" },
+          { feature: "Оплата из РФ", homotext: "Карта / СБП, рубли", competitor: "Зарубежная карта" },
+          { feature: "Детектор", homotext: "Встроен — проверка сразу", competitor: "—" },
+        ],
+        faq: [
+          {
+            question: "Чем HomoText отличается от StealthGPT?",
+            answer: "Мы не прячем текст, а переделываем его в живой: синтаксис и ритм меняются так, как это сделал бы человек. Никаких «невидимых» трюков.",
+          },
+          {
+            question: "Это законно?",
+            answer: "Да. HomoText — легальный стилистический редактор: улучшает читабельность черновика, а не обманывает проверяющие системы.",
+          },
+          {
+            question: "Сколько стоит?",
+            answer: "5 бесплатных попыток при регистрации. Дальше — PRO за 490 ₽/мес или пакеты токенов.",
+          },
+        ],
+      },
+      en: {
+        h1: "HomoText — a StealthGPT alternative without the grey zone",
+        subtitle:
+          "StealthGPT sells invisibility to detectors. HomoText is legal editing: text becomes alive, not hidden.",
+        metaTitle: "HomoText vs StealthGPT: legal editing, no tricks (2026)",
+        metaDescription:
+          "A StealthGPT alternative without the grey zone: we rewrite syntax and rhythm, masking nothing. 5 runs free, PRO $9/month.",
+        cta: "Humanize text",
+        jtbdHeading: "Stealth mode doesn't make text better",
+        jtbdText: [
+          "StealthGPT positions itself as an invisibility tool, but hiding text from algorithms is a grey zone — and the writing quality stays the same.",
+          "HomoText puts readability first: it removes clichés and breaks the machine rhythm while staying a legal style editor.",
+        ],
+        demoPlaceholder: "Paste text that sounds machine-written (up to 1,000 characters)...",
+        killbox: [
+          { feature: "Positioning", homotext: "Legal editor", competitor: "Grey-zone “invisibility”" },
+          { feature: "Result", homotext: "Alive and readable", competitor: "Hidden, not improved" },
+          { feature: "Pricing", homotext: "$9/month, packs from $5", competitor: "USD subscription" },
+          { feature: "Detector", homotext: "Built in — check right away", competitor: "—" },
+        ],
+        faq: [
+          {
+            question: "How is HomoText different from StealthGPT?",
+            answer: "We don't hide text — we rewrite it into living prose: syntax and rhythm change the way a human would. No invisible tricks.",
+          },
+          {
+            question: "Is it legal?",
+            answer: "Yes. HomoText is a legal style editor: it improves the readability of your draft rather than fooling checkers.",
+          },
+          {
+            question: "How much does it cost?",
+            answer: "5 free runs at sign-up. Then PRO at $9/month or token packs.",
+          },
+        ],
+      },
+      es: {
+        h1: "HomoText — alternativa a StealthGPT sin la zona gris",
+        subtitle:
+          "StealthGPT vende invisibilidad ante detectores. HomoText es edición legal: el texto se vuelve vivo, no oculto.",
+        metaTitle: "HomoText vs StealthGPT: edición legal, sin trucos (2026)",
+        metaDescription:
+          "Una alternativa a StealthGPT sin zona gris: reescribimos sintaxis y ritmo sin enmascarar nada. 5 pasadas gratis, PRO $9/mes.",
+        cta: "Humanizar texto",
+        jtbdHeading: "El modo sigiloso no mejora el texto",
+        jtbdText: [
+          "StealthGPT se vende como herramienta de invisibilidad, pero ocultar texto de los algoritmos es zona gris y la calidad de escritura no cambia.",
+          "HomoText prioriza la legibilidad: elimina clichés y rompe el ritmo mecánico manteniéndose como editor de estilo legal.",
+        ],
+        demoPlaceholder: "Pega texto que suena a máquina (hasta 1.000 caracteres)...",
+        killbox: [
+          { feature: "Posicionamiento", homotext: "Editor legal", competitor: "Zona gris de “invisibilidad”" },
+          { feature: "Resultado", homotext: "Vivo y legible", competitor: "Oculto, no mejorado" },
+          { feature: "Precio", homotext: "$9/mes, paquetes desde $5", competitor: "Suscripción en $" },
+          { feature: "Detector", homotext: "Integrado — verifica al momento", competitor: "—" },
+        ],
+        faq: [
+          {
+            question: "¿En qué se diferencia HomoText de StealthGPT?",
+            answer: "No ocultamos el texto: lo reescribimos en prosa viva. La sintaxis y el ritmo cambian como lo haría un humano. Sin trucos invisibles.",
+          },
+          {
+            question: "¿Es legal?",
+            answer: "Sí. HomoText es un editor de estilo legal: mejora la legibilidad de tu borrador en lugar de engañar a los verificadores.",
+          },
+          {
+            question: "¿Cuánto cuesta?",
+            answer: "5 pasadas gratis al registrarse. Luego PRO por $9/mes o paquetes de tokens.",
+          },
+        ],
+      },
+      pt: {
+        h1: "HomoText — alternativa ao StealthGPT sem a zona cinzenta",
+        subtitle:
+          "O StealthGPT vende invisibilidade perante detectores. O HomoText é edição legal: o texto fica vivo, não oculto.",
+        metaTitle: "HomoText vs StealthGPT: edição legal, sem truques (2026)",
+        metaDescription:
+          "Uma alternativa ao StealthGPT sem zona cinzenta: reescrevemos sintaxe e ritmo sem mascarar nada. 5 execuções grátis, PRO $9/mês.",
+        cta: "Humanizar texto",
+        jtbdHeading: "Modo furtivo não melhora o texto",
+        jtbdText: [
+          "O StealthGPT se vende como ferramenta de invisibilidade, mas esconder texto dos algoritmos é zona cinzenta e a qualidade da escrita não muda.",
+          "O HomoText prioriza a legibilidade: remove clichês e quebra o ritmo mecânico mantendo-se como editor de estilo legal.",
+        ],
+        demoPlaceholder: "Cole texto que soa mecânico (até 1.000 caracteres)...",
+        killbox: [
+          { feature: "Posicionamento", homotext: "Editor legal", competitor: "Zona cinzenta de “invisibilidade”" },
+          { feature: "Resultado", homotext: "Vivo e legível", competitor: "Oculto, não melhorado" },
+          { feature: "Preço", homotext: "$9/mês, pacotes desde $5", competitor: "Assinatura em $" },
+          { feature: "Detector", homotext: "Embutido — verifique já", competitor: "—" },
+        ],
+        faq: [
+          {
+            question: "Como o HomoText difere do StealthGPT?",
+            answer: "Não escondemos o texto: reescrevemos em prosa viva. A sintaxe e o ritmo mudam como um humano faria. Sem truques invisíveis.",
+          },
+          {
+            question: "É legal?",
+            answer: "Sim. O HomoText é um editor de estilo legal: melhora a legibilidade do seu rascunho em vez de enganar verificadores.",
+          },
+          {
+            question: "Quanto custa?",
+            answer: "5 execuções grátis no cadastro. Depois PRO por $9/mês ou pacotes de tokens.",
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: "hix-ai",
+    name: "HIX.AI",
+    content: {
+      ru: {
+        h1: "HomoText — альтернатива HIX.AI: узкая специализация",
+        subtitle:
+          "HIX.AI — комбайн из писателя, чата и байпаса. HomoText — узкий инструмент, который делает одно: очеловечивает текст на 4 языках.",
+        metaTitle: "HomoText vs HIX.AI: сфокусированный гуманизатор (2026)",
+        metaDescription:
+          "HIX.AI — десятки инструментов в одной подписке. HomoText — узкий гуманизатор текста: 4 языка, 7 инструментов студии, 5 попыток бесплатно.",
+        cta: "Очеловечить текст",
+        jtbdHeading: "Комбайн не всегда лучше узкого инструмента",
+        jtbdText: [
+          "HIX.AI распыляется на писателя, чат и генератор картинок — за это платишь даже тем, что не используешь.",
+          "HomoText делает одно и делает хорошо: очеловечивает текст на русском, английском, испанском и португальском, с общим балансом бота и расширения.",
+        ],
+        demoPlaceholder: "Вставьте текст, который нужно очеловечить (до 1000 символов)...",
+        killbox: [
+          { feature: "Фокус", homotext: "Только очеловечивание", competitor: "Комбайн (писатель, чат, байпас)" },
+          { feature: "Языки", homotext: "RU + EN/ES/PT", competitor: "Много, но качество разное" },
+          { feature: "Цена", homotext: "5 бесплатно + 490 ₽/мес", competitor: "Подписка со множеством лимитов" },
+          { feature: "Доступ", homotext: "Расширение Chrome + бот", competitor: "Веб" },
+        ],
+        faq: [
+          {
+            question: "Чем HomoText лучше HIX.AI?",
+            answer: "HomoText — узкий инструмент: вся мощность направлена на очеловечивание. Вы не платите за функции, которыми не пользуетесь.",
+          },
+          {
+            question: "Сколько языков поддерживает HomoText?",
+            answer: "Четыре: русский, английский, испанский и португальский. Обработка и интерфейс — на всех четырёх.",
+          },
+          {
+            question: "Есть ли бесплатный тариф?",
+            answer: "Да, 5 бесплатных попыток при регистрации. Дальше — PRO за 490 ₽/мес или пакеты токенов.",
+          },
+        ],
+      },
+      en: {
+        h1: "HomoText — a HIX.AI alternative with a single focus",
+        subtitle:
+          "HIX.AI is an all-in-one of writer, chat and bypass. HomoText is a focused tool that does one thing: humanizes text in four languages.",
+        metaTitle: "HomoText vs HIX.AI: a focused humanizer (2026)",
+        metaDescription:
+          "HIX.AI bundles dozens of tools in one subscription. HomoText is a focused text humanizer: 4 languages, 7 studio tools, 5 runs free.",
+        cta: "Humanize text",
+        jtbdHeading: "An all-in-one isn't always better than a sharp tool",
+        jtbdText: [
+          "HIX.AI spreads across a writer, chat and image generator — you pay for features you don't use.",
+          "HomoText does one thing well: humanizes text in English, Spanish, Portuguese and Russian, with a shared balance across bot and extension.",
+        ],
+        demoPlaceholder: "Paste text you want to humanize (up to 1,000 characters)...",
+        killbox: [
+          { feature: "Focus", homotext: "Humanizing only", competitor: "All-in-one (writer, chat, bypass)" },
+          { feature: "Languages", homotext: "RU + EN/ES/PT", competitor: "Many, varied quality" },
+          { feature: "Price", homotext: "5 free + $9/month", competitor: "Subscription with many caps" },
+          { feature: "Access", homotext: "Chrome extension + bot", competitor: "Web" },
+        ],
+        faq: [
+          {
+            question: "How is HomoText better than HIX.AI?",
+            answer: "HomoText is a focused tool: all its power goes into humanizing. You don't pay for features you don't use.",
+          },
+          {
+            question: "How many languages does HomoText support?",
+            answer: "Four: English, Spanish, Portuguese and Russian — for both processing and the interface.",
+          },
+          {
+            question: "Is there a free plan?",
+            answer: "Yes, 5 free runs at sign-up. Then PRO at $9/month or token packs.",
+          },
+        ],
+      },
+      es: {
+        h1: "HomoText — alternativa a HIX.AI con un solo enfoque",
+        subtitle:
+          "HIX.AI es un todo en uno de escritor, chat y bypass. HomoText es una herramienta enfocada: humaniza texto en cuatro idiomas.",
+        metaTitle: "HomoText vs HIX.AI: un humanizador enfocado (2026)",
+        metaDescription:
+          "HIX.AI agrupa decenas de herramientas en una suscripción. HomoText es un humanizador enfocado: 4 idiomas, 7 herramientas, 5 pasadas gratis.",
+        cta: "Humanizar texto",
+        jtbdHeading: "Un todo en uno no siempre supera a una herramienta afilada",
+        jtbdText: [
+          "HIX.AI se reparte entre escritor, chat y generador de imágenes: pagas por funciones que no usas.",
+          "HomoText hace una cosa bien: humaniza texto en español, inglés, portugués y ruso, con saldo compartido entre bot y extensión.",
+        ],
+        demoPlaceholder: "Pega el texto que quieres humanizar (hasta 1.000 caracteres)...",
+        killbox: [
+          { feature: "Enfoque", homotext: "Solo humanización", competitor: "Todo en uno (escritor, chat, bypass)" },
+          { feature: "Idiomas", homotext: "RU + EN/ES/PT", competitor: "Muchos, calidad variable" },
+          { feature: "Precio", homotext: "5 gratis + $9/mes", competitor: "Suscripción con muchos límites" },
+          { feature: "Acceso", homotext: "Extensión Chrome + bot", competitor: "Web" },
+        ],
+        faq: [
+          {
+            question: "¿Por qué HomoText es mejor que HIX.AI?",
+            answer: "HomoText es una herramienta enfocada: toda su potencia va a la humanización. No pagas por funciones que no usas.",
+          },
+          {
+            question: "¿Cuántos idiomas soporta HomoText?",
+            answer: "Cuatro: español, inglés, portugués y ruso, tanto para el procesamiento como para la interfaz.",
+          },
+          {
+            question: "¿Hay plan gratuito?",
+            answer: "Sí, 5 pasadas gratis al registrarse. Luego PRO por $9/mes o paquetes de tokens.",
+          },
+        ],
+      },
+      pt: {
+        h1: "HomoText — alternativa ao HIX.AI com um único foco",
+        subtitle:
+          "O HIX.AI é um tudo-em-um de escritor, chat e bypass. O HomoText é uma ferramenta focada: humaniza texto em quatro idiomas.",
+        metaTitle: "HomoText vs HIX.AI: um humanizador focado (2026)",
+        metaDescription:
+          "O HIX.AI agrupa dezenas de ferramentas em uma assinatura. O HomoText é um humanizador focado: 4 idiomas, 7 ferramentas, 5 execuções grátis.",
+        cta: "Humanizar texto",
+        jtbdHeading: "Um tudo-em-um nem sempre supera uma ferramenta afiada",
+        jtbdText: [
+          "O HIX.AI se divide entre escritor, chat e gerador de imagens: você paga por funções que não usa.",
+          "O HomoText faz uma coisa bem: humaniza texto em português, inglês, espanhol e russo, com saldo compartilhado entre bot e extensão.",
+        ],
+        demoPlaceholder: "Cole o texto que quer humanizar (até 1.000 caracteres)...",
+        killbox: [
+          { feature: "Foco", homotext: "Só humanização", competitor: "Tudo-em-um (escritor, chat, bypass)" },
+          { feature: "Idiomas", homotext: "RU + EN/ES/PT", competitor: "Muitos, qualidade variável" },
+          { feature: "Preço", homotext: "5 grátis + $9/mês", competitor: "Assinatura com muitos limites" },
+          { feature: "Acesso", homotext: "Extensão Chrome + bot", competitor: "Web" },
+        ],
+        faq: [
+          {
+            question: "Por que o HomoText é melhor que o HIX.AI?",
+            answer: "O HomoText é uma ferramenta focada: toda a sua potência vai para a humanização. Você não paga por funções que não usa.",
+          },
+          {
+            question: "Quantos idiomas o HomoText suporta?",
+            answer: "Quatro: português, inglês, espanhol e russo, tanto no processamento quanto na interface.",
+          },
+          {
+            question: "Existe plano gratuito?",
+            answer: "Sim, 5 execuções grátis no cadastro. Depois PRO por $9/mês ou pacotes de tokens.",
+          },
+        ],
+      },
+    },
+  },
+  {
+    slug: "phrasly",
+    name: "Phrasly",
+    content: {
+      ru: {
+        h1: "HomoText — альтернатива Phrasly с проверкой результата",
+        subtitle:
+          "Phrasly обещает «проходить детекторы» на бесплатном лимите. HomoText делает текст живым и даёт встроенный детектор, чтобы сразу проверить результат.",
+        metaTitle: "HomoText vs Phrasly: живой текст и проверка (2026)",
+        metaDescription:
+          "Аналог Phrasly: перестраиваем синтаксис и ритм, а встроенный детектор подтверждает результат. 5 попыток бесплатно, PRO 490 ₽/мес.",
+        cta: "Очеловечить текст",
+        jtbdHeading: "Обещать «обход» — не то же, что показывать результат",
+        jtbdText: [
+          "Phrasly позиционируется как бесплатный гуманайзер для прохождения детекторов, но качество текста и проверка результата остаются за кадром.",
+          "HomoText убирает машинный ритм и штампы и тут же показывает оценку ИИ встроенным детектором — видно, что текст стал естественным, а не просто «спрятанным».",
+        ],
+        demoPlaceholder: "Вставьте текст, который нужно сделать живым (до 1000 символов)...",
+        killbox: [
+          { feature: "Проверка", homotext: "Встроенный детектор сразу", competitor: "Нужен внешний детектор" },
+          { feature: "Механика", homotext: "Синтаксис и ритм", competitor: "Перефраз / обход" },
+          { feature: "Языки", homotext: "RU + EN/ES/PT", competitor: "Фокус на английском" },
+          { feature: "Цена", homotext: "5 бесплатно + 490 ₽/мес", competitor: "Free-лимит" },
+        ],
+        faq: [
+          {
+            question: "Чем HomoText лучше Phrasly?",
+            answer: "Мы не просто обещаем «обход», а показываем результат: встроенный детектор даёт оценку ИИ сразу после обработки. И работаем на 4 языках.",
+          },
+          {
+            question: "Можно ли проверить результат?",
+            answer: "Да: детектор ИИ (0–100%) встроен в ту же студию — очеловечили и сразу увидели оценку, без сторонних сервисов.",
+          },
+          {
+            question: "Сколько стоит HomoText?",
+            answer: "5 бесплатных попыток при регистрации. Дальше — PRO за 490 ₽/мес или пакеты токенов.",
+          },
+        ],
+      },
+      en: {
+        h1: "HomoText — a Phrasly alternative that verifies the result",
+        subtitle:
+          "Phrasly promises to pass AI checkers on a free tier. HomoText makes text natural and gives you a built-in detector to verify the result right away.",
+        metaTitle: "HomoText vs Phrasly: natural text + verification (2026)",
+        metaDescription:
+          "A Phrasly alternative: we rewrite syntax and rhythm, and a built-in detector confirms the output. 5 runs free, PRO $9/month.",
+        cta: "Humanize text",
+        jtbdHeading: "Promising a “bypass” isn't the same as showing the result",
+        jtbdText: [
+          "Phrasly positions itself as a free humanizer for passing AI checkers, but text quality and verification stay out of frame.",
+          "HomoText removes the machine rhythm and clichés and immediately shows an AI score via the built-in detector — you can see the text became natural, not just hidden.",
+        ],
+        demoPlaceholder: "Paste text you want to make sound human (up to 1,000 characters)...",
+        killbox: [
+          { feature: "Verification", homotext: "Built-in detector right away", competitor: "Needs an external detector" },
+          { feature: "Mechanism", homotext: "Syntax and rhythm", competitor: "Paraphrase / bypass" },
+          { feature: "Languages", homotext: "RU + EN/ES/PT", competitor: "English-focused" },
+          { feature: "Price", homotext: "5 free + $9/month", competitor: "Free tier" },
+        ],
+        faq: [
+          {
+            question: "How is HomoText better than Phrasly?",
+            answer: "We don't just promise a “bypass” — we show the result: the built-in detector scores the output right after processing. And we work in four languages.",
+          },
+          {
+            question: "Can I verify the result?",
+            answer: "Yes: an AI detector (0–100%) sits in the same studio — humanize and see the score immediately, no third-party tools.",
+          },
+          {
+            question: "How much does HomoText cost?",
+            answer: "5 free runs at sign-up. Then PRO at $9/month or token packs.",
+          },
+        ],
+      },
+      es: {
+        h1: "HomoText — alternativa a Phrasly con verificación del resultado",
+        subtitle:
+          "Phrasly promete «pasar los detectores» con un nivel gratuito. HomoText hace el texto natural y ofrece un detector integrado para verificar el resultado al momento.",
+        metaTitle: "HomoText vs Phrasly: texto natural y verificación (2026)",
+        metaDescription:
+          "Una alternativa a Phrasly: reescribimos sintaxis y ritmo, y un detector integrado confirma el resultado. 5 pasadas gratis, PRO $9/mes.",
+        cta: "Humanizar texto",
+        jtbdHeading: "Prometer una “evasión” no es lo mismo que mostrar el resultado",
+        jtbdText: [
+          "Phrasly se posiciona como humanizador gratuito para pasar los detectores, pero la calidad del texto y la verificación quedan fuera de foco.",
+          "HomoText elimina el ritmo mecánico y los clichés y muestra al instante la puntuación de IA con el detector integrado: se ve que el texto se volvió natural, no solo oculto.",
+        ],
+        demoPlaceholder: "Pega el texto que quieres hacer natural (hasta 1.000 caracteres)...",
+        killbox: [
+          { feature: "Verificación", homotext: "Detector integrado al momento", competitor: "Requiere detector externo" },
+          { feature: "Mecanismo", homotext: "Sintaxis y ritmo", competitor: "Parafraseo / evasión" },
+          { feature: "Idiomas", homotext: "RU + EN/ES/PT", competitor: "Enfoque en inglés" },
+          { feature: "Precio", homotext: "5 gratis + $9/mes", competitor: "Nivel gratuito" },
+        ],
+        faq: [
+          {
+            question: "¿Por qué HomoText es mejor que Phrasly?",
+            answer: "No solo prometemos una “evasión”: mostramos el resultado. El detector integrado puntúa el texto justo después de procesarlo. Y funciona en cuatro idiomas.",
+          },
+          {
+            question: "¿Puedo verificar el resultado?",
+            answer: "Sí: el detector de IA (0–100%) está en el mismo estudio: humanizas y ves la puntuación al instante, sin herramientas externas.",
+          },
+          {
+            question: "¿Cuánto cuesta HomoText?",
+            answer: "5 pasadas gratis al registrarse. Luego PRO por $9/mes o paquetes de tokens.",
+          },
+        ],
+      },
+      pt: {
+        h1: "HomoText — alternativa ao Phrasly com verificação do resultado",
+        subtitle:
+          "O Phrasly promete «passar nos detectores» com um nível gratuito. O HomoText torna o texto natural e oferece um detector integrado para verificar o resultado na hora.",
+        metaTitle: "HomoText vs Phrasly: texto natural e verificação (2026)",
+        metaDescription:
+          "Uma alternativa ao Phrasly: reescrevemos sintaxe e ritmo, e um detector integrado confirma o resultado. 5 execuções grátis, PRO $9/mês.",
+        cta: "Humanizar texto",
+        jtbdHeading: "Prometer uma “evasão” não é o mesmo que mostrar o resultado",
+        jtbdText: [
+          "O Phrasly se posiciona como humanizador gratuito para passar nos detectores, mas a qualidade do texto e a verificação ficam de fora.",
+          "O HomoText remove o ritmo mecânico e os clichês e mostra na hora a pontuação de IA com o detector integrado: dá para ver que o texto ficou natural, não apenas oculto.",
+        ],
+        demoPlaceholder: "Cole o texto que quer tornar natural (até 1.000 caracteres)...",
+        killbox: [
+          { feature: "Verificação", homotext: "Detector integrado na hora", competitor: "Precisa de detector externo" },
+          { feature: "Mecanismo", homotext: "Sintaxe e ritmo", competitor: "Paráfrase / evasão" },
+          { feature: "Idiomas", homotext: "RU + EN/ES/PT", competitor: "Foco no inglês" },
+          { feature: "Preço", homotext: "5 grátis + $9/mês", competitor: "Nível gratuito" },
+        ],
+        faq: [
+          {
+            question: "Por que o HomoText é melhor que o Phrasly?",
+            answer: "Não apenas prometemos uma “evasão”: mostramos o resultado. O detector integrado pontua o texto logo após o processamento. E funciona em quatro idiomas.",
+          },
+          {
+            question: "Posso verificar o resultado?",
+            answer: "Sim: o detector de IA (0–100%) fica no mesmo estúdio: você humaniza e vê a pontuação na hora, sem ferramentas externas.",
+          },
+          {
+            question: "Quanto custa o HomoText?",
+            answer: "5 execuções grátis no cadastro. Depois PRO por $9/mês ou pacotes de tokens.",
+          },
+        ],
+      },
+    },
+  },
 ]
 
 export function getCompetitor(slug: string): Competitor | undefined {
@@ -1082,7 +1666,15 @@ export function getCompetitor(slug: string): Competitor | undefined {
 
 /** Слаги сравнений для футера: базовый набор + для ru — RU-специфичные. */
 export function footerAlternativeSlugs(locale: Locale): string[] {
-  const base = ["quillbot", "stealthwriter", "wordai"]
+  const base = [
+    "quillbot",
+    "stealthwriter",
+    "wordai",
+    "undetectable-ai",
+    "stealthgpt",
+    "hix-ai",
+    "phrasly",
+  ]
   return locale === "ru"
     ? [...base, "killer-antiplagiat", "retext-ai", "prostotext"]
     : base

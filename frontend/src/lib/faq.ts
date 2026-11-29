@@ -59,3 +59,23 @@ export function detectorFaqItems(locale: Locale): FaqItem[] {
     answer: t(locale, `detector.faq.${n}.a`),
   }))
 }
+
+/** FAQ кластера «AI-хуманайзер» (/ai-humanizer) — тот же принцип. */
+export const HUMANIZER_FAQ_KEYS = [1, 2, 3] as const
+
+export function humanizerFaqItems(locale: Locale): FaqItem[] {
+  return HUMANIZER_FAQ_KEYS.map((n) => ({
+    question: t(locale, `humanizer.faq.${n}.q`),
+    answer: t(locale, `humanizer.faq.${n}.a`),
+  }))
+}
+
+/** FAQ кластера «Undetectable AI» (/undetectable-ai). */
+export const UNDETECTABLE_FAQ_KEYS = [1, 2, 3] as const
+
+export function undetectableFaqItems(locale: Locale): FaqItem[] {
+  return UNDETECTABLE_FAQ_KEYS.map((n) => ({
+    question: t(locale, `undetectable.faq.${n}.q`),
+    answer: t(locale, `undetectable.faq.${n}.a`),
+  }))
+}
