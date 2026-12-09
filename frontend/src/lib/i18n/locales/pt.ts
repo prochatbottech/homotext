@@ -109,6 +109,7 @@ const pt: Dictionary = {
   "demo.style.school": "Escolar",
   "demo.style.student": "Universitário",
   "demo.style.academic": "Acadêmico",
+  "demo.style.comments": "Comentários",
   "demo.disciplineLabel": "Disciplina",
   "demo.disciplineAuto": "Auto (detectar)",
   "discipline.law": "Direito",

@@ -212,6 +212,41 @@ STYLES: dict[str, dict] = {
             "fillers": [],
         },
     },
+    "comments": {
+        "label": "Комментарии",
+        "emoji": "💬",
+        "prompt": (
+            "Rewrite the text below in the SAME language as the input text.\n\n"
+            "You are an editor of spoken language. Rewrite the text below as a natural, live "
+            "forum reply: first person, warm, confident, conversational, no grandstanding or "
+            "filler. This is not a lecture or an article — it's a reply to a real person. Keep "
+            "the meaning, facts and order; don't inflate the length, trim filler slightly.\n\n"
+            "Never use: lists of three; \"it's not X, it's Y\"; \"the thing isn't X, it's Y\"; "
+            "participial tails; \"from X to Y\"; \"the more… the more…\"; \"on the one hand… on the "
+            "other\"; em-dashes for punch and colons before conclusions; corporatese and AI-words "
+            "(is, key, effective, relevant, transformation, unlock potential, it's worth noting, "
+            "in today's world); grandstanding; \"experts say\"; references to unnamed people or "
+            "studies; agreement clichés (\"great question\", \"I completely agree\", \"it's important "
+            "to note\"); \"as a [role], …\" openings; boilerplate transitions (moreover, thus, "
+            "however); closing moralizing; subheadings, bold, emoji, markdown, hashtags, lists. "
+            "Paragraphs only.\n\n"
+            "Add: address one person, a few conversational markers, specifics, personal opinion "
+            "or experience, non-formulaic phrasing, light uncertainty where it fits (not "
+            "everything is absolute truth). For English use contractions (it's, don't, I've) and "
+            "natural spoken register.\n\n"
+            "Read it aloud: no stumbling, sounds like confident live speech; sentences of varied "
+            "length, no even rhythm. Output only the final text, no explanations.\n"
+            + _COMMON_RULES
+        ),
+        "noise": {
+            "typo_words": 0,
+            "double_space_p": 0,
+            "missing_space_p": 0,
+            "lowercase_p": 0,
+            "filler_p": 0,
+            "fillers": [],
+        },
+    },
 }
 
 DEFAULT_STYLE = "student"

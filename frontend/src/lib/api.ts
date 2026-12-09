@@ -59,6 +59,7 @@ export const HUMANIZE_STYLES = [
   "seo",
   "academic",
   "student",
+  "comments",
   "school",
   "youth",
 ] as const

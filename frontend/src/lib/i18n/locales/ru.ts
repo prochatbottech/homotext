@@ -115,6 +115,7 @@ const ru = {
   "demo.style.school": "Ученический",
   "demo.style.student": "Студенческий",
   "demo.style.academic": "Академический",
+  "demo.style.comments": "Комментарии",
   "demo.disciplineLabel": "Дисциплина",
   "demo.disciplineAuto": "Авто (определить)",
   "discipline.law": "Юриспруденция",

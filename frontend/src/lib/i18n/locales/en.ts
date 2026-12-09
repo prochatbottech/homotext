@@ -109,6 +109,7 @@ const en: Dictionary = {
   "demo.style.school": "School",
   "demo.style.student": "Student",
   "demo.style.academic": "Academic",
+  "demo.style.comments": "Comments",
   "demo.disciplineLabel": "Discipline",
   "demo.disciplineAuto": "Auto (detect)",
   "discipline.law": "Law",
