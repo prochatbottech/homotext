@@ -43,7 +43,6 @@ STYLES: dict[str, dict] = {
             "Напоминаю: жёсткого мата быть не должно — только лёгкие словечки или маскировка со звёздочкой."
         ),
         "noise": {
-            "homoglyph_pct": 17,
             "typo_words": 2,
             "double_space_p": 50,
             "missing_space_p": 40,
@@ -69,7 +68,6 @@ STYLES: dict[str, dict] = {
             "Напоминаю: мат исключён полностью — только простые невинные словечки."
         ),
         "noise": {
-            "homoglyph_pct": 10,
             "typo_words": 1,
             "double_space_p": 30,
             "missing_space_p": 25,
@@ -97,7 +95,6 @@ STYLES: dict[str, dict] = {
             "Напоминаю: мат исключён полностью, эмодзи тоже."
         ),
         "noise": {
-            "homoglyph_pct": 8,
             "typo_words": 1,
             "typo_chance_p": 60,
             "double_space_p": 20,
@@ -126,7 +123,6 @@ STYLES: dict[str, dict] = {
             "Напоминаю: это строгий научный текст — никакого сленга, мата и разговорных оборотов."
         ),
         "noise": {
-            "homoglyph_pct": 4,
             "typo_words": 0,
             "double_space_p": 0,
             "missing_space_p": 0,
@@ -147,7 +143,6 @@ STYLES: dict[str, dict] = {
             + _COMMON_RULES
         ),
         "noise": {
-            "homoglyph_pct": 0,
             "typo_words": 0,
             "double_space_p": 8,
             "missing_space_p": 4,
@@ -168,7 +163,6 @@ STYLES: dict[str, dict] = {
             + _COMMON_RULES
         ),
         "noise": {
-            "homoglyph_pct": 0,
             "typo_words": 0,
             "double_space_p": 10,
             "missing_space_p": 6,
@@ -189,7 +183,6 @@ STYLES: dict[str, dict] = {
             + _COMMON_RULES
         ),
         "noise": {
-            "homoglyph_pct": 0,
             "typo_words": 0,
             "double_space_p": 6,
             "missing_space_p": 4,
@@ -211,7 +204,6 @@ STYLES: dict[str, dict] = {
             + _COMMON_RULES
         ),
         "noise": {
-            "homoglyph_pct": 0,
             "typo_words": 0,
             "double_space_p": 12,
             "missing_space_p": 8,
@@ -255,23 +247,7 @@ async def _call(system: str, text: str, temperature: float = 0.95) -> tuple[str,
 def _post_process(text: str, profile: dict) -> str:
     """Шум-инъекции по профилю стиля (проценты — вероятности срабатывания шага)."""
 
-    # 1. Homoglyph attack — замена латиницы на похожие кириллические символы
-    homoglyphs = {
-        'a': 'а', 'e': 'е', 'o': 'о', 'c': 'с', 'p': 'р', 'x': 'х', 'y': 'у',
-        'A': 'А', 'E': 'Е', 'O': 'О', 'C': 'С', 'P': 'Р', 'X': 'Х', 'Y': 'У',
-    }
-    pct = profile.get("homoglyph_pct", 0)
-    if pct > 0:
-        chars = list(text)
-        eligible = [i for i, c in enumerate(chars) if c.lower() in {k.lower(): k for k in homoglyphs}]
-        count = max(1, len(eligible) * pct // 100)
-        if eligible and count <= len(eligible):
-            for idx in random.sample(eligible, count):
-                c = chars[idx]
-                chars[idx] = homoglyphs.get(c, c)
-        text = ''.join(chars)
-
-    # 2. Typo simulation — перестановка соседних букв в словах
+    # 1. Typo simulation — перестановка соседних букв в словах
     typo_words = profile.get("typo_words", 0)
     typo_chance = profile.get("typo_chance_p", 100)
     words = text.split()
@@ -291,27 +267,27 @@ def _post_process(text: str, profile: dict) -> str:
             done += 1
     text = ' '.join(words)
 
-    # 3. Random double space
+    # 2. Random double space
     if profile.get("double_space_p", 0) and random.random() * 100 < profile["double_space_p"]:
         spaces = [i for i, c in enumerate(text) if c == ' ']
         if len(spaces) > 3:
             pos = random.choice(spaces[1:-1])
             text = text[:pos] + '  ' + text[pos + 1:]
 
-    # 4. Missing space after period
+    # 3. Missing space after period
     if profile.get("missing_space_p", 0) and random.random() * 100 < profile["missing_space_p"]:
         dots = [m.start() for m in re.finditer(r'\. [A-ZА-ЯЁ]', text)]
         if dots:
             pos = random.choice(dots)
             text = text[:pos] + '.' + text[pos + 2:]
 
-    # 5. Random lowercase after period
+    # 4. Random lowercase after period
     if profile.get("lowercase_p", 0) and random.random() * 100 < profile["lowercase_p"]:
         def _lower_after_period(m):
             return m.group(0)[:-1] + m.group(0)[-1].lower()
         text = re.sub(r'\. [A-ZА-ЯЁ]', _lower_after_period, text, count=1)
 
-    # 6. Filler-вставки в конце случайного предложения
+    # 5. Filler-вставки в конце случайного предложения
     fillers = profile.get("fillers") or []
     if fillers and profile.get("filler_p", 0) and random.random() * 100 < profile["filler_p"]:
         filler = random.choice(fillers)
@@ -340,6 +316,23 @@ def build_system_prompt(style: str, extra: str | None, discipline: str | None = 
     return prompt
 
 
+def _language_lock(text: str) -> str:
+    """Языковой замок: для не-русского входа жёстко фиксируем язык вывода.
+
+    Стиль-промпты (student/school/youth) написаны по-русски с русским сленгом,
+    из-за чего модель на коротком англ. тексте иногда переключается в русский.
+    Этот абзац идёт ПЕРВЫМ в системном промпте и перевешивает стилевые примеры.
+    """
+    if re.search(r"[а-яёА-ЯЁ]", text or ""):
+        return ""
+    return (
+        "LANGUAGE LOCK (highest priority): the input text is NOT Russian — "
+        "rewrite it STRICTLY in the input's own language (English stays English). "
+        "Never output Russian, never use Cyrillic letters, Russian words or Russian "
+        "slang; the style examples are illustrative only."
+    )
+
+
 async def humanize(
     text: str,
     passes: int = 2,
@@ -358,6 +351,9 @@ async def humanize(
     if discipline is None and style in humantext_rules.ACADEMIC_STYLES:
         discipline = humantext_rules.detect_discipline(text)
     system = build_system_prompt(style, extra, discipline)
+    lock = _language_lock(text)
+    if lock:
+        system = lock + "\n\n" + system
     result, tokens = await _call(system, text, temperature=0.95)
 
     # Валидируем ДО шум-инъекций: опечатки/гомоглифы исказили бы метрики.
