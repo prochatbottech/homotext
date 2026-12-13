@@ -111,3 +111,53 @@ def verify_telegram_init_data(raw: str, bot_token: str, max_age: int = 86400) ->
             return None
         return user
     return None
+
+
+def verify_vk_launch_params(raw_query: str, secret: str, max_age: int = 86400) -> dict | None:
+    """Проверить подпись launch-параметров VK Mini App.
+
+    VK передаёт параметры запуска в query-строке (`vk_app_id`, `vk_user_id`,
+    `vk_ts`, …) и подпись `sign = HMAC_SHA256(secret, data_check_string)`, где
+    `data_check_string` — все параметры КРОМЕ `sign`, отсортированные по ключу,
+    в виде `key=value&key2=value2` с RAW (URL-encoded) значениями.
+    """
+    if not raw_query or not secret:
+        return None
+
+    pairs: list[tuple[str, str]] = []
+    sign: str | None = None
+    for chunk in raw_query.lstrip("?").split("&"):
+        if not chunk:
+            continue
+        if "=" in chunk:
+            k, v = chunk.split("=", 1)
+        else:
+            k, v = chunk, ""
+        if k == "sign":
+            sign = v
+            continue
+        pairs.append((k, v))
+
+    if not pairs or not sign:
+        return None
+
+    data_check_string = "&".join(f"{k}={v}" for k, v in sorted(pairs, key=lambda kv: kv[0]))
+    calc = hmac.new(secret.encode(), data_check_string.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(calc, sign):
+        return None
+
+    vk_ts = next((v for k, v in pairs if k == "vk_ts"), None)
+    if vk_ts:
+        try:
+            if abs(time.time() - int(vk_ts)) > max_age:
+                return None
+        except (ValueError, TypeError):
+            return None
+
+    user_id = next((v for k, v in pairs if k == "vk_user_id"), None)
+    if not user_id:
+        return None
+    return {
+        "vk_app_id": next((v for k, v in pairs if k == "vk_app_id"), None),
+        "vk_user_id": user_id,
+    }

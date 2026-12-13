@@ -105,6 +105,8 @@ async def init_db():
         await db.execute("ALTER TABLE users ADD COLUMN yandex_id TEXT")
     if cols and "google_id" not in cols:
         await db.execute("ALTER TABLE users ADD COLUMN google_id TEXT")
+    if cols and "vk_id" not in cols:
+        await db.execute("ALTER TABLE users ADD COLUMN vk_id TEXT")
     # Язык интерфейса бота и «своя инструкция» к очеловечиванию — переживают
     # рестарт бота (в отличие от context.user_data).
     if cols and "lang" not in cols:
@@ -215,6 +217,10 @@ async def init_db():
     # Уникальность google_id — для входа через Google.
     await db.execute(
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id)"
+    )
+    # Уникальность vk_id — для входа через VK Mini App.
+    await db.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_vk_id ON users(vk_id)"
     )
 
     # Бэкфилл: выдать реферальный код всем старым пользователям без кода.

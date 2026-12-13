@@ -225,6 +225,57 @@ async def login_by_google(
     return user_id
 
 
+async def find_by_vk_id(db, vk_id: str) -> str | None:
+    cursor = await db.execute("SELECT id FROM users WHERE vk_id = ?", (vk_id,))
+    row = await cursor.fetchone()
+    return row["id"] if row else None
+
+
+async def attach_vk(
+    db, user_id: str, vk_id: str, first_name: str = "", overwrite: bool = False
+) -> None:
+    """Привязать vk_id к аккаунту (пустая/совпадающая колонка). Без commit."""
+    cursor = await db.execute("SELECT * FROM users WHERE id = ?", (user_id,))
+    row = await cursor.fetchone()
+    if not row:
+        return
+    sets: list[str] = []
+    values: list = []
+    current_vk = (row["vk_id"] or "").strip()
+    if not current_vk or overwrite or current_vk == vk_id:
+        sets.append("vk_id = ?")
+        values.append(vk_id)
+    if first_name and not (row["first_name"] or "").strip():
+        sets.append("first_name = ?")
+        values.append(first_name)
+    if not sets:
+        return
+    values.append(user_id)
+    await db.execute(f"UPDATE users SET {', '.join(sets)} WHERE id = ?", tuple(values))
+
+
+async def register_by_vk(
+    db, vk_id: str, first_name: str = "", ref_code: str | None = None
+) -> str:
+    """Создать аккаунт по vk_id (VK Mini App, без email). Без commit."""
+    user_id = str(uuid.uuid4())
+    await db.execute(
+        """INSERT INTO users (id, vk_id, first_name, referral_code)
+           VALUES (?, ?, ?, ?)""",
+        (user_id, vk_id, first_name, generate_referral_code()),
+    )
+    await db.execute(
+        "INSERT OR IGNORE INTO subscriptions (user_id) VALUES (?)", (user_id,)
+    )
+    await apply_referral(db, user_id, ref_code)
+    return user_id
+
+
+async def login_by_vk(db, vk_id: str) -> str | None:
+    """Найти аккаунт по vk_id. None — не найден (не создаёт)."""
+    return await find_by_vk_id(db, vk_id)
+
+
 async def get_user_id_from_token(db, token: str) -> str | None:
     cursor = await db.execute(
         "SELECT user_id FROM sessions WHERE token = ? AND expires_at > CURRENT_TIMESTAMP",

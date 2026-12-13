@@ -85,6 +85,11 @@ GOOGLE_REDIRECT_URI = os.getenv(
     "GOOGLE_REDIRECT_URI", "https://homotext.ru/auth-callback"
 )
 
+# VK Mini App: вход внутри ВКонтакте по launch-параметрам (sign).
+VK_APP_ID = os.getenv("VK_APP_ID", "")
+VK_CLIENT_SECRET = os.getenv("VK_CLIENT_SECRET", "")
+VK_SERVICE_TOKEN = os.getenv("VK_SERVICE_TOKEN", "")
+
 # --- Robokassa: международные (разовые) платежи для en/es/pt ---
 # Robokassa рассчитывается в рублях: USD на сайте — только отображение,
 # списание идёт по фиксированному курсу ROBOKASSA_USD_RATE.

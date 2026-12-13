@@ -122,14 +122,19 @@ async def free_tokens_today(db) -> int:
 
 
 async def has_social_login(db, user_id: str) -> bool:
-    """Привязан ли к аккаунту Telegram или Яндекс."""
+    """Привязан ли к аккаунту Telegram, Яндекс, Google или VK."""
     cursor = await db.execute(
-        "SELECT telegram_id, yandex_id, google_id FROM users WHERE id = ?", (user_id,)
+        "SELECT telegram_id, yandex_id, google_id, vk_id FROM users WHERE id = ?", (user_id,)
     )
     row = await cursor.fetchone()
     if not row:
         return False
-    return bool(row["telegram_id"]) or bool(row["yandex_id"]) or bool(row["google_id"])
+    return (
+        bool(row["telegram_id"])
+        or bool(row["yandex_id"])
+        or bool(row["google_id"])
+        or bool(row["vk_id"])
+    )
 
 
 async def attempt_kind(db, user_id: str) -> tuple[str, int, int]:

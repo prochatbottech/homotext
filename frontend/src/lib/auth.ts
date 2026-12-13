@@ -7,6 +7,7 @@ export type User = {
   telegram_id: string | null
   yandex_id: string | null
   google_id: string | null
+  vk_id: string | null
   username: string | null
   first_name: string | null
   tokens_balance: number
@@ -136,6 +137,13 @@ export function miniAppAuth(initData: string) {
   return request<{ token: string; user: User }>("/api/miniapp-auth", {
     method: "POST",
     body: JSON.stringify({ init_data: initData }),
+  })
+}
+
+export function vkMiniAppAuth(launchParams: string) {
+  return request<{ token: string; user: User }>("/api/vk-auth", {
+    method: "POST",
+    body: JSON.stringify({ launch_params: launchParams }),
   })
 }
 

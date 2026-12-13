@@ -46,6 +46,8 @@ from lib.config import (
     AFFILIATE_BUYER_DISCOUNT,
     INTERNATIONAL_PACKS,
     ROBOKASSA_IP_NETWORKS,
+    VK_APP_ID,
+    VK_CLIENT_SECRET,
     pack_price_rub,
     robokassa_configured,
 )
@@ -53,7 +55,7 @@ from lib.yookassa_client import create_payment, handle_webhook
 from lib import robokassa_client
 from lib import humantext_rules
 from lib.orders import reserve_order, mark_order_created, mark_order_paid
-from lib.auth import hash_password, verify_password, new_session_token, new_api_key, hash_api_key, verify_telegram_auth, verify_telegram_init_data
+from lib.auth import hash_password, verify_password, new_session_token, new_api_key, hash_api_key, verify_telegram_auth, verify_telegram_init_data, verify_vk_launch_params
 from lib.users import (
     get_user_id_from_token,
     get_user_id_from_api_key,
@@ -65,6 +67,9 @@ from lib.users import (
     attach_google,
     register_by_google,
     login_by_google,
+    attach_vk,
+    register_by_vk,
+    login_by_vk,
     apply_referral,
     get_referred_by,
     generate_referral_code,
@@ -273,6 +278,7 @@ def user_payload(row, balance: int) -> dict:
         "avatar_url": row["avatar_url"] or "",
         "yandex_id": row["yandex_id"] or "",
         "google_id": row["google_id"] or "",
+        "vk_id": row["vk_id"] or "",
         "is_admin": bool(row["is_admin"]),
     }
 
@@ -658,6 +664,82 @@ async def api_miniapp_register(req: MiniAppRegisterRequest):
         u = await get_user(db, user_id)
         balance = await get_balance(db, user_id)
         return {"token": token, "user": user_payload(u, balance)}
+    finally:
+        await db.close()
+
+
+class VkLaunchRequest(BaseModel):
+    """Сырая query-строка launch-параметров VK (vk_app_id/vk_user_id/vk_ts/sign)."""
+    launch_params: str
+
+
+@app.post("/api/vk-auth")
+async def api_vk_auth(req: VkLaunchRequest):
+    """Вход в VK Mini App по launch-параметрам (silent, внутри ВКонтакте)."""
+    if not VK_CLIENT_SECRET:
+        raise HTTPException(status_code=503, detail="Вход через VK не настроен")
+    launch = verify_vk_launch_params(req.launch_params, VK_CLIENT_SECRET)
+    if not launch:
+        raise HTTPException(status_code=401, detail="Неверная подпись launch-параметров")
+    vk_id = str(launch["vk_user_id"])
+
+    db = await get_db()
+    try:
+        user_id = await login_by_vk(db, vk_id)
+        if user_id is None:
+            try:
+                user_id = await register_by_vk(db, vk_id)
+                await db.commit()
+            except sqlite3.IntegrityError:
+                await db.rollback()
+                user_id = await login_by_vk(db, vk_id)
+                if user_id is None:
+                    raise HTTPException(status_code=500, detail="Не удалось создать аккаунт VK")
+
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, user_id),
+        )
+        await db.commit()
+
+        user = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return {"token": token, "user": user_payload(user, balance)}
+    finally:
+        await db.close()
+
+
+@app.post("/api/vk-link")
+async def api_vk_link(req: VkLaunchRequest, authorization: str | None = Header(default=None)):
+    """Привязать VK к текущему аккаунту (для вошедших по email/Telegram)."""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Требуется вход")
+    if not VK_CLIENT_SECRET:
+        raise HTTPException(status_code=503, detail="Вход через VK не настроен")
+    launch = verify_vk_launch_params(req.launch_params, VK_CLIENT_SECRET)
+    if not launch:
+        raise HTTPException(status_code=401, detail="Неверная подпись launch-параметров")
+    vk_id = str(launch["vk_user_id"])
+
+    db = await get_db()
+    try:
+        user_id = await get_user_id_from_token(db, authorization[7:].strip())
+        if not user_id:
+            raise HTTPException(status_code=401, detail="Сессия недействительна")
+
+        # VK уже привязан к другому аккаунту — сливаем в текущий.
+        cursor = await db.execute("SELECT id FROM users WHERE vk_id = ?", (vk_id,))
+        row = await cursor.fetchone()
+        if row and row["id"] != user_id:
+            await merge_users(db, user_id, row["id"])
+
+        await attach_vk(db, user_id, vk_id, overwrite=True)
+        await db.commit()
+
+        user = await get_user(db, user_id)
+        balance = await get_balance(db, user_id)
+        return user_payload(user, balance)
     finally:
         await db.close()
 
