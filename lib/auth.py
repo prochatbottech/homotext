@@ -1,9 +1,10 @@
+import base64
 import hashlib
 import hmac
 import json
 import secrets
 import time
-from urllib.parse import unquote
+from urllib.parse import quote_plus, unquote, unquote_plus
 
 
 def hash_password(password: str) -> str:
@@ -113,13 +114,43 @@ def verify_telegram_init_data(raw: str, bot_token: str, max_age: int = 86400) ->
     return None
 
 
+def _vk_signed_candidates(pairs: list[tuple[str, str]]) -> list[str]:
+    """Строки, по которым VK может считать `sign` (разные реализации расходятся).
+
+    VK подписывает ТОЛЬКО параметры с префиксом `vk_`, отсортированные по ключу.
+    Расхождения между библиотеками — в кодировании значений
+    (`URLSearchParams.toString()` пере-кодирует их как form-urlencoded, PHP-пример
+    из доков подставляет декодированные значения как есть).
+    """
+    vk_only = sorted(((k, unquote_plus(v)) for k, v in pairs if k.startswith("vk_")), key=lambda kv: kv[0])
+    if not vk_only:
+        return []
+    encoded = "&".join(f"{k}={quote_plus(v, safe='*-._')}" for k, v in vk_only)
+    decoded = "&".join(f"{k}={v}" for k, v in vk_only)
+    raw = "&".join(f"{k}={v}" for k, v in sorted(((k, v) for k, v in pairs if k.startswith("vk_")), key=lambda kv: kv[0]))
+    everything = "&".join(f"{k}={v}" for k, v in sorted(pairs, key=lambda kv: kv[0]))
+    return list(dict.fromkeys([encoded, decoded, raw, everything]))
+
+
+def _vk_sign_matches(sign: str, secret: str, candidates: list[str]) -> bool:
+    want = sign.strip()
+    want_b64 = want.rstrip("=")
+    want_hex = want.lower()
+    for data in candidates:
+        digest = hmac.new(secret.encode(), data.encode(), hashlib.sha256).digest()
+        b64 = base64.urlsafe_b64encode(digest).decode().rstrip("=")
+        if hmac.compare_digest(want_b64, b64) or hmac.compare_digest(want_hex, digest.hex()):
+            return True
+    return False
+
+
 def verify_vk_launch_params(raw_query: str, secret: str, max_age: int = 86400) -> dict | None:
     """Проверить подпись launch-параметров VK Mini App.
 
     VK передаёт параметры запуска в query-строке (`vk_app_id`, `vk_user_id`,
-    `vk_ts`, …) и подпись `sign = HMAC_SHA256(secret, data_check_string)`, где
-    `data_check_string` — все параметры КРОМЕ `sign`, отсортированные по ключу,
-    в виде `key=value&key2=value2` с RAW (URL-encoded) значениями.
+    `vk_ts`, …) и подпись `sign` = base64url(HMAC_SHA256(secret, data_check_string))
+    без паддинга, где `data_check_string` — только параметры `vk_*`
+    (кроме `sign`), отсортированные по ключу, в виде `key=value&key2=value2`.
     """
     if not raw_query or not secret:
         return None
@@ -134,18 +165,18 @@ def verify_vk_launch_params(raw_query: str, secret: str, max_age: int = 86400) -
         else:
             k, v = chunk, ""
         if k == "sign":
-            sign = v
+            sign = unquote_plus(v)
             continue
         pairs.append((k, v))
 
     if not pairs or not sign:
         return None
 
-    data_check_string = "&".join(f"{k}={v}" for k, v in sorted(pairs, key=lambda kv: kv[0]))
-    calc = hmac.new(secret.encode(), data_check_string.encode(), hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(calc, sign):
+    candidates = _vk_signed_candidates(pairs)
+    if not candidates or not _vk_sign_matches(sign, secret, candidates):
         return None
 
+    pairs = [(k, unquote_plus(v)) for k, v in pairs]
     vk_ts = next((v for k, v in pairs if k == "vk_ts"), None)
     if vk_ts:
         try:

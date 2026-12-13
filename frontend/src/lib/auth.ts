@@ -147,6 +147,13 @@ export function vkMiniAppAuth(launchParams: string) {
   })
 }
 
+export function vkLinkAccount(launchParams: string, email: string, password: string) {
+  return request<{ token: string; user: User }>("/api/vk-link-account", {
+    method: "POST",
+    body: JSON.stringify({ launch_params: launchParams, email, password }),
+  })
+}
+
 export function miniAppLink(initData: string, email: string, password: string) {
   return request<{ token: string; user: User }>("/api/miniapp-link", {
     method: "POST",

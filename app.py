@@ -673,6 +673,13 @@ class VkLaunchRequest(BaseModel):
     launch_params: str
 
 
+class VkLinkRequest(BaseModel):
+    """Вход в существующий аккаунт сайта из VK Mini App (email+пароль)."""
+    launch_params: str
+    email: str
+    password: str = Field(..., min_length=6, max_length=128)
+
+
 @app.post("/api/vk-auth")
 async def api_vk_auth(req: VkLaunchRequest):
     """Вход в VK Mini App по launch-параметрам (silent, внутри ВКонтакте)."""
@@ -680,6 +687,9 @@ async def api_vk_auth(req: VkLaunchRequest):
         raise HTTPException(status_code=503, detail="Вход через VK не настроен")
     launch = verify_vk_launch_params(req.launch_params, VK_CLIENT_SECRET)
     if not launch:
+        # Диагностика в journal: какие ключи реально пришли (значения/секрет не пишем).
+        keys = sorted({c.split("=", 1)[0] for c in req.launch_params.lstrip("?").split("&") if c})
+        print(f"[vk-auth] bad sign, keys={keys}", flush=True)
         raise HTTPException(status_code=401, detail="Неверная подпись launch-параметров")
     vk_id = str(launch["vk_user_id"])
 
@@ -719,6 +729,9 @@ async def api_vk_link(req: VkLaunchRequest, authorization: str | None = Header(d
         raise HTTPException(status_code=503, detail="Вход через VK не настроен")
     launch = verify_vk_launch_params(req.launch_params, VK_CLIENT_SECRET)
     if not launch:
+        # Диагностика в journal: какие ключи реально пришли (значения/секрет не пишем).
+        keys = sorted({c.split("=", 1)[0] for c in req.launch_params.lstrip("?").split("&") if c})
+        print(f"[vk-auth] bad sign, keys={keys}", flush=True)
         raise HTTPException(status_code=401, detail="Неверная подпись launch-параметров")
     vk_id = str(launch["vk_user_id"])
 
@@ -740,6 +753,51 @@ async def api_vk_link(req: VkLaunchRequest, authorization: str | None = Header(d
         user = await get_user(db, user_id)
         balance = await get_balance(db, user_id)
         return user_payload(user, balance)
+    finally:
+        await db.close()
+
+
+@app.post("/api/vk-link-account")
+async def api_vk_link_account(req: VkLinkRequest):
+    """Войти в аккаунт сайта (email+пароль) из VK Mini App и привязать к нему VK.
+
+    Нужно, когда человек уже платит на сайте: VK-вход иначе создаёт отдельный
+    бесплатный аккаунт по vk_id, и подписка «не видна».
+    """
+    launch = verify_vk_launch_params(req.launch_params, VK_CLIENT_SECRET)
+    if not launch:
+        raise HTTPException(status_code=401, detail="Неверная подпись launch-параметров")
+    vk_id = str(launch["vk_user_id"])
+
+    email = req.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Некорректный email")
+
+    db = await get_db()
+    try:
+        cursor = await db.execute("SELECT * FROM users WHERE email = ?", (email,))
+        row = await cursor.fetchone()
+        if not row or not row["password_hash"] or not verify_password(req.password, row["password_hash"]):
+            raise HTTPException(status_code=401, detail="Неверный email или пароль")
+
+        # vk_id занят отдельным аккаунтом? -> слить его В email-аккаунт (email выживает)
+        cursor = await db.execute("SELECT id FROM users WHERE vk_id = ?", (vk_id,))
+        vk_row = await cursor.fetchone()
+        if vk_row and vk_row["id"] != row["id"]:
+            await db.execute("UPDATE users SET vk_id = NULL WHERE id = ?", (vk_row["id"],))
+            await merge_users(db, row["id"], vk_row["id"])
+
+        await attach_vk(db, row["id"], vk_id, overwrite=True)
+        token = new_session_token()
+        await db.execute(
+            "INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, datetime('now', '+30 days'))",
+            (token, row["id"]),
+        )
+        await db.commit()
+
+        u = await get_user(db, row["id"])
+        balance = await get_balance(db, row["id"])
+        return {"token": token, "user": user_payload(u, balance)}
     finally:
         await db.close()
 
