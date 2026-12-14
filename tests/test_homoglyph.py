@@ -48,6 +48,7 @@ async def test_humanize_english_gets_lock(monkeypatch):
         ), 10
 
     monkeypatch.setattr(yandexgpt, "_call", fake_call)
+    monkeypatch.setattr(yandexgpt, "HUMANIZE_DETECT_GATE", False)
     await yandexgpt.humanize("This is an English sentence about tools.", style="student")
     assert "LANGUAGE LOCK" in captured["system"]
 
@@ -60,5 +61,6 @@ async def test_humanize_russian_no_lock(monkeypatch):
         return "Коротко. А это длинное предложение, которое проверяет ритм.", 10
 
     monkeypatch.setattr(yandexgpt, "_call", fake_call)
+    monkeypatch.setattr(yandexgpt, "HUMANIZE_DETECT_GATE", False)
     await yandexgpt.humanize("Русский текст для проверки.", style="student")
     assert "LANGUAGE LOCK" not in captured["system"]

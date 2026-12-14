@@ -31,6 +31,10 @@ type AdminUser = {
   last_bot_seen: string | null
   /** Источник органической атрибуции (src_* из /start). */
   ref_source: string | null
+  /** Тариф: 'pro' | 'free'. */
+  sub_status: string
+  /** Дата окончания подписки (UTC) или null. */
+  sub_expires_at: string | null
 }
 
 type Referral = {
@@ -84,6 +88,30 @@ function formatRegistered(value: string): string {
   return `${text} МСК`
 }
 
+/** Дата без времени (для срока подписки). */
+function formatDate(value: string | null): string {
+  if (!value) return "—"
+  const iso = value.includes("T") ? value : value.replace(" ", "T")
+  const date = new Date(iso.endsWith("Z") ? iso : `${iso}Z`)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleDateString("ru-RU", {
+    timeZone: "Europe/Moscow",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  })
+}
+
+/** Активна ли подписка на сейчас (та же логика, что в бэкенде). */
+function subActive(u: AdminUser): boolean {
+  if (u.sub_status !== "pro" || !u.sub_expires_at) return false
+  const iso = u.sub_expires_at.includes("T")
+    ? u.sub_expires_at
+    : u.sub_expires_at.replace(" ", "T")
+  const date = new Date(iso.endsWith("Z") ? iso : `${iso}Z`)
+  return !Number.isNaN(date.getTime()) && date.getTime() > Date.now()
+}
+
 export default function AdminPanel() {
   const [status, setStatus] = useState<"loading" | "ok" | "forbidden" | "error">("loading")
   const [users, setUsers] = useState<AdminUser[]>([])
@@ -130,6 +158,49 @@ export default function AdminPanel() {
       }
       setUsers((prev) =>
         prev.map((x) => (x.id === u.id ? { ...x, is_admin: !u.is_admin } : x))
+      )
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка")
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  const grantPro = async (u: AdminUser) => {
+    const answer = window.prompt(
+      `Сколько дней Pro выдать для ${u.email || u.id}?`,
+      "30"
+    )
+    if (answer === null) return
+    const days = Number(answer.trim())
+    if (!Number.isInteger(days) || days < 1 || days > 365) {
+      setError("Срок должен быть целым числом от 1 до 365 дней")
+      return
+    }
+    setBusy(u.id)
+    setError("")
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/grant-pro`, {
+        method: "POST",
+        headers: { ...authHeaders(), "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: u.id, days }),
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error(err.detail || "Ошибка выдачи Pro")
+      }
+      const data = await res.json()
+      setUsers((prev) =>
+        prev.map((x) =>
+          x.id === u.id
+            ? {
+                ...x,
+                sub_status: data.sub_status,
+                sub_expires_at: data.sub_expires_at,
+                tokens_balance: data.tokens_balance,
+              }
+            : x
+        )
       )
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка")
@@ -264,111 +335,96 @@ export default function AdminPanel() {
             Всего пользователей: {users.length}
           </p>
 
-      <div className="rounded-none border border-line overflow-x-auto bg-surface">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-muted border-b border-line">
-            <tr>
-              <th className="px-4 py-3 font-medium">Почта</th>
-              <th className="px-4 py-3 font-medium">Telegram</th>
-              <th className="px-4 py-3 font-medium whitespace-nowrap">Бот</th>
-              <th className="px-4 py-3 font-medium whitespace-nowrap">Регистрация</th>
-              <th className="px-4 py-3 font-medium whitespace-nowrap">Посл. визит</th>
-              <th className="px-4 py-3 font-medium whitespace-nowrap">Использований</th>
-              <th className="px-4 py-3 font-medium whitespace-nowrap">Израсходовано</th>
-              <th className="px-4 py-3 font-medium">Остаток</th>
-              <th className="px-4 py-3 font-medium">Рефералы</th>
-              <th className="px-4 py-3 font-medium">Админ</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {users.map((u) => (
-              <tr key={u.id} className="hover:bg-ink/5">
-                <td className="px-4 py-3">
-                  <button
-                    onClick={() => toggleReferrals(u)}
-                    className="text-left hover:text-clay-text transition-colors"
-                  >
-                    <div className="font-medium text-ink">
-                      {u.email || "—"}
-                    </div>
-                    <div className="text-xs text-muted">
-                      {u.referred_by_email
-                        ? `приглашён: ${u.referred_by_email}`
-                        : "органический"}
-                      {u.referral_code ? ` · ref: ${u.referral_code}` : ""}
-                      {u.ref_source ? ` · src: ${u.ref_source}` : ""}
-                    </div>
-                  </button>
-                </td>
-                <td className="px-4 py-3 text-ink-soft">
-                  {u.telegram_id ? (
-                    <>
-                      <div>{u.username ? `@${u.username}` : `id ${u.telegram_id}`}</div>
-                      {u.first_name && (
-                        <div className="text-xs text-muted">
-                          {u.first_name}
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <span className="text-muted">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap">
-                  {!u.telegram_id ? (
-                    <span className="text-muted">—</span>
-                  ) : u.bot_status === "blocked" ? (
-                    <span className="text-red-600">Отписался</span>
-                  ) : u.bot_status === "active" ? (
-                    <span className="text-emerald-600">Подписан</span>
-                  ) : (
-                    <span className="text-muted">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-ink-soft">
-                  {formatRegistered(u.created_at)}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-ink-soft">
-                  {u.last_seen ? (
-                    formatRegistered(u.last_seen)
-                  ) : (
-                    <span className="text-muted">—</span>
-                  )}
-                  {u.last_bot_seen && (
-                    <div className="text-xs text-muted">
-                      бот: {formatRegistered(u.last_bot_seen)}
-                    </div>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-ink-soft">
-                  {formatTokens(u.uses_count)}
-                </td>
-                <td className="px-4 py-3 text-ink-soft">
-                  {formatTokens(u.tokens_spent)}
-                </td>
-                <td className="px-4 py-3 text-ink-soft">
-                  {formatTokens(u.tokens_balance)}
-                </td>
-                <td className="px-4 py-3 text-ink-soft">
-                  {u.referrals_l1} <span className="text-muted">(+{u.referrals_l2})</span>
-                </td>
-                <td className="px-4 py-3">
-                  <button
-                    onClick={() => toggleAdmin(u)}
-                    disabled={busy === u.id}
-                    className={`px-3 py-1 rounded-none text-xs font-semibold transition-colors disabled:opacity-40 ${
-                      u.is_admin
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-ink/5 text-ink-soft hover:bg-ink/10"
-                    }`}
-                  >
-                    {busy === u.id ? "…" : u.is_admin ? "Админ ✓" : "Сделать админом"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {/* Компактный список: 3 строки на клиента вместо широкой таблицы.
+          Колонки «Почта/Telegram/визиты/расход» не влезали по ширине —
+          на узком экране появлялась горизонтальная прокрутка. */}
+      <div className="rounded-none border border-line bg-surface divide-y divide-line">
+        {users.map((u) => (
+          <div key={u.id} className="px-3 py-2.5 sm:px-4 hover:bg-ink/5">
+            {/* Строка 1: кто + тариф + баланс + действия */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <button
+                onClick={() => toggleReferrals(u)}
+                className="text-left text-sm font-medium text-ink hover:text-clay-text transition-colors"
+              >
+                {u.email || "—"}
+              </button>
+              {subActive(u) ? (
+                <span className="rounded-none bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                  Pro до {formatDate(u.sub_expires_at)}
+                </span>
+              ) : u.sub_status === "pro" && u.sub_expires_at ? (
+                <span className="text-xs font-semibold text-red-600">
+                  Pro истёк {formatDate(u.sub_expires_at)}
+                </span>
+              ) : (
+                <span className="text-xs text-muted">Free</span>
+              )}
+              <span className="text-xs text-ink-soft">
+                {formatTokens(u.tokens_balance)} ток.
+              </span>
+              <div className="ml-auto flex items-center gap-1.5">
+                <button
+                  onClick={() => grantPro(u)}
+                  disabled={busy === u.id}
+                  className="px-2 py-1 rounded-none bg-clay-soft text-xs font-semibold text-clay-text transition-colors hover:bg-clay/20 disabled:opacity-40"
+                >
+                  {busy === u.id ? "…" : "Выдать Pro"}
+                </button>
+                <button
+                  onClick={() => toggleAdmin(u)}
+                  disabled={busy === u.id}
+                  className={`px-2 py-1 rounded-none text-xs font-semibold transition-colors disabled:opacity-40 ${
+                    u.is_admin
+                      ? "bg-emerald-100 text-emerald-700"
+                      : "bg-ink/5 text-ink-soft hover:bg-ink/10"
+                  }`}
+                >
+                  {busy === u.id ? "…" : u.is_admin ? "Админ ✓" : "Сделать админом"}
+                </button>
+              </div>
+            </div>
+
+            {/* Строка 2: telegram/бот + атрибуция */}
+            <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+              <span>
+                {u.telegram_id
+                  ? u.username
+                    ? `@${u.username}`
+                    : `tg id ${u.telegram_id}`
+                  : "без Telegram"}
+              </span>
+              {u.first_name && <span>· {u.first_name}</span>}
+              {u.telegram_id && u.bot_status === "blocked" && (
+                <span className="text-red-600">· отписался</span>
+              )}
+              {u.telegram_id && u.bot_status === "active" && (
+                <span className="text-emerald-600">· подписан</span>
+              )}
+              <span>
+                ·{" "}
+                {u.referred_by_email
+                  ? `приглашён: ${u.referred_by_email}`
+                  : "органический"}
+              </span>
+              {u.referral_code && <span>· ref: {u.referral_code}</span>}
+              {u.ref_source && <span>· src: {u.ref_source}</span>}
+            </div>
+
+            {/* Строка 3: метрики */}
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-ink-soft">
+              <span>рег. {formatRegistered(u.created_at)}</span>
+              {u.last_seen && <span>· визит {formatRegistered(u.last_seen)}</span>}
+              {u.last_bot_seen && <span>· бот {formatRegistered(u.last_bot_seen)}</span>}
+              <span>· исп. {formatTokens(u.uses_count)}</span>
+              <span>· израсх. {formatTokens(u.tokens_spent)}</span>
+              <span>
+                · рефералы {u.referrals_l1}{" "}
+                <span className="text-muted">(+{u.referrals_l2})</span>
+              </span>
+            </div>
+          </div>
+        ))}
       </div>
 
       {expanded && referrals[expanded] && (

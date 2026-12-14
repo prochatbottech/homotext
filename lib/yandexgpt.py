@@ -5,7 +5,14 @@ import re
 import httpx
 from dotenv import load_dotenv
 
+from lib import ai_signals
 from lib import humantext_rules
+from lib.config import (
+    HUMANIZE_DETECT_GATE,
+    DETECT_GATE_THRESHOLD,
+    DETECT_GATE_MAX_RETRIES,
+    DETECT_LLM_WEIGHT,
+)
 
 load_dotenv()
 
@@ -17,6 +24,7 @@ DEEPSEEK_MODEL = "deepseek-v4-pro"
 _COMMON_RULES = """
 - Разная длина предложений: короткие, рваные, иногда одно длинное. Никакой монотонности.
 - ЗАПРЕЩЕНЫ AI-штампы: «в современном мире», «играет важную роль», «стоит отметить, что» (в начале), «unlock your potential», «delve», «landscape» (в переносном смысле).
+- ЗАПРЕЩЕНЫ шаблонные связки: «таким образом», «в свою очередь», «кроме того», «более того», «подводя итог», «следует отметить» — заменяй их естественными переходами или убирай.
 - Сохрани смысл исходника ПОЛНОСТЬЮ: все факты, цифры, имена, названия.
 - Термины и аббревиатуры (ChatGPT, Claude, Meta-Learning и т.п.) можно оставить как есть.
 - Output ONLY the rewritten text, strictly in the input's language (Russian input → Russian output, English input → English output). Never switch languages.
@@ -109,18 +117,22 @@ STYLES: dict[str, dict] = {
         "emoji": "📜",
         "prompt": (
             "Rewrite the text below in the SAME language as the input text.\n\n"
-            "СТИЛЬ: академический текст — научная статья, выпускная работа, формальная публикация.\n"
-            "- Строго формальный безличный тон: «представляется, что», «следует отметить», "
-            "«рассматриваемый подход», «можно заключить».\n"
-            "- Научная лексика, терминология сохраняется; умеренные пассивные конструкции.\n"
-            "- Логические связки: «таким образом», «вместе с тем», «постольку, поскольку», «в свою очередь».\n"
-            "- Чёткие абзацы, строгая логика изложения.\n"
+            "СТИЛЬ: академический текст — научная статья, выпускная работа, формальная "
+            "публикация. Пиши как живой, компетентный АВТОР, а не как безличная нейросеть.\n"
+            "- Авторский залог: во введении и выводах уместно 1-е лицо («автор», «в работе», "
+            "«на мой взгляд»). В основной части — активный залог и прямые глаголы вместо пассива.\n"
+            "- Разная длина предложений: короткие тезисы чередуй с развёрнутыми, не допускай ровного ритма.\n"
+            "- ЗАПРЕЩЕНЫ безличные клише и шаблонные связки: «представляется, что», «следует отметить», "
+            "«важно отметить», «можно заключить», «таким образом», «в свою очередь», «кроме того», "
+            "«более того», «в современном мире», «данный подход/инструмент/метод». Перефразируй живым "
+            "языком или убери.\n"
+            "- Не копируй троичные перечисления «X; Y; Z» дословно — разбей, сверни или измени структуру.\n"
+            "- Терминологию, цифры, имена, даты, цитаты и сноски — сохранить точно.\n"
             "- КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНЫ: мат и грубые выражения, сленг, разговорная лексика, "
             "эмодзи, восклицательные знаки, риторические вопросы, обращения к читателю («ты», «вы», «давай»).\n"
-            "- Цифры, имена, названия, даты и цитаты — сохранить точно.\n"
             "- ЗАПРЕЩЕНЫ AI-штампы.\n"
             + _COMMON_RULES +
-            "Напоминаю: это строгий научный текст — никакого сленга, мата и разговорных оборотов."
+            "Напоминаю: строгий научный текст, но живой и авторский — никакой безличной канцелярщины."
         ),
         "noise": {
             "typo_words": 0,
@@ -368,6 +380,26 @@ def _language_lock(text: str) -> str:
     )
 
 
+async def _detect_gate_score(text: str) -> tuple[float | None, list[str]]:
+    """Оценка детектора ИИ для adversarial-гейта. (None, []) — не смогли оценить."""
+    try:
+        r = await run_tool("detect", text)
+        score = r.get("score")
+        if isinstance(score, (int, float)):
+            return float(score), r.get("reasons") or []
+    except Exception:
+        pass
+    return None, []
+
+
+def _detect_corrective(score: float, reasons: list[str]) -> str:
+    parts = ["Текст всё ещё читается как машинный (детектор ИИ: %.0f%%)." % score]
+    if reasons:
+        parts.append("Что детектор отметил: " + "; ".join(str(r) for r in reasons))
+    parts.append("Перепиши так, чтобы убрать эти признаки, не меняя смысл, факты, цифры и стиль.")
+    return "\n".join(parts)
+
+
 async def humanize(
     text: str,
     passes: int = 2,
@@ -378,7 +410,8 @@ async def humanize(
     """
     1. Переписывание в выбранном стиле одним API-вызовом.
     2. Пост-валидация «человечности» (burstiness + повторы клише) с одним ретраем.
-    3. Шум-инъекции по профилю стиля.
+    3. Самопроверка детектором ИИ (adversarial gate, только академическая семья).
+    4. Шум-инъекции по профилю стиля.
     """
     style_cfg = STYLES.get(style) or STYLES[DEFAULT_STYLE]
     # Авто-детект дисциплины, если не задана явно: включаем доменные правила
@@ -391,8 +424,14 @@ async def humanize(
         system = lock + "\n\n" + system
     result, tokens = await _call(system, text, temperature=0.95)
 
+    academic = style in humantext_rules.ACADEMIC_STYLES
+
+    # Безопасные анти-AI замены (только академическая семья), ДО валидации.
+    if academic:
+        result = ai_signals.rewrite_safe(result)
+
     # Валидируем ДО шум-инъекций: опечатки/гомоглифы исказили бы метрики.
-    if style in humantext_rules.ACADEMIC_STYLES:
+    if academic:
         check = humantext_rules.validate(result, discipline)
         if not check["passed"]:
             corrective = humantext_rules.build_corrective_directive(check["violations"])
@@ -400,8 +439,32 @@ async def humanize(
                 result2, tokens2 = await _call(
                     system + "\n\n" + corrective, text, temperature=0.95
                 )
-                if humantext_rules.validate(result2, discipline)["passed"]:
+                result2 = ai_signals.rewrite_safe(result2)
+                check2 = humantext_rules.validate(result2, discipline)
+                # Берём ретрай, если он прошёл ИЛИ стал ближе к цели (меньше нарушений).
+                if check2["passed"] or len(check2["violations"]) < len(check["violations"]):
                     result, tokens = result2, tokens + tokens2
+
+    # Самопроверка детектором ИИ: если результат всё ещё детектится — повторяем.
+    if academic and HUMANIZE_DETECT_GATE:
+        for _ in range(DETECT_GATE_MAX_RETRIES):
+            score, reasons = await _detect_gate_score(result)
+            if score is None or score < DETECT_GATE_THRESHOLD:
+                break
+            corrective = _detect_corrective(score, reasons)
+            result2, tokens2 = await _call(
+                system + "\n\n" + corrective, text, temperature=0.95
+            )
+            result2 = ai_signals.rewrite_safe(result2)
+            score2, _ = await _detect_gate_score(result2)
+            if score2 is None:
+                # не смогли оценить повтор — берём текст, но выходим из цикла
+                result, tokens = result2, tokens + tokens2
+                break
+            if score2 < score:
+                result, tokens = result2, tokens + tokens2
+                continue
+            break  # не улучшилось — дальше гонять смысла нет
 
     result = _post_process(result, style_cfg["noise"])
     return {"humanized": result, "tokens_used": tokens, "style": style_cfg["label"]}
@@ -525,5 +588,21 @@ async def run_tool(
             for key in ("changes", "score", "reasons", "issues"):
                 if key in data:
                     out[key] = data[key]
+
+    # Детектор: смешиваем LLM-оценку с детерминированными сигналами, чтобы
+    # «92%» не прыгало между запросами и у пользователя были конкретные причины.
+    if tool == "detect" and isinstance(out.get("score"), (int, float)):
+        llm_score = float(out["score"])
+        lexical = ai_signals.deterministic_ai_score(text)
+        blended = DETECT_LLM_WEIGHT * llm_score + (1 - DETECT_LLM_WEIGHT) * lexical["score"]
+        out["score"] = round(blended)
+        reasons = [str(r) for r in (out.get("reasons") or [])]
+        for sig in lexical["signals"]:
+            reasons.append(sig["detail"])
+        merged: list[str] = []
+        for r in reasons:
+            if r not in merged:
+                merged.append(r)
+        out["reasons"] = merged[:5]
 
     return out

@@ -43,6 +43,15 @@ PROXY_URL = os.getenv("PROXY_URL", "")
 PROXY_URL_2 = os.getenv("PROXY_URL_2", "")
 PROXY_URLS = [p for p in (PROXY_URL, PROXY_URL_2) if p]
 
+# Самопроверка детектором ИИ в humanize (adversarial gate). Только для
+# академической семьи стилей; дополнительные LLM-вызовы стоят токенов, поэтому
+# гейт отключаем флагом. Порог — выше него результат отправляется на повтор.
+HUMANIZE_DETECT_GATE = os.getenv("HUMANIZE_DETECT_GATE", "1") == "1"
+DETECT_GATE_THRESHOLD = float(os.getenv("DETECT_GATE_THRESHOLD", "55"))
+DETECT_GATE_MAX_RETRIES = int(os.getenv("DETECT_GATE_MAX_RETRIES", "1"))
+# Блендинг детектора: вес LLM-оценки (остальное — детерминированные сигналы).
+DETECT_LLM_WEIGHT = float(os.getenv("DETECT_LLM_WEIGHT", "0.6"))
+
 # Подписка Pro: 490₽/мес, включает 100K токенов, токены накапливаются
 SUBSCRIPTION_PACKS = {
     "pro": {

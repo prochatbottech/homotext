@@ -9,11 +9,15 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from typing import Literal
+
+import httpx
+
 from fastapi import FastAPI, HTTPException, Request, Header, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse, PlainTextResponse
+from fastapi.responses import RedirectResponse, PlainTextResponse, JSONResponse
 from pydantic import BaseModel, Field
 from lib.yandexgpt import STYLES, DEFAULT_STYLE, humanize
+from lib.alerts import alert_error
 from lib.core import (
     get_usage,
     get_balance,
@@ -98,6 +102,58 @@ app.add_middleware(
 )
 
 
+def _classify_error(exc: Exception) -> tuple[str, str]:
+    """Вид ошибки для алерта: (ключ подавления, человеческий заголовок)."""
+    if isinstance(exc, (httpx.TimeoutException, asyncio.TimeoutError, TimeoutError)):
+        return "model-timeout", "Нейросеть не ответила вовремя (таймаут)"
+    if isinstance(exc, httpx.HTTPError):
+        return "model-http", "Нейросеть вернула ошибку"
+    name = type(exc).__name__
+    if name in ("ForbiddenError", "UnauthorizedError", "BadRequestError", "APIError"):
+        return "payment", "Платёжный провайдер отказал"
+    return "api-500", "Необработанная ошибка API"
+
+
+@app.exception_handler(Exception)
+async def unhandled_error_handler(request: Request, exc: Exception):
+    """Необработанные исключения: клиенту — понятный JSON, владельцу — алерт.
+
+    Раньше FastAPI отдавал plain-text «Internal Server Error»: фронт не мог
+    разобрать тело (в WebKit это вылезало как «The string did not match the
+    expected pattern»), а владелец узнавал о сбое только из журнала.
+    """
+    kind, title = _classify_error(exc)
+    path = request.url.path
+    print(
+        f"[error] {request.method} {path} -> {type(exc).__name__}: {exc}",
+        flush=True,
+    )
+    await alert_error(
+        kind,
+        f"{title}\n{request.method} {path}\n{type(exc).__name__}: {str(exc)[:300]}",
+    )
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Внутренняя ошибка сервера. Мы уже знаем о проблеме."},
+    )
+
+
+@app.middleware("http")
+async def alert_on_server_error(request: Request, call_next):
+    """Алерт на 5xx, который отдал сам обработчик (HTTPException 5xx).
+
+    Необработанные исключения до этой middleware не доходят — их ловит
+    unhandled_error_handler и алертит сам, поэтому двойных сообщений нет
+    (явные алерты выставляют request.state.alerted).
+    """
+    response = await call_next(request)
+    if response.status_code >= 500 and not getattr(request.state, "alerted", False):
+        await alert_error(
+            "api-5xx", f"HTTP {response.status_code}\n{request.method} {request.url.path}"
+        )
+    return response
+
+
 async def touch_last_seen(db, user_id: str) -> None:
     """Отметить заход в приложение (не чаще раза в 10 минут)."""
     try:
@@ -158,7 +214,7 @@ class HumanizeResponse(BaseModel):
     # Структурированные поля инструментов (paraphrase — changes, detect — score/reasons,
     # grammar — issues).
     changes: list[dict] | None = None
-    score: int | None = None
+    score: float | None = None
     reasons: list[str] | None = None
     issues: list[dict] | None = None
 
@@ -257,6 +313,11 @@ class PayoutRequest(BaseModel):
 class SetAdminRequest(BaseModel):
     user_id: str
     is_admin: bool
+
+
+class GrantProRequest(BaseModel):
+    user_id: str
+    days: int = Field(default=30, ge=1, le=365)
 
 
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -1437,7 +1498,15 @@ async def api_yookassa_webhook(request: Request):
     if not _is_yookassa_ip(client_ip):
         raise HTTPException(status_code=403, detail="Forbidden")
     body = await request.json()
-    success = await handle_webhook(body)
+    try:
+        success = await handle_webhook(body)
+    except Exception as exc:
+        print(f"[webhook] ЮKassa: {type(exc).__name__}: {exc}", flush=True)
+        await alert_error(
+            "webhook",
+            f"Сбой обработки уведомления ЮKassa: {type(exc).__name__}: {str(exc)[:300]}",
+        )
+        raise HTTPException(status_code=500, detail="Webhook processing failed")
     return {"ok": success}
 
 
@@ -1488,14 +1557,25 @@ async def api_robokassa_result(request: Request):
             tokens = INTERNATIONAL_PACKS[order["pack_id"]]["tokens"]
             # Для доступа на месяц выставляем expires_at=+30 дней; карта не
             # сохраняется, автопродления нет.
-            await credit_tokens(
-                db,
-                order["user_id"],
-                tokens,
-                is_subscription=(order["pack_id"] == "pro"),
-            )
-            await mark_order_paid(db, order_id, f"robokassa:{inv_id}")
-            await db.commit()
+            try:
+                await credit_tokens(
+                    db,
+                    order["user_id"],
+                    tokens,
+                    is_subscription=(order["pack_id"] == "pro"),
+                )
+                await mark_order_paid(db, order_id, f"robokassa:{inv_id}")
+                await db.commit()
+            except Exception as exc:
+                await db.rollback()
+                print(f"[webhook] Robokassa: {type(exc).__name__}: {exc}", flush=True)
+                await alert_error(
+                    "webhook",
+                    "Сбой начисления по уведомлению Robokassa "
+                    f"(заказ {order_id}, оплачен, токены НЕ начислены): "
+                    f"{type(exc).__name__}: {str(exc)[:300]}",
+                )
+                raise HTTPException(status_code=500, detail="Credit failed")
     finally:
         await db.close()
 
@@ -1789,6 +1869,8 @@ async def api_admin_users(authorization: str | None = Header(default=None)):
                    (SELECT COUNT(*) FROM users r2 WHERE r2.referred_by IN
                        (SELECT id FROM users WHERE referred_by = u.id)) AS referrals_l2,
                    COALESCE((SELECT tokens_balance FROM subscriptions s WHERE s.user_id = u.id), 0) AS tokens_balance,
+                   COALESCE((SELECT status FROM subscriptions s WHERE s.user_id = u.id), 'free') AS sub_status,
+                   (SELECT expires_at FROM subscriptions s WHERE s.user_id = u.id) AS sub_expires_at,
                    COALESCE(agg.uses_count, 0) AS uses_count,
                    COALESCE(agg.tokens_spent, 0) AS tokens_spent
             FROM users u
@@ -1828,6 +1910,57 @@ async def api_admin_user_referrals(user_id: str, authorization: str | None = Hea
             ORDER BY created_at DESC
         """, (user_id,))
         return [dict(r) for r in await rows.fetchall()]
+    finally:
+        await db.close()
+
+
+@app.post("/api/admin/grant-pro")
+async def api_admin_grant_pro(
+    req: GrantProRequest, authorization: str | None = Header(default=None)
+):
+    """Выдать Pro без оплаты на `days` дней (админская ручная выдача).
+
+    Токены начисляются пропорционально сроку (30 дней = PRO_TOKENS). Если
+    подписка ещё активна — срок продлевается от текущей даты окончания.
+    """
+    db = await get_db()
+    try:
+        await require_admin_session(db, authorization)
+        cursor = await db.execute("SELECT id FROM users WHERE id = ?", (req.user_id,))
+        if not await cursor.fetchone():
+            raise HTTPException(status_code=404, detail="Пользователь не найден")
+
+        tokens = PRO_TOKENS * req.days // 30
+        shift = f"+{req.days} days"
+        await db.execute(
+            """INSERT INTO subscriptions (user_id, status, tokens_balance, subscribed_at, expires_at)
+               VALUES (?, 'pro', ?, datetime('now'), datetime('now', ?))
+               ON CONFLICT(user_id) DO UPDATE SET
+                 status = 'pro',
+                 tokens_balance = tokens_balance + ?,
+                 subscribed_at = datetime('now'),
+                 expires_at = datetime(
+                   CASE
+                     WHEN subscriptions.expires_at IS NOT NULL
+                      AND subscriptions.expires_at > datetime('now')
+                     THEN subscriptions.expires_at
+                     ELSE datetime('now')
+                   END, ?)""",
+            (req.user_id, tokens, shift, tokens, shift),
+        )
+        await db.commit()
+
+        cursor = await db.execute(
+            "SELECT status, tokens_balance, expires_at FROM subscriptions WHERE user_id = ?",
+            (req.user_id,),
+        )
+        row = await cursor.fetchone()
+        return {
+            "ok": True,
+            "sub_status": row["status"],
+            "sub_expires_at": row["expires_at"],
+            "tokens_balance": row["tokens_balance"],
+        }
     finally:
         await db.close()
 

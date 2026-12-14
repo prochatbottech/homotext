@@ -9,6 +9,8 @@ import json
 import os
 import re
 
+from lib import ai_signals
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 
 with open(os.path.join(BASE, "humantext_rules.json"), encoding="utf-8") as _f:
@@ -22,6 +24,7 @@ ACADEMIC_STYLES = {"academic", "student", "school"}
 
 GLOBAL_TARGETS = RULESET["global_targets"]
 CLICHE_CAPS = RULESET["ai_cliche_frequency_caps_per_1k_words"]
+DISCIPLINE_PROFILES = RULESET.get("discipline_profiles", {})
 RULES = RULESET["rules"]
 
 # Консервативные словоформы для авто-детекта дисциплины (граница слова слева).
@@ -130,7 +133,9 @@ def validate(text: str, discipline: str | None = None) -> dict:
     """Замерить «человечность» результата: burstiness, длина предложений, повторы клише.
 
     Возвращает dict с `passed` (bool), `burstiness_cv`, `violations` (список строк).
-    `discipline` пока не влияет на метрики — оставлен для будущих профильных порогов.
+    Для текстов документного размера (≥400 слов) дополнительно проверяет
+    per-1k-кэпы AI-связок, безличные конструкции и авторское присутствие по
+    профилю дисциплины (`discipline_profiles` в humantext_rules.json).
     """
     raw = (text or "").strip()
     sentences = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", raw) if s.strip()]
@@ -153,12 +158,46 @@ def validate(text: str, discipline: str | None = None) -> dict:
         )
 
     low = raw.lower()
+    words = len(raw.split())
+
+    # Короткие тексты — щадящий режим: только явный повтор (≥2 раза).
     for key, variants in _CLICHE_VARIANTS.items():
         n = sum(low.count(v) for v in variants)
         if n >= 2:
             violations.append("повтор клише «%s» (%d раза)" % (key, n))
         elif n == 1 and key in ("подводя итог", "в заключение"):
             violations.append("клише «%s» в финале" % key)
+
+    # Документный режим (≥400 слов): per-1k-кэпы AI-связок, безличные, авторство.
+    if words >= 400:
+        per1k = words / 1000.0
+        for key, variants in _CLICHE_VARIANTS.items():
+            cap = CLICHE_CAPS.get(key)
+            if cap is None:
+                continue
+            n = sum(low.count(v) for v in variants)
+            if n and n / per1k > cap:
+                violations.append(
+                    "связка-штамп «%s»: %d раз (норма до ~%.2f на 1000 слов)"
+                    % (key, n, cap)
+                )
+
+        imp = ai_signals.count_terms(raw, ai_signals.IMPERSONALS)
+        if imp >= 2:
+            violations.append(
+                "безличные канцелярские конструкции («представляется…», "
+                "«следует отметить…», «можно заключить…»): %d" % imp
+            )
+
+        d = _normalize(discipline)
+        profile = DISCIPLINE_PROFILES.get("#" + d) if d else None
+        if profile and profile.get("first_person_sg_per_1k", 0) > 0:
+            fp = ai_signals.count_terms(raw, ai_signals.FIRST_PERSON)
+            if fp == 0:
+                violations.append(
+                    "нет авторского присутствия («я/мы/автор») — живой "
+                    "академический текст его подразумевает"
+                )
 
     return {
         "passed": not violations,

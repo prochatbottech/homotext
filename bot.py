@@ -51,6 +51,7 @@ from lib.config import (
 from lib.users import apply_ref_source, get_referred_by
 from lib.yookassa_client import create_payment
 from lib.orders import reserve_order, mark_order_created
+from lib.alerts import alert_error
 
 if not BOT_TOKEN:
     raise RuntimeError("BOT_TOKEN is not set. Copy .env.example to .env and fill in your credentials.")
@@ -89,12 +90,19 @@ def button_action(text: str) -> str | None:
 
 
 class RotatingRequest(BaseRequest):
-    """Перебирает список прокси: при сетевой ошибке переходит к следующему."""
+    """Перебирает каналы: сначала прямой, затем прокси по списку.
+
+    Прямой канал первым — потому что api.telegram.org стал доступен с сервера
+    напрямую (адрес закреплён в /etc/hosts: DNS отдавал заблокированный IP).
+    Прокси остаются резервом: если закреплённый IP перестанет отвечать, бот
+    уйдёт на них, а не встанет.
+    """
 
     def __init__(self, proxies: list[str]):
         super().__init__()
         self._requests = [
-            HTTPXRequest(proxy=p, connect_timeout=30, read_timeout=40) for p in proxies
+            HTTPXRequest(proxy=None, connect_timeout=30, read_timeout=40),
+            *[HTTPXRequest(proxy=p, connect_timeout=30, read_timeout=40) for p in proxies],
         ]
 
     @property
@@ -643,6 +651,12 @@ async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
     logging.getLogger(__name__).error(
         "Необработанная ошибка при update %s", update, exc_info=context.error
     )
+    if isinstance(context.error, BaseException):
+        await alert_error(
+            "bot",
+            "Сбой в Telegram-боте: "
+            f"{type(context.error).__name__}: {str(context.error)[:300]}",
+        )
 
 
 def main():

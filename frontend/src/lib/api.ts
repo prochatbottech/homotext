@@ -4,6 +4,35 @@ import { getToken } from "./auth"
 // Локально: NEXT_PUBLIC_API_URL=http://localhost:8000
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || ""
 
+function nonJsonErrorMessage(status: number): string {
+  if (status === 504 || status === 502 || status === 503) {
+    return "Сервис не ответил вовремя — попробуйте ещё раз. Обработка длинного текста занимает время."
+  }
+  return "Сервер вернул неожиданный ответ. Попробуйте ещё раз."
+}
+
+/**
+ * Разобрать тело ответа как JSON. Если пришёл не JSON (например, nginx отдал
+ * HTML-страницу 504/502 при таймауте) — понятная ошибка вместо
+ * «Unexpected token '<', "<html>…" is not valid JSON».
+ */
+function parseJsonText<T>(raw: string, status: number): T {
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    throw new Error(nonJsonErrorMessage(status))
+  }
+}
+
+/** Достать detail из тела ошибки; не-JSON → понятное сообщение. */
+function errorDetail(raw: string, status: number): string {
+  try {
+    return (JSON.parse(raw) as HumanizeError).detail || ""
+  } catch {
+    return nonJsonErrorMessage(status)
+  }
+}
+
 export type HumanizeResponse = {
   humanized: string
   changes_made: number
@@ -103,14 +132,16 @@ export async function runTool(
     }),
   })
 
+  const raw = await res.text()
   if (!res.ok) {
-    const err = (await res.json()) as HumanizeError
-    const error = new Error(err.detail || "Something went wrong") as Error & { status?: number }
+    const error = new Error(errorDetail(raw, res.status) || "Something went wrong") as Error & {
+      status?: number
+    }
     error.status = res.status
     throw error
   }
 
-  return res.json()
+  return parseJsonText<ToolResponse>(raw, res.status)
 }
 
 export async function humanizeText(
@@ -142,14 +173,16 @@ export async function humanizePreview(
     }),
   })
 
+  const raw = await res.text()
   if (!res.ok) {
-    const err = (await res.json()) as HumanizeError
-    const error = new Error(err.detail || "Something went wrong") as Error & { status?: number }
+    const error = new Error(errorDetail(raw, res.status) || "Something went wrong") as Error & {
+      status?: number
+    }
     error.status = res.status
     throw error
   }
 
-  return res.json()
+  return parseJsonText<{ preview_id: string; snippet?: string }>(raw, res.status)
 }
 
 /** Раскрыть анонимный результат после входа, списав 1 бесплатную попытку. */
@@ -160,14 +193,16 @@ export async function revealPreview(previewId: string): Promise<HumanizeResponse
     body: JSON.stringify({ preview_id: previewId }),
   })
 
+  const raw = await res.text()
   if (!res.ok) {
-    const err = (await res.json()) as HumanizeError
-    const error = new Error(err.detail || "Something went wrong") as Error & { status?: number }
+    const error = new Error(errorDetail(raw, res.status) || "Something went wrong") as Error & {
+      status?: number
+    }
     error.status = res.status
     throw error
   }
 
-  return res.json()
+  return parseJsonText<HumanizeResponse>(raw, res.status)
 }
 
 export async function fetchPacks(): Promise<Record<string, TokenPack>> {

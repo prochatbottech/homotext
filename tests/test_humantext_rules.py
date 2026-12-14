@@ -114,6 +114,7 @@ async def test_humanize_auto_detect_law(monkeypatch):
         return _bursty_ok(), 10
 
     monkeypatch.setattr(yandexgpt, "_call", fake_call)
+    monkeypatch.setattr(yandexgpt, "HUMANIZE_DETECT_GATE", False)
     law_text = "Истец обратился в суд, судья рассмотрел статью 159 УК, договор нарушен."
     await yandexgpt.humanize(law_text, style="academic")
     assert "СТИЛОМЕТРИЧЕСКИЙ ПРОФИЛЬ" in captured["system"]
@@ -129,6 +130,7 @@ async def test_humanize_generic_text_universal_only(monkeypatch):
         return _bursty_ok(), 10
 
     monkeypatch.setattr(yandexgpt, "_call", fake_call)
+    monkeypatch.setattr(yandexgpt, "HUMANIZE_DETECT_GATE", False)
     generic = "Сегодня хорошая погода, я гулял в парке и читал книгу."
     await yandexgpt.humanize(generic, style="academic")
     assert "СТИЛОМЕТРИЧЕСКИЙ ПРОФИЛЬ" in captured["system"]
