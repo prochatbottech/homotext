@@ -191,12 +191,36 @@ def validate(text: str, discipline: str | None = None) -> dict:
 
         d = _normalize(discipline)
         profile = DISCIPLINE_PROFILES.get("#" + d) if d else None
+        # Ритуальные цели профиля дисциплины (или глобальные): доля коротких и длинных.
+        short_target = (
+            profile.get("short_sents_le7_pct")
+            if profile and profile.get("short_sents_le7_pct")
+            else GLOBAL_TARGETS["short_sentences_le7_words_pct"]
+        )
+        long_target = (
+            profile.get("long_sents_ge30_pct")
+            if profile and profile.get("long_sents_ge30_pct")
+            else GLOBAL_TARGETS["long_sentences_ge30_words_pct"]
+        )
+        if short_pct < short_target * 0.6:
+            violations.append(
+                "мало коротких рубленых предложений: %.0f%% (цель ~%.0f%%) — добавь 3–5 "
+                "коротких фраз по 3–7 слов"
+                % (short_pct, short_target)
+            )
+        if long_pct < long_target * 0.6:
+            violations.append(
+                "мало длинных развёрнутых предложений: %.0f%% (цель ~%.0f%%) — сделай 1–2 "
+                "предложения на 30+ слов"
+                % (long_pct, long_target)
+            )
+
         if profile and profile.get("first_person_sg_per_1k", 0) > 0:
             fp = ai_signals.count_terms(raw, ai_signals.FIRST_PERSON)
-            if fp == 0:
+            if fp < 1:
                 violations.append(
-                    "нет авторского присутствия («я/мы/автор») — живой "
-                    "академический текст его подразумевает"
+                    "нет авторского присутствия («я/мы/автор») — добавь 1–2 органичных вхождения "
+                    "без штампов «на мой взгляд»"
                 )
 
     return {
@@ -214,7 +238,10 @@ def build_corrective_directive(violations: list[str]) -> str:
     if not violations:
         return ""
     return (
-        "УСИЛЬ ЖИВОСТЬ ТЕКСТА (не меняй смысл, факты, цифры и имена): "
+        "УСИЛЬ ЧЕЛОВЕЧНОСТЬ ТЕКСТА (не меняй смысл, факты, цифры, имена, термины, ссылки): "
         + "; ".join(violations)
-        + ". Разбей монотонность и убери штампы, сохранив академичность."
+        + ". Конкретно: добавь 1–2 органичных вхождения 1-го лица (без штампов «на мой взгляд»); "
+        "сделай 3–5 коротких рубленых предложений (3–7 слов) И сохрани/добавь 2–4 длинных "
+        "(30+ слов) — не дроби всё на короткие; убери безличные конструкции и шаблонные связки; "
+        "пиши проще, как думающий человек, но сохрани академический жанр и терминологию."
     )
