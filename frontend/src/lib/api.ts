@@ -254,11 +254,21 @@ export async function createPayment(
   })
 
   if (!res.ok) {
-    const err = (await res.json()) as HumanizeError
-    throw new Error(err.detail || "Payment failed")
+    // 500 от сервера приходит как plain-text "Internal Server Error" —
+    // res.json() на нём падает в WebKit («The string did not match the
+    // expected pattern»), поэтому разбираем тело защищённо.
+    const raw = await res.text()
+    let detail = ""
+    try {
+      detail = (JSON.parse(raw) as HumanizeError).detail || ""
+    } catch {}
+    throw new Error(detail || "Платёжный сервис недоступен. Попробуйте позже.")
   }
 
   const data = await res.json()
+  if (!data?.payment_url) {
+    throw new Error("Платёжный сервис не вернул ссылку на оплату. Попробуйте позже.")
+  }
   return data.payment_url
 }
 
@@ -266,7 +276,7 @@ export async function fetchSubscriptionStatus(): Promise<SubscriptionStatus> {
   const res = await fetch(`${API_BASE}/api/subscription-status`, {
     headers: authHeaders(),
   })
-  if (!res.ok) throw new Error("Не удалось получить статус подписки")
+  if (!res.ok) throw new Error("Не удалось получить статус доступа")
   return res.json()
 }
 

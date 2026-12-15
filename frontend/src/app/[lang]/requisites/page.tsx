@@ -45,6 +45,14 @@ export default function RequisitesPage() {
             <dd className="text-sm font-mono text-ink">{REQUISITES.inn}</dd>
           </div>
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-5 py-4">
+            <dt className="w-44 shrink-0 text-sm text-muted">ОГРНИП</dt>
+            <dd className="text-sm font-mono text-ink">{REQUISITES.ogrnip}</dd>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-5 py-4">
+            <dt className="w-44 shrink-0 text-sm text-muted">Адрес</dt>
+            <dd className="text-sm text-ink">{REQUISITES.address}</dd>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 px-5 py-4">
             <dt className="w-44 shrink-0 text-sm text-muted">Email</dt>
             <dd className="text-sm text-ink">
               <a

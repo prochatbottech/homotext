@@ -41,7 +41,6 @@ export default function Pricing() {
       name: t(pro.nameKey),
       tokens: pro.tokens,
       price: pro.price,
-      recurring: pro.recurring,
       currency,
     })
   }
@@ -120,11 +119,13 @@ export default function Pricing() {
         </div>
       )}
 
-      {/* Доппакеты токенов */}
+      {/* Доппакеты токенов (только при активном доступе Pro) */}
       <div>
-        <p className="text-center text-xs text-muted mb-3">
-          {t("pricing.more")}
-        </p>
+        {subscribed && (
+          <p className="text-center text-xs text-muted mb-3">
+            {t("pricing.more")}
+          </p>
+        )}
         <TokenPacks onError={setError} />
       </div>
 

@@ -154,7 +154,7 @@ const en: Dictionary = {
     "The program will open for international users soon — we're setting up reward payouts.",
   "partner.backHome": "Back home",
 
-  "pricing.badge": "Subscription",
+  "pricing.badge": "Monthly access",
   "pricing.period": "month",
   "pricing.timeSaved": "🔥 Saves 15+ hours of manual editing per month",
   "pricing.teamButton": "For teams and agencies",
@@ -169,7 +169,7 @@ const en: Dictionary = {
   "paywall.value1": "Break the machine-even sentence rhythm",
   "paywall.value2": "Remove clichés («in today's world», «it's worth noting»)",
   "paywall.value3": "Return a natural human voice to the text",
-  "paywall.once": "One-time, no auto-renewal",
+  "paywall.once": "One-time payment",
   "paywall.best": "Best value",
   "paywall.tokens": "tokens",
   "paywall.note": "Pay by card",
@@ -180,7 +180,7 @@ const en: Dictionary = {
   "alternatives.title": "HomoText vs competitors",
   "alternatives.subtitle": "Honest comparisons of AI humanizer tools: pick the one that fits your workflow.",
   "seo.operatingSystem": "Web, Chrome, Edge, Brave",
-  "pricing.pack.pro": "Pro subscription",
+  "pricing.pack.pro": "Pro monthly access",
   "pricing.pack.month": "Monthly access",
   "pricing.pack.s": "Top-up S",
   "pricing.pack.m": "Top-up M",
@@ -194,38 +194,28 @@ const en: Dictionary = {
   "pricing.feature3":
     "Chrome extension (works in Chrome, Edge, Brave) — shared account with the site",
   "pricing.feature4": "Telegram bot @homotext_ai_bot — same token balance",
-  "pricing.feature5": "Cancel any time",
-  "pricing.subscribe": "Subscribe — {price}/{period}",
+  "pricing.feature5": "One-off payment for 30 days of access",
+  "pricing.subscribe": "Get access — {price}/{period}",
   "pricing.more": "Need more tokens? Add a top-up pack:",
+  "pricing.packsNeedPro": "Token top-ups are available only with an active Pro access. Get access first, then you can add tokens.",
   "pricing.refDiscount": "−20% on top-up packs via your referral link",
   "pricing.tokens": "{n} tokens",
   "pricing.loginToPay": "Sign in to your account to pay",
   "pricing.paymentNote":
-    "Payment via Robokassa. We accept Visa and Mastercard. One-off payment for 30 days of access — no auto-renewal.",
+    "Payment via Robokassa. We accept Visa and Mastercard. One-off payment for 30 days of access.",
 
-  // ─── Subscription management ────────────────────────────────────────────
-  "sub.title": "Subscription",
+  // ─── Pro access status ──────────────────────────────────────────────────
+  "sub.title": "Pro access",
   "sub.status": "Status",
   "sub.active": "Active",
   "sub.activeUntil": "Active until {date}",
   "sub.expired": "Expired",
-  "sub.none": "No subscription",
+  "sub.none": "No active access",
   "sub.expires": "Valid until",
   "sub.limit": "Plan allowance",
   "sub.limitValue": "{n} tokens per month",
   "sub.spent": "Used",
   "sub.remaining": "Remaining",
-  "sub.renew": "Auto-renewal",
-  "sub.renewOn": "on",
-  "sub.renewOff":
-    "Auto-renewal is off — access and tokens stay until the end of the paid period.",
-  "sub.unsubscribe": "Cancel subscription",
-  "sub.unsubscribing": "Cancelling…",
-  "sub.confirm":
-    "Cancel the subscription? It will not renew, but access and tokens stay until the end of the paid period.",
-  "sub.cancelled":
-    "Subscription cancelled. Access stays until the end of the paid period.",
-  "sub.cancelFailed": "Could not cancel the subscription",
 
   // ─── Payment modal ──────────────────────────────────────────────────────
   "pay.title": "Confirm payment",
@@ -233,8 +223,6 @@ const en: Dictionary = {
   "pay.tokens": "Tokens",
   "pay.method": "Payment method",
   "pay.methodValue": "Card",
-  "pay.recurringNote":
-    "The subscription renews monthly and you can cancel any time. Unused tokens carry over.",
   "pay.onceNote":
     "One-off payment. Tokens are credited right after payment and never expire.",
   "pay.tokenRate": "3,000 characters ≈ 3,000 tokens.",
@@ -597,7 +585,7 @@ const en: Dictionary = {
     "A service that rewrites AI-generated text into natural human language: it removes clichés, evens out the rhythm and makes the wording feel human without changing your meaning or facts.",
   "humanizer.faq.2.q": "Is the AI humanizer free?",
   "humanizer.faq.2.a":
-    "Yes — the first 5 runs are free after sign-up, up to 1,500 characters each. After that, a Pro subscription or token packs.",
+    "Yes — the first 5 runs are free after sign-up, up to 1,500 characters each. After that, Pro access for 30 days or token packs.",
   "humanizer.faq.3.q": "Which AI models does it work with?",
   "humanizer.faq.3.a":
     "ChatGPT, Claude, Gemini, DeepSeek and YandexGPT output — in English, Spanish, Portuguese and Russian.",
@@ -728,8 +716,8 @@ const en: Dictionary = {
   "tools.generateRun": "Generate",
   "tools.detectRun": "Check for AI",
   "tools.grammarRun": "Check grammar",
-  "tools.subscriptionRequired": "Paid tools require an active subscription.",
-  "tools.subscribe": "Subscribe",
+  "tools.subscriptionRequired": "Paid tools require an active Pro access.",
+  "tools.subscribe": "Get access",
   "tools.paidOnly": "Pro",
   "tools.requireAuth": "Sign in to use this tool.",
   "tools.topic": "Topic or brief",

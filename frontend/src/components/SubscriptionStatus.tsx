@@ -33,45 +33,22 @@ export default function SubscriptionStatus() {
   const { locale, t, n } = useI18n()
   const [sub, setSub] = useState<SubStatus | null>(null)
   const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState("")
-
-  const load = async () => {
-    if (!getToken()) {
-      setLoading(false)
-      return
-    }
-    try {
-      setSub(await fetchSubscriptionStatus())
-    } catch {
-      // Сеть или протухшая сессия — блок просто не показываем.
-    } finally {
-      setLoading(false)
-    }
-  }
 
   useEffect(() => {
-    load()
+    ;(async () => {
+      if (!getToken()) {
+        setLoading(false)
+        return
+      }
+      try {
+        setSub(await fetchSubscriptionStatus())
+      } catch {
+        // Сеть или протухшая сессия — блок просто не показываем.
+      } finally {
+        setLoading(false)
+      }
+    })()
   }, [])
-
-  const cancel = async () => {
-    if (!confirm(t("sub.confirm"))) return
-    setBusy(true)
-    setMessage("")
-    try {
-      const res = await fetch("/api/unsubscribe", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${getToken()}` },
-      })
-      const data = await res.json()
-      setMessage(res.ok ? t("sub.cancelled") : data.detail || t("sub.cancelFailed"))
-      if (res.ok) await load()
-    } catch {
-      setMessage(t("sub.cancelFailed"))
-    } finally {
-      setBusy(false)
-    }
-  }
 
   if (loading || !sub) return null
 
@@ -104,28 +81,7 @@ export default function SubscriptionStatus() {
         )}
         <Row label={t("sub.spent")} value={n(sub.spent)} />
         <Row label={t("sub.remaining")} value={n(sub.tokens_balance)} />
-        {sub.active && sub.auto_renew && (
-          <Row label={t("sub.renew")} value={t("sub.renewOn")} />
-        )}
       </div>
-
-      {sub.active && !sub.auto_renew && (
-        <p className="text-xs text-muted leading-relaxed">
-          {t("sub.renewOff")}
-        </p>
-      )}
-
-      {sub.active && sub.auto_renew && (
-        <button
-          onClick={cancel}
-          disabled={busy}
-          className="w-full py-2.5 rounded-none border border-red-200 text-red-700 text-sm font-medium hover:bg-red-50 transition-colors disabled:opacity-50"
-        >
-          {busy ? t("sub.unsubscribing") : t("sub.unsubscribe")}
-        </button>
-      )}
-
-      {message && <p className="text-xs text-ink-soft">{message}</p>}
     </div>
   )
 }

@@ -156,7 +156,7 @@ export default function VkMiniAppPage() {
               className="space-y-2 rounded-none border border-line bg-surface p-3"
             >
               <p className="text-xs text-muted">
-                Войдите в аккаунт сайта — подписка и баланс подтянутся, VK привяжется к нему.
+                Войдите в аккаунт сайта — доступ Pro и баланс подтянутся, VK привяжется к нему.
               </p>
               <input
                 type="email"

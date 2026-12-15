@@ -11,7 +11,6 @@ export type PaymentPack = {
   tokens: number
   price: number
   basePrice?: number
-  recurring?: boolean
   /** Валюта отображения и списания: ₽ на русской ветке, $ за рубежом. */
   currency: "RUB" | "USD"
 }
@@ -125,8 +124,7 @@ export default function PaymentModal({
         </div>
 
         <p className="text-xs text-muted leading-relaxed">
-          {pack.recurring ? t("pay.recurringNote") : t("pay.onceNote")}{" "}
-          {t("pay.tokenRate")}
+          {t("pay.onceNote")} {t("pay.tokenRate")}
         </p>
 
         {error && (

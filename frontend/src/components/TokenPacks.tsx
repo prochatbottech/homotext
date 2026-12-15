@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { getToken, me } from "@/lib/auth"
 import { trackEvent, GA_EVENT_PAY } from "@/lib/analytics"
+import { fetchSubscriptionStatus } from "@/lib/api"
 import { currencyFor, useI18n } from "@/components/LocaleProvider"
 import PaymentModal, { type PaymentPack } from "@/components/PaymentModal"
 import { extraPacks } from "@/lib/pricing"
@@ -15,15 +16,23 @@ export default function TokenPacks({ onError }: { onError?: (message: string) =>
   const { locale, t, n, money } = useI18n()
   const [payPack, setPayPack] = useState<PaymentPack | null>(null)
   const [referred, setReferred] = useState(false)
+  // Доппакеты продаются только при активной подписке Pro.
+  const [subActive, setSubActive] = useState<boolean | null>(null)
 
   const packs = extraPacks(locale)
   const currency = currencyFor(locale)
 
   useEffect(() => {
-    if (!getToken()) return
+    if (!getToken()) {
+      setSubActive(false)
+      return
+    }
     me()
       .then((u) => setReferred(u.referred))
       .catch(() => {})
+    fetchSubscriptionStatus()
+      .then((s) => setSubActive(Boolean(s.active)))
+      .catch(() => setSubActive(false))
   }, [])
 
   const priceFor = (price: number) => (referred ? Math.round(price * 0.8) : price)
@@ -43,10 +52,19 @@ export default function TokenPacks({ onError }: { onError?: (message: string) =>
       tokens: pack.tokens,
       price: priceFor(pack.price),
       basePrice: referred ? pack.price : undefined,
-      recurring: false,
       currency,
     })
   }
+
+  // Доппакеты доступны только при активной подписке Pro.
+  if (subActive === false) {
+    return (
+      <p className="text-center text-xs text-muted leading-relaxed">
+        {t("pricing.packsNeedPro")}
+      </p>
+    )
+  }
+  if (subActive === null) return null
 
   return (
     <>

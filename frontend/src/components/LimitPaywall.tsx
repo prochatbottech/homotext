@@ -73,7 +73,6 @@ export default function LimitPaywall({ onClose }: { onClose: () => void }) {
                   name: t(once.nameKey),
                   tokens: once.tokens,
                   price: once.price,
-                  recurring: false,
                   currency,
                 })
               }
@@ -92,7 +91,6 @@ export default function LimitPaywall({ onClose }: { onClose: () => void }) {
                   name: t(pro.nameKey),
                   tokens: pro.tokens,
                   price: pro.price,
-                  recurring: pro.recurring,
                   currency,
                 })
               }

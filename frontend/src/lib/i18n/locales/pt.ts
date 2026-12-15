@@ -154,7 +154,7 @@ const pt: Dictionary = {
     "O programa abrirá para usuários internacionais em breve — estamos configurando os pagamentos de recompensas.",
   "partner.backHome": "Voltar ao início",
 
-  "pricing.badge": "Assinatura",
+  "pricing.badge": "Acesso mensal",
   "pricing.period": "mês",
   "pricing.timeSaved": "🔥 Economiza mais de 15 horas de edição manual por mês",
   "pricing.teamButton": "Para equipes e agências",
@@ -169,7 +169,7 @@ const pt: Dictionary = {
   "paywall.value1": "Quebrar o ritmo mecânico das frases",
   "paywall.value2": "Remover clichês («no mundo atual», «vale destacar»)",
   "paywall.value3": "Devolver uma voz humana natural ao texto",
-  "paywall.once": "Pagamento único, sem renovação",
+  "paywall.once": "Pagamento único",
   "paywall.best": "Mais vantajoso",
   "paywall.tokens": "tokens",
   "paywall.note": "Pague com cartão",
@@ -180,7 +180,7 @@ const pt: Dictionary = {
   "alternatives.title": "HomoText vs concorrentes",
   "alternatives.subtitle": "Comparações honestas de ferramentas de humanização de IA: escolha a que se encaixa no seu fluxo de trabalho.",
   "seo.operatingSystem": "Web, Chrome, Edge, Brave",
-  "pricing.pack.pro": "Assinatura Pro",
+  "pricing.pack.pro": "Acesso Pro mensal",
   "pricing.pack.month": "Acesso mensal",
   "pricing.pack.s": "Pacote S",
   "pricing.pack.m": "Pacote M",
@@ -194,38 +194,28 @@ const pt: Dictionary = {
   "pricing.feature3":
     "Extensão para Chrome (funciona no Chrome, Edge, Brave) — conta compartilhada com o site",
   "pricing.feature4": "Bot do Telegram @homotext_ai_bot — o mesmo saldo de tokens",
-  "pricing.feature5": "Cancele quando quiser",
-  "pricing.subscribe": "Assinar — {price}/{period}",
+  "pricing.feature5": "Pagamento único por 30 dias de acesso",
+  "pricing.subscribe": "Obter acesso — {price}/{period}",
   "pricing.more": "Precisa de mais tokens? Adicione um pacote:",
+  "pricing.packsNeedPro": "Os pacotes de tokens só estão disponíveis com um acesso Pro ativo. Primeiro obtenha acesso e depois poderá adicionar tokens.",
   "pricing.refDiscount": "−20% em pacotes com o seu link de indicação",
   "pricing.tokens": "{n} tokens",
   "pricing.loginToPay": "Entre na sua conta para pagar",
   "pricing.paymentNote":
-    "Pagamento via Robokassa. Aceitamos Visa e Mastercard. Pagamento único por 30 dias de acesso, sem renovação automática.",
+    "Pagamento via Robokassa. Aceitamos Visa e Mastercard. Pagamento único por 30 dias de acesso.",
 
-  // ─── Gestão da assinatura ───────────────────────────────────────────────
-  "sub.title": "Assinatura",
+  // ─── Status do acesso Pro ───────────────────────────────────────────────
+  "sub.title": "Acesso Pro",
   "sub.status": "Status",
-  "sub.active": "Ativa",
-  "sub.activeUntil": "Ativa até {date}",
-  "sub.expired": "Expirada",
-  "sub.none": "Sem assinatura",
-  "sub.expires": "Válida até",
+  "sub.active": "Ativo",
+  "sub.activeUntil": "Ativo até {date}",
+  "sub.expired": "Expirado",
+  "sub.none": "Sem acesso ativo",
+  "sub.expires": "Válido até",
   "sub.limit": "Limite do plano",
   "sub.limitValue": "{n} tokens por mês",
   "sub.spent": "Usado",
   "sub.remaining": "Restante",
-  "sub.renew": "Renovação automática",
-  "sub.renewOn": "ativada",
-  "sub.renewOff":
-    "A renovação automática está desativada — o acesso e os tokens permanecem até o fim do período pago.",
-  "sub.unsubscribe": "Cancelar a assinatura",
-  "sub.unsubscribing": "Cancelando…",
-  "sub.confirm":
-    "Cancelar a assinatura? Ela não será renovada, mas o acesso e os tokens permanecem até o fim do período pago.",
-  "sub.cancelled":
-    "Assinatura cancelada. O acesso permanece até o fim do período pago.",
-  "sub.cancelFailed": "Não foi possível cancelar a assinatura",
 
   // ─── Modal de pagamento ─────────────────────────────────────────────────
   "pay.title": "Confirmar pagamento",
@@ -233,8 +223,6 @@ const pt: Dictionary = {
   "pay.tokens": "Tokens",
   "pay.method": "Forma de pagamento",
   "pay.methodValue": "Cartão",
-  "pay.recurringNote":
-    "A assinatura é renovada mensalmente e você pode cancelar quando quiser. Os tokens não usados se acumulam.",
   "pay.onceNote":
     "Pagamento único. Os tokens são creditados logo após o pagamento e não expiram.",
   "pay.tokenRate": "3.000 caracteres ≈ 3.000 tokens.",
@@ -597,7 +585,7 @@ const pt: Dictionary = {
     "Um serviço que reescreve o texto gerado por IA em linguagem humana natural: remove clichês, equilibra o ritmo e faz o texto soar humano sem mudar o sentido ou os fatos.",
   "humanizer.faq.2.q": "O humanizador de IA é grátis?",
   "humanizer.faq.2.a":
-    "Sim: as primeiras 5 execuções são grátis após o cadastro, até 1.500 caracteres cada. Depois, assinatura Pro ou pacotes de tokens.",
+    "Sim: as primeiras 5 execuções são grátis após o cadastro, até 1.500 caracteres cada. Depois, acesso Pro por 30 dias ou pacotes de tokens.",
   "humanizer.faq.3.q": "Com quais modelos de IA funciona?",
   "humanizer.faq.3.a":
     "Com texto do ChatGPT, Claude, Gemini, DeepSeek e YandexGPT — em português, inglês, espanhol e russo.",
@@ -728,8 +716,8 @@ const pt: Dictionary = {
   "tools.generateRun": "Gerar",
   "tools.detectRun": "Verificar IA",
   "tools.grammarRun": "Verificar gramática",
-  "tools.subscriptionRequired": "As ferramentas pagas exigem uma assinatura ativa.",
-  "tools.subscribe": "Assinar",
+  "tools.subscriptionRequired": "As ferramentas pagas exigem um acesso Pro ativo.",
+  "tools.subscribe": "Obter acesso",
   "tools.paidOnly": "Pro",
   "tools.requireAuth": "Entre para usar esta ferramenta.",
   "tools.topic": "Tema ou briefing",
