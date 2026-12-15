@@ -157,7 +157,7 @@ export default function HumanizeDemo({
         setTextLimit(s.text_limit)
         setFreeLeft(s.free_remaining)
         setFreeRequiresLogin(Boolean(s.free_requires_login))
-        setSubActive(Boolean(s.active))
+        setSubActive(Boolean(s.pro_access ?? s.active))
       })
       .catch(() => {})
   }, [authed])

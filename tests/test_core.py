@@ -374,3 +374,33 @@ async def test_token_pack_credit_does_not_mark_pro(db, make_user):
     assert row["tokens_balance"] == 50000
     assert row["status"] != "pro"
     assert row["expires_at"] is None
+
+
+async def test_legacy_pro_without_expiry_spends_tokens(db, make_user, add_usage, patch_humanize):
+    """Покупатель токен-пакета со старым status='pro' без срока тратит остаток без Pro."""
+    patch_humanize(tokens_used=100)
+    uid = await make_user("legacy-1", status="pro", balance=1000, sub_active=False)
+    await add_usage(uid, FREE_LIMIT)
+
+    result = await core.humanize_for_user(db, uid, "текст", "student")
+
+    assert result["free_remaining"] is None
+    assert result["tokens_balance"] == 900
+
+
+async def test_legacy_pro_without_expiry_uses_paid_tools(db, make_user, patch_run_tool):
+    patch_run_tool(tokens_used=100)
+    uid = await make_user("legacy-2", status="pro", balance=1000, sub_active=False)
+
+    result = await core.run_tool_for_user(db, uid, "paraphrase", "текст для перефразировки")
+
+    assert result["tokens_balance"] == 900
+
+
+async def test_pro_without_expiry_and_empty_balance_is_locked(db, make_user, patch_run_tool):
+    """Без остатка наследие не открывает платные инструменты."""
+    patch_run_tool()
+    uid = await make_user("legacy-3", status="pro", balance=0, sub_active=False)
+
+    with pytest.raises(core.SubscriptionRequired):
+        await core.run_tool_for_user(db, uid, "paraphrase", "текст для перефразировки")

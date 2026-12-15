@@ -55,7 +55,10 @@ export default function SubscriptionStatus() {
   const until = sub.expires_at
     ? new Date(sub.expires_at).toLocaleDateString(INTL_TAG[locale])
     : null
-  const statusLabel = sub.active
+  // Токены могут быть доступны и без активного периода (наследие — покупатели
+  // токен-пакетов): «Нет активного доступа» в этом случае было бы неправдой.
+  const usable = sub.active || sub.pro_access
+  const statusLabel = usable
     ? until
       ? t("sub.activeUntil", { date: until })
       : t("sub.active")
@@ -73,7 +76,7 @@ export default function SubscriptionStatus() {
         <Row
           label={t("sub.status")}
           value={statusLabel}
-          tone={sub.active ? "ok" : "muted"}
+          tone={usable ? "ok" : "muted"}
         />
         {sub.active && until && <Row label={t("sub.expires")} value={until} />}
         {sub.active && (

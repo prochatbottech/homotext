@@ -27,6 +27,7 @@ from lib.core import (
     attempt_kind,
     ensure_free_budget,
     has_active_subscription,
+    has_pro_access,
     has_social_login,
     LimitExceeded,
     FreeTierPaused,
@@ -1744,6 +1745,7 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
                 "expires_at": None,
                 "has_card": False,
                 "active": False,
+                "pro_access": False,
                 "auto_renew": False,
                 "limit": PRO_TOKENS,
                 "spent": spent,
@@ -1756,6 +1758,9 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
         # сохраняется до даты — меняется только автосписание.
         # Автопродление реально работает только если магазину разрешён рекуррент.
         auto_renew = sub["payment_method_id"] is not None and RECURRING_ENABLED
+        # Платные инструменты и трата токенов — по активной Pro или по наследию
+        # (покупатели токен-пакетов со status='pro' без срока).
+        pro_access = await has_pro_access(db, user_id)
         active = sub["status"] == "pro" and bool(sub["in_period"])
 
         return {
@@ -1764,6 +1769,7 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
             "expires_at": sub["expires_at"],
             "has_card": auto_renew,
             "active": active,
+            "pro_access": pro_access,
             "auto_renew": auto_renew,
             "limit": PRO_TOKENS,
             "spent": spent,

@@ -67,6 +67,24 @@ async def has_active_subscription(db, user_id: str) -> bool:
     return bool(row["active"]) if row else False
 
 
+async def has_pro_access(db, user_id: str) -> bool:
+    """Можно ли тратить токены и открывать платные инструменты.
+
+    Активный период Pro ИЛИ наследие: старый handle_webhook ставил `status='pro'`
+    без срока покупателям токен-пакетов, и их остаток должен остаться доступен.
+    """
+    cursor = await db.execute(
+        """SELECT (status = 'pro' AND (
+                       (expires_at IS NOT NULL AND expires_at > datetime('now'))
+                       OR (expires_at IS NULL AND tokens_balance > 0)
+                   )) AS allowed
+             FROM subscriptions WHERE user_id = ?""",
+        (user_id,),
+    )
+    row = await cursor.fetchone()
+    return bool(row["allowed"]) if row else False
+
+
 class TextTooLong(Exception):
     """Текст длиннее лимита для этой попытки.
 
@@ -151,9 +169,9 @@ async def attempt_kind(db, user_id: str) -> tuple[str, int, int]:
     if used < FREE_LIMIT and social_ok:
         return "free", used, balance
     if balance > 0:
-        # Токены пакетов тратить можно только при активной подписке Pro:
-        # остаток сохраняется на счету, но заморожен до продления.
-        if await has_active_subscription(db, user_id):
+        # Токены пакетов тратить можно при активной Pro (или по наследию — см.
+        # has_pro_access): остаток сохраняется на счету, но заморожен до продления.
+        if await has_pro_access(db, user_id):
             return "paid", used, balance
         raise SubscriptionRequired()
     if used < FREE_LIMIT and not social_ok:
@@ -201,9 +219,10 @@ async def run_tool_for_user(
     if tool not in TOOLS:
         tool = "humanize"
 
-    # Платные инструменты — только при действующей подписке. Остаток токенов
-    # сохраняется на счёту, но доступ закрыт до продления.
-    if tool != "humanize" and not await has_active_subscription(db, user_id):
+    # Платные инструменты — только при действующей подписке (или по наследию,
+    # см. has_pro_access). Остаток токенов сохраняется на счёту, но доступ
+    # закрыт до продления.
+    if tool != "humanize" and not await has_pro_access(db, user_id):
         raise SubscriptionRequired()
 
     kind, used, balance = await attempt_kind(db, user_id)
