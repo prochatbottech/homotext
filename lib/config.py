@@ -52,10 +52,10 @@ DETECT_GATE_MAX_RETRIES = int(os.getenv("DETECT_GATE_MAX_RETRIES", "1"))
 # Блендинг детектора: вес LLM-оценки (остальное — детерминированные сигналы).
 DETECT_LLM_WEIGHT = float(os.getenv("DETECT_LLM_WEIGHT", "0.6"))
 
-# Подписка Pro: 490₽/мес, включает 100K токенов, токены накапливаются
+# Доступ Pro на 30 дней: 490₽, включает 100K токенов (разовый платёж без автопродления)
 SUBSCRIPTION_PACKS = {
     "pro": {
-        "name": "Pro подписка",
+        "name": "Доступ на 1 месяц",
         "tokens": PRO_TOKENS,
         "price": PRO_PRICE_RUB,
         "days": 30,

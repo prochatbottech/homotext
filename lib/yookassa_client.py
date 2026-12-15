@@ -21,6 +21,31 @@ load_dotenv()
 SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "")
 SECRET_KEY = os.getenv("YOOKASSA_SECRET_KEY", "")
 
+# Фискализация (54-ФЗ): магазин может требовать чек в каждом платеже.
+# НПД/самозанятый → «НДС не облагается» (vat_code=1). Настраивается через env,
+# если у магазина другой налоговый режим.
+RECEIPT_VAT_CODE = int(os.getenv("YOOKASSA_VAT_CODE", "1"))
+# Почта для чека, если у пользователя не привязан email (VK/Telegram-аккаунты).
+RECEIPT_EMAIL_FALLBACK = os.getenv("YOOKASSA_RECEIPT_EMAIL", "svjatoslav0312@gmail.com")
+
+
+def _build_receipt(pack: dict, price: float, email: str | None) -> dict:
+    """Чек для ЮKassa (54-ФЗ): один item — купленный пакет услуг."""
+    customer_email = (email or "").strip() or RECEIPT_EMAIL_FALLBACK
+    return {
+        "customer": {"email": customer_email},
+        "items": [
+            {
+                "description": f"HomoText — {pack['name']} ({pack['tokens']:,} токенов)",
+                "quantity": "1.00",
+                "amount": {"value": f"{price:.2f}", "currency": "RUB"},
+                "vat_code": RECEIPT_VAT_CODE,
+                "payment_subject": "service",
+                "payment_mode": "full_prepayment",
+            }
+        ],
+    }
+
 if SHOP_ID and SECRET_KEY:
     Configuration.account_id = SHOP_ID
     Configuration.secret_key = SECRET_KEY
@@ -28,6 +53,13 @@ if SHOP_ID and SECRET_KEY:
 
 # Максимум подряд идущих неудачных автоплатежей, прежде чем подписка истечёт.
 RECURRING_MAX_RETRIES = 3
+
+# Рекуррентные платежи (сохранение карты + автопродление). ЮKassa включает их
+# магазину отдельно (через менеджера): без этого права запрос с
+# save_payment_method падает 403 «This store can't make recurring payments».
+# По умолчанию ВЫКЛЮЧЕНО: продукт продаёт разовый доступ на 30 дней без
+# автопродления. Флаг 1 — только если магазину разрешён рекуррент и это нужно.
+RECURRING_ENABLED = os.getenv("YOOKASSA_RECURRING_ENABLED", "0") == "1"
 
 
 async def notify_user(user_id: str, text: str) -> None:
@@ -53,6 +85,7 @@ def create_payment(
     discounted: bool = False,
     payment_method_id: str | None = None,
     order_id: str | None = None,
+    email: str | None = None,
 ) -> dict:
     """Создать платёж. Для подписки — сохраняем карту для автоплатежей.
 
@@ -70,6 +103,7 @@ def create_payment(
         "amount": {"value": str(price), "currency": "RUB"},
         "capture": True,
         "description": f"HomoText — {pack['name']} ({pack['tokens']:,} токенов)",
+        "receipt": _build_receipt(pack, price, email),
         "metadata": {
             "user_id": user_id,
             "pack_id": pack_id,
@@ -78,9 +112,9 @@ def create_payment(
         },
     }
 
-    # Для подписки: сохраняем карту для автоплатежей
-    # Рекурренты одобрены ЮKassa (12.09.2026)
-    if is_sub and not payment_method_id:
+    # Для подписки: сохраняем карту для автоплатежей — только если магазину
+    # разрешён рекуррент (иначе ЮKassa отвечает 403 и покупка Pro не проходит).
+    if is_sub and not payment_method_id and RECURRING_ENABLED:
         payload["save_payment_method"] = True
 
     if payment_method_id:
@@ -134,10 +168,14 @@ async def handle_webhook(body: dict) -> bool:
         is_sub = pack_id in SUBSCRIPTION_PACKS
         amount_rub = int(float(payment.amount.value))
 
-        # Сохраняем payment_method_id для автоплатежей
+        # Сохраняем payment_method_id для автоплатежей — только если карта
+        # реально сохранена (saved). Без save_payment_method ЮKassa тоже отдаёт
+        # id способа оплаты, но автоплатёж по нему не сработает.
         pm_id = None
         if hasattr(payment, "payment_method") and payment.payment_method:
-            pm_id = getattr(payment.payment_method, "id", None)
+            pm = payment.payment_method
+            if getattr(pm, "saved", False):
+                pm_id = getattr(pm, "id", None)
 
         if is_sub:
             # Подписка: начисляем токены + сохраняем payment_method_id
@@ -165,12 +203,12 @@ async def handle_webhook(body: dict) -> bool:
                     (user_id, tokens, tokens),
                 )
         else:
-            # Доппакет — просто начисляем токены
+            # Доппакет — просто начисляем токены. Статус/срок подписки не
+            # трогаем: иначе статус 'pro' без expires_at (подписка не активна).
             await db.execute(
-                """INSERT INTO subscriptions (user_id, status, tokens_balance, subscribed_at)
-                   VALUES (?, 'pro', ?, CURRENT_TIMESTAMP)
+                """INSERT INTO subscriptions (user_id, tokens_balance, subscribed_at)
+                   VALUES (?, ?, CURRENT_TIMESTAMP)
                    ON CONFLICT(user_id) DO UPDATE SET
-                   status = 'pro',
                    tokens_balance = tokens_balance + ?,
                    subscribed_at = CURRENT_TIMESTAMP""",
                 (user_id, tokens, tokens),
@@ -211,6 +249,10 @@ async def handle_webhook(body: dict) -> bool:
 
 async def charge_recurring_subscriptions() -> list[dict]:
     """Списать автоплатежи по подпискам, у которых expires_at наступил."""
+    if not RECURRING_ENABLED:
+        # Автоплатежи выключены (магазину не разрешён рекуррент): не дёргаем
+        # сохранённые payment_method_id — они от старой кассы и упадут.
+        return []
     db = await get_db()
     results = []
     try:
@@ -229,6 +271,10 @@ async def charge_recurring_subscriptions() -> list[dict]:
             pm_id = row["payment_method_id"]
             pack = SUBSCRIPTION_PACKS["pro"]
 
+            cursor = await db.execute("SELECT email FROM users WHERE id = ?", (user_id,))
+            urow = await cursor.fetchone()
+            user_email = urow["email"] if urow else None
+
             try:
                 payment = Payment.create(
                     {
@@ -236,6 +282,7 @@ async def charge_recurring_subscriptions() -> list[dict]:
                         "capture": True,
                         "payment_method_id": pm_id,
                         "description": f"HomoText — подписка (автоплатёж, user {user_id})",
+                        "receipt": _build_receipt(pack, pack["price"], user_email),
                         "metadata": {
                             "user_id": user_id,
                             "pack_id": "pro",
@@ -245,7 +292,9 @@ async def charge_recurring_subscriptions() -> list[dict]:
                     },
                     # Детерминированный ключ на период: ретрай после сбоя
                     # переиспользует платёж, а не списывает деньги дважды.
-                    idempotency_key=f"recurring-{user_id}-{row['expires_at']}",
+                    # ЮKassa: Idempotence-Key ≤ 64 символов — «rec-» (не
+                    # «recurring-»), иначе 400 «Idempotence key is too long».
+                    idempotency_key=f"rec-{user_id}-{row['expires_at']}",
                 )
 
                 # Начисляем токены и продлеваем подписку

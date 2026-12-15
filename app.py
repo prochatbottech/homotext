@@ -26,6 +26,7 @@ from lib.core import (
     credit_tokens,
     attempt_kind,
     ensure_free_budget,
+    has_active_subscription,
     has_social_login,
     LimitExceeded,
     FreeTierPaused,
@@ -55,7 +56,7 @@ from lib.config import (
     pack_price_rub,
     robokassa_configured,
 )
-from lib.yookassa_client import create_payment, handle_webhook
+from lib.yookassa_client import create_payment, handle_webhook, RECURRING_ENABLED
 from lib import robokassa_client
 from lib import humantext_rules
 from lib.orders import reserve_order, mark_order_created, mark_order_paid
@@ -1159,13 +1160,14 @@ async def api_humanize(req: HumanizeRequest, request: Request):
         except LimitExceeded:
             raise HTTPException(
                 status_code=402,
-                detail="Лимит исчерпан. Купите пакет токенов.",
+                detail="Лимит исчерпан. Оформите доступ Pro на 30 дней — в него входит 100 000 токенов; "
+                "при активном доступе можно докупать пакеты.",
             )
         except SubscriptionRequired:
             raise HTTPException(
                 status_code=402,
-                detail="Этот инструмент доступен только при активной подписке. "
-                "Продлите подписку — остаток токенов сохранится.",
+                detail="Токены и платные инструменты доступны только при активном доступе Pro. "
+                "Продлите доступ — остаток токенов сохранится.",
             )
         except FreeTierPaused:
             raise HTTPException(
@@ -1326,8 +1328,17 @@ async def api_reveal_preview(
                 detail="Бесплатные попытки — после привязки Telegram или Яндекса. "
                 "Привяжите в аккаунте — результат сразу откроется.",
             )
+        except SubscriptionRequired:
+            raise HTTPException(
+                status_code=402,
+                detail="Токены доступны только при активном доступе Pro. "
+                "Продлите доступ — остаток токенов сохранится.",
+            )
         except LimitExceeded:
-            raise HTTPException(status_code=402, detail="Лимит исчерпан. Купите пакет токенов.")
+            raise HTTPException(
+                status_code=402,
+                detail="Лимит исчерпан. Оформите доступ Pro на 30 дней — в него входит 100 000 токенов.",
+            )
 
         if kind == "free":
             try:
@@ -1388,7 +1399,11 @@ async def api_usage(user_id: str):
 
 
 @app.post("/api/create-payment", response_model=CreatePaymentResponse)
-async def api_create_payment(req: CreatePaymentRequest, authorization: str | None = Header(default=None)):
+async def api_create_payment(
+    req: CreatePaymentRequest,
+    request: Request,
+    authorization: str | None = Header(default=None),
+):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Войдите, чтобы оплатить")
 
@@ -1403,6 +1418,17 @@ async def api_create_payment(req: CreatePaymentRequest, authorization: str | Non
         user_id = await get_user_id_from_token(db, authorization[7:].strip())
         if not user_id:
             raise HTTPException(status_code=401, detail="Сессия недействительна")
+        # Доппакеты токенов — только при активном доступе Pro. Иначе человек
+        # покупает токены, которыми не может пользоваться (тратить их можно
+        # только при активном доступе Pro).
+        if req.pack in TOKEN_PACKS and not await has_active_subscription(db, user_id):
+            raise HTTPException(
+                status_code=402,
+                detail=(
+                    "Доппакеты токенов доступны только при активном доступе Pro. "
+                    "Сначала оформите доступ на 30 дней — затем сможете докупить токены."
+                ),
+            )
         referred_by = await get_referred_by(db, user_id)
         discounted = bool(referred_by) and req.pack != "pro"
 
@@ -1426,44 +1452,74 @@ async def api_create_payment(req: CreatePaymentRequest, authorization: str | Non
     if state == "reuse" and existing_url:
         return CreatePaymentResponse(payment_url=existing_url)
 
-    if international:
-        url = robokassa_client.create_payment(
-            pack_id=req.pack,
-            amount_rub=price,
-            order_id=order_id,
-            email=(user["email"] or "") if user else "",
-            culture=req.culture,
+    try:
+        if international:
+            url = robokassa_client.create_payment(
+                pack_id=req.pack,
+                amount_rub=price,
+                order_id=order_id,
+                email=(user["email"] or "") if user else "",
+                culture=req.culture,
+            )
+            db = await get_db()
+            try:
+                # payment_id у Robokassa появляется только в уведомлении, поэтому
+                # placeholder — id заказа; корреляция идёт через Shp_order_id.
+                await mark_order_created(db, order_id, order_id, url)
+            finally:
+                await db.close()
+            return CreatePaymentResponse(payment_url=url)
+
+        result = await asyncio.to_thread(
+            create_payment,
+            user_id,
+            req.return_url,
+            req.pack,
+            discounted,
+            None,
+            order_id,
+            (user["email"] if user else None),
         )
+        if not result.get("payment_url"):
+            request.state.alerted = True
+            await alert_error(
+                "payment", f"ЮKassa создала платёж без ссылки на оплату (pack={req.pack})"
+            )
+            raise HTTPException(status_code=502, detail="ЮKassa не вернула ссылку на оплату")
+
         db = await get_db()
         try:
-            # payment_id у Robokassa появляется только в уведомлении, поэтому
-            # placeholder — id заказа; корреляция идёт через Shp_order_id.
-            await mark_order_created(db, order_id, order_id, url)
+            await mark_order_created(
+                db, order_id, result["payment_id"], result["payment_url"]
+            )
         finally:
             await db.close()
-        return CreatePaymentResponse(payment_url=url)
 
-    result = await asyncio.to_thread(
-        create_payment,
-        user_id,
-        req.return_url,
-        req.pack,
-        discounted,
-        None,
-        order_id,
-    )
-    if not result.get("payment_url"):
-        raise HTTPException(status_code=502, detail="ЮKassa не вернула ссылку на оплату")
-
-    db = await get_db()
-    try:
-        await mark_order_created(
-            db, order_id, result["payment_id"], result["payment_url"]
+        return CreatePaymentResponse(payment_url=result["payment_url"])
+    except HTTPException:
+        raise
+    except Exception as exc:
+        # Провайдер отказал (например, магазин в ЮKassa отключён: 403 forbidden).
+        # Наружу — понятный текст, детали — в journal и алертом владельцу.
+        print(
+            f"[payment] провайдер отказал pack={req.pack} currency={req.currency}: "
+            f"{type(exc).__name__}: {exc}",
+            flush=True,
         )
-    finally:
-        await db.close()
-
-    return CreatePaymentResponse(payment_url=result["payment_url"])
+        await alert_error(
+            "payment",
+            "Платёжный провайдер отказал при создании платежа.\n"
+            f"пакет: {req.pack}, валюта: {req.currency}\n"
+            f"{type(exc).__name__}: {str(exc)[:300]}",
+        )
+        request.state.alerted = True
+        raise HTTPException(
+            status_code=502,
+            detail=(
+                "Платёжный сервис отклонил операцию, деньги не списаны. "
+                "Попробуйте позже или напишите в поддержку."
+            ),
+        ) from exc
 
 
 # Официальные IP ЮKassa для HTTP-уведомлений
@@ -1582,36 +1638,6 @@ async def api_robokassa_result(request: Request):
     return PlainTextResponse(f"OK{inv_id}")
 
 
-@app.post("/api/unsubscribe")
-async def api_unsubscribe(authorization: str | None = Header(default=None)):
-    """Отключить автопродление подписки.
-
-    Доступ и токены сохраняются до expires_at: отмена не обрывает уже
-    оплаченный период, иначе пользователь терял бы то, за что заплатил.
-    После даты подписка просто не продлится.
-    """
-    if not authorization or not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Требуется вход")
-
-    db = await get_db()
-    try:
-        user_id = await get_user_id_from_token(db, authorization[7:].strip())
-        if not user_id:
-            raise HTTPException(status_code=401, detail="Сессия недействительна")
-
-        await db.execute(
-            "UPDATE subscriptions SET payment_method_id = NULL WHERE user_id = ?",
-            (user_id,),
-        )
-        await db.commit()
-        return {
-            "ok": True,
-            "message": "Автопродление отключено. Доступ сохранится до конца оплаченного периода.",
-        }
-    finally:
-        await db.close()
-
-
 @app.get("/api/key")
 async def api_get_key(authorization: str | None = Header(default=None)):
     """Текущий API-ключ (маска) для MCP/внешних клиентов. Полный ключ — только при создании."""
@@ -1728,7 +1754,8 @@ async def api_subscription_status(authorization: str | None = Header(default=Non
 
         # Подписка активна, пока идёт оплаченный период. После отмены доступ
         # сохраняется до даты — меняется только автосписание.
-        auto_renew = sub["payment_method_id"] is not None
+        # Автопродление реально работает только если магазину разрешён рекуррент.
+        auto_renew = sub["payment_method_id"] is not None and RECURRING_ENABLED
         active = sub["status"] == "pro" and bool(sub["in_period"])
 
         return {

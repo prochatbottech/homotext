@@ -68,7 +68,7 @@ async def test_free_attempt_rejects_long_text(db, make_user, patch_humanize):
 
 async def test_paid_attempt_deducts_tokens(db, make_user, add_usage, patch_humanize):
     patch_humanize(tokens_used=100)
-    uid = await make_user(balance=1000)
+    uid = await make_user(balance=1000, sub_active=True)
     await add_usage(uid, FREE_LIMIT)
 
     result = await core.humanize_for_user(db, uid, "текст", "student")
@@ -81,7 +81,7 @@ async def test_paid_attempt_deducts_tokens(db, make_user, add_usage, patch_human
 
 async def test_paid_attempt_rejects_too_long_text(db, make_user, add_usage, patch_humanize):
     patch_humanize()
-    uid = await make_user(balance=1000)
+    uid = await make_user(balance=1000, sub_active=True)
     await add_usage(uid, FREE_LIMIT)
 
     with pytest.raises(core.TextTooLong) as exc:
@@ -92,7 +92,7 @@ async def test_paid_attempt_rejects_too_long_text(db, make_user, add_usage, patc
 
 async def test_balance_never_goes_negative(db, make_user, add_usage, patch_humanize):
     patch_humanize(tokens_used=500)
-    uid = await make_user(balance=200)
+    uid = await make_user(balance=200, sub_active=True)
     await add_usage(uid, FREE_LIMIT)
 
     result = await core.humanize_for_user(db, uid, "текст", "student")
@@ -133,7 +133,7 @@ async def test_free_budget_pauses_free_tier(db, make_user, patch_humanize, monke
 async def test_paid_tier_ignores_free_budget(db, make_user, add_usage, patch_humanize, monkeypatch):
     monkeypatch.setattr(core, "DAILY_FREE_TOKEN_BUDGET", 100)
     patch_humanize(tokens_used=50)
-    uid = await make_user(balance=1000)
+    uid = await make_user(balance=1000, sub_active=True)
     await add_usage(uid, FREE_LIMIT)
     await db.execute(
         "INSERT INTO usage (user_id, input_length, tokens_used, kind) VALUES (?, ?, ?, ?)",
@@ -169,7 +169,7 @@ async def test_free_attempt_is_recorded_as_free(db, make_user, patch_humanize):
 
 async def test_paid_attempt_is_recorded_as_paid(db, make_user, add_usage, patch_humanize):
     patch_humanize()
-    uid = await make_user(balance=1000)
+    uid = await make_user(balance=1000, sub_active=True)
     await add_usage(uid, FREE_LIMIT)
 
     await core.humanize_for_user(db, uid, "текст", "student")
@@ -223,7 +223,7 @@ async def test_google_link_also_unlocks_free(db, make_user, patch_humanize):
 async def test_unlinked_with_balance_spends_tokens(db, make_user, patch_humanize):
     """Аккаунт без соцвхода, но с токенами — платит токенами, не блокируется."""
     patch_humanize(tokens_used=100)
-    uid = await make_user(balance=1000, social=False)
+    uid = await make_user(balance=1000, social=False, sub_active=True)
 
     result = await core.humanize_for_user(db, uid, "текст", "student")
     assert result["tokens_balance"] == 900
@@ -349,3 +349,28 @@ async def test_unknown_tool_falls_back_to_humanize(db, make_user, patch_humanize
     result = await core.run_tool_for_user(db, uid, "nonsense", "текст", style="student")
 
     assert result["tool"] == "humanize"
+
+# ── Токены пакетов тратятся только при активной подписке Pro ─────────────
+
+
+async def test_paid_attempt_requires_active_subscription(db, make_user, add_usage, patch_humanize):
+    """Баланс есть, но Pro не активна — токены заморожены (SubscriptionRequired)."""
+    patch_humanize()
+    uid = await make_user(balance=1000, sub_active=False)
+    await add_usage(uid, FREE_LIMIT)
+
+    with pytest.raises(core.SubscriptionRequired):
+        await core.humanize_for_user(db, uid, "текст", "student")
+
+
+async def test_token_pack_credit_does_not_mark_pro(db, make_user):
+    """Начисление токен-пакета не должно ставить status=pro без срока."""
+    uid = await make_user(balance=0)
+    await core.credit_tokens(db, uid, 50000, is_subscription=False)
+    await db.commit()
+
+    cursor = await db.execute("SELECT status, expires_at, tokens_balance FROM subscriptions WHERE user_id = ?", (uid,))
+    row = await cursor.fetchone()
+    assert row["tokens_balance"] == 50000
+    assert row["status"] != "pro"
+    assert row["expires_at"] is None

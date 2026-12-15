@@ -151,7 +151,11 @@ async def attempt_kind(db, user_id: str) -> tuple[str, int, int]:
     if used < FREE_LIMIT and social_ok:
         return "free", used, balance
     if balance > 0:
-        return "paid", used, balance
+        # Токены пакетов тратить можно только при активной подписке Pro:
+        # остаток сохраняется на счету, но заморожен до продления.
+        if await has_active_subscription(db, user_id):
+            return "paid", used, balance
+        raise SubscriptionRequired()
     if used < FREE_LIMIT and not social_ok:
         raise SocialLoginRequired()
     raise LimitExceeded()
@@ -295,11 +299,12 @@ async def credit_tokens(
             (user_id, tokens, tokens),
         )
     else:
+        # Доппакет: только токены. Статус/срок подписки не трогаем — иначе
+        # получается «pro» без expires_at (подписка не активна, а статус врёт).
         await db.execute(
-            """INSERT INTO subscriptions (user_id, status, tokens_balance, subscribed_at)
-               VALUES (?, 'pro', ?, CURRENT_TIMESTAMP)
+            """INSERT INTO subscriptions (user_id, tokens_balance, subscribed_at)
+               VALUES (?, ?, CURRENT_TIMESTAMP)
                ON CONFLICT(user_id) DO UPDATE SET
-               status = 'pro',
                tokens_balance = tokens_balance + ?,
                subscribed_at = CURRENT_TIMESTAMP""",
             (user_id, tokens, tokens),

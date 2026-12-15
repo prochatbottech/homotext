@@ -133,6 +133,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "🔗 Бесплатные попытки — после привязки Telegram или Яндекса.\n"
             "Это защита от накрутки. Привяжи в аккаунте на homotext.ru — и 5 попыток твои."
         ),
+        "humanize.subscriptionRequired": (
+            "🔒 Токены тратятся только при активном доступе Pro.\n"
+            "💎 Оформи доступ Pro на 30 дней — остаток токенов сохранится и снова заработает."
+        ),
         "humanize.limitExceeded": (
             "🔒 Бесплатный лимит исчерпан ({free}/{free}), токенов нет.\n"
             "💎 Купи пакет токенов — /buy"
@@ -147,7 +151,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "humanize.fileCaptionDone": "🎭 Готово",
         "humanize.error": "❌ Не удалось обработать текст. Попробуй ещё раз.",
         # пакеты и оплата
-        "pack.pro": "Pro подписка",
+        "pack.pro": "Доступ на 1 месяц",
         "pack.pack_s": "Доппакет S",
         "pack.pack_m": "Доппакет M",
         "pack.pack_l": "Доппакет L",
@@ -160,6 +164,7 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "buy.payButton": "💳 Оплатить",
         "buy.unknownPack": "❌ Неизвестный пакет.",
+        "buy.needPro": "🎫 Доппакеты токенов доступны только при активном доступе Pro. Сначала оформи доступ на 30 дней.",
         "buy.createFailed": "❌ Не удалось создать платёж. Попробуй ещё раз.",
     },
     "en": {
@@ -268,6 +273,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "🔗 Free runs require a linked Telegram or Yandex account.\n"
             "It's anti-abuse protection. Link one in your account at homotext.ru — and your 5 runs are yours."
         ),
+        "humanize.subscriptionRequired": (
+            "🔒 Tokens can be spent only with active Pro access.\n"
+            "💎 Get Pro access for 30 days — your token balance is kept and works again."
+        ),
         "humanize.limitExceeded": (
             "🔒 Free limit is over ({free}/{free}) and there are no tokens.\n"
             "💎 Buy a token pack — /buy"
@@ -281,7 +290,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "humanize.fileCaption": "🎭 Style: {style}",
         "humanize.fileCaptionDone": "🎭 Done",
         "humanize.error": "❌ Could not process the text. Please try again.",
-        "pack.pro": "Pro subscription",
+        "pack.pro": "Monthly access",
         "pack.pack_s": "Top-up S",
         "pack.pack_m": "Top-up M",
         "pack.pack_l": "Top-up L",
@@ -294,6 +303,7 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "buy.payButton": "💳 Pay",
         "buy.unknownPack": "❌ Unknown pack.",
+        "buy.needPro": "🎫 Token top-ups are available only with active Pro access. Get access for 30 days first.",
         "buy.createFailed": "❌ Could not create the payment. Please try again.",
     },
     "es": {
@@ -402,6 +412,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "🔗 Las pasadas gratis requieren una cuenta de Telegram o Yandex vinculada.\n"
             "Es protección antabuso. Vincúlala en tu cuenta en homotext.ru — y tus 5 pasadas son tuyas."
         ),
+        "humanize.subscriptionRequired": (
+            "🔒 Los tokens solo se gastan con acceso Pro activo.\n"
+            "💎 Obtén acceso Pro por 30 días — el saldo se conserva y vuelve a funcionar."
+        ),
         "humanize.limitExceeded": (
             "🔒 Se agotó el límite gratis ({free}/{free}) y no hay tokens.\n"
             "💎 Compra un paquete de tokens — /buy"
@@ -415,7 +429,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "humanize.fileCaption": "🎭 Estilo: {style}",
         "humanize.fileCaptionDone": "🎭 Listo",
         "humanize.error": "❌ No se pudo procesar el texto. Inténtalo de nuevo.",
-        "pack.pro": "Suscripción Pro",
+        "pack.pro": "Acceso mensual",
         "pack.pack_s": "Paquete S",
         "pack.pack_m": "Paquete M",
         "pack.pack_l": "Paquete L",
@@ -428,6 +442,7 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "buy.payButton": "💳 Pagar",
         "buy.unknownPack": "❌ Paquete desconocido.",
+        "buy.needPro": "🎫 Los paquetes de tokens solo están disponibles con acceso Pro activo. Primero obtén acceso por 30 días.",
         "buy.createFailed": "❌ No se pudo crear el pago. Inténtalo de nuevo.",
     },
     "pt": {
@@ -536,6 +551,10 @@ STRINGS: dict[str, dict[str, str]] = {
             "🔗 As execuções grátis exigem uma conta de Telegram ou Yandex vinculada.\n"
             "É proteção antabuso. Vincule na sua conta em homotext.ru — e as 5 execuções são suas."
         ),
+        "humanize.subscriptionRequired": (
+            "🔒 Os tokens só podem ser usados com acesso Pro ativo.\n"
+            "💎 Obtenha acesso Pro por 30 dias — o saldo é mantido e volta a funcionar."
+        ),
         "humanize.limitExceeded": (
             "🔒 O limite grátis acabou ({free}/{free}) e não há tokens.\n"
             "💎 Compre um pacote de tokens — /buy"
@@ -549,7 +568,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "humanize.fileCaption": "🎭 Estilo: {style}",
         "humanize.fileCaptionDone": "🎭 Pronto",
         "humanize.error": "❌ Não foi possível processar o texto. Tente de novo.",
-        "pack.pro": "Assinatura Pro",
+        "pack.pro": "Acesso mensal",
         "pack.pack_s": "Pacote S",
         "pack.pack_m": "Pacote M",
         "pack.pack_l": "Pacote L",
@@ -562,6 +581,7 @@ STRINGS: dict[str, dict[str, str]] = {
         ),
         "buy.payButton": "💳 Pagar",
         "buy.unknownPack": "❌ Pacote desconhecido.",
+        "buy.needPro": "🎫 Os pacotes de tokens só estão disponíveis com acesso Pro ativo. Primeiro obtenha acesso por 30 dias.",
         "buy.createFailed": "❌ Não foi possível criar o pagamento. Tente de novo.",
     },
 }

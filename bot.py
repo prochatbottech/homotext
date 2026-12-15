@@ -32,9 +32,11 @@ from lib.core import (
     get_usage,
     get_balance,
     humanize_for_user,
+    has_active_subscription,
     LimitExceeded,
     FreeTierPaused,
     SocialLoginRequired,
+    SubscriptionRequired,
     TextTooLong,
 )
 from lib.database import get_db, init_db
@@ -47,6 +49,7 @@ from lib.config import (
     PROXY_URLS,
     ALL_PACKS,
     SUBSCRIPTION_PACKS,
+    TOKEN_PACKS,
 )
 from lib.users import apply_ref_source, get_referred_by
 from lib.yookassa_client import create_payment
@@ -481,6 +484,10 @@ async def process_humanize(
             await msg.delete()
             await context.bot.send_message(chat_id, t(lang, "humanize.socialRequired"))
             return
+        except SubscriptionRequired:
+            await msg.delete()
+            await context.bot.send_message(chat_id, t(lang, "humanize.subscriptionRequired"))
+            return
         except TextTooLong as e:
             await msg.delete()
             hint = (
@@ -535,6 +542,14 @@ async def process_humanize(
 async def buy(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Список пакетов — оплата картой (ЮKassa)."""
     lang = await lang_of(update)
+    db = await get_db()
+    try:
+        user_id = await resolve_user(db, update)
+        sub_active = await has_active_subscription(db, user_id)
+    finally:
+        await db.close()
+    # Доппакеты токенов продаём только при активной подписке Pro.
+    packs = ALL_PACKS if sub_active else SUBSCRIPTION_PACKS
     buttons = [
         [
             InlineKeyboardButton(
@@ -548,7 +563,7 @@ async def buy(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 callback_data=f"buy:{pack_id}",
             )
         ]
-        for pack_id, pack in ALL_PACKS.items()
+        for pack_id, pack in packs.items()
     ]
     await update.message.reply_text(
         t(lang, "buy.choose"),
@@ -573,8 +588,16 @@ async def buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await query.edit_message_text(t(lang, "buy.unknownPack"))
             return
 
+        # Доппакеты — только при активной подписке Pro.
+        if pack_id in TOKEN_PACKS and not await has_active_subscription(db, user_id):
+            await query.edit_message_text(t(lang, "buy.needPro"))
+            return
+
         pack = ALL_PACKS[pack_id]
         referred_by = await get_referred_by(db, user_id)
+        cursor = await db.execute("SELECT email FROM users WHERE id = ?", (user_id,))
+        urow = await cursor.fetchone()
+        user_email = urow["email"] if urow else None
 
         # скидка −20% на доппакеты (не на подписку) для реферальных пользователей
         discounted = bool(referred_by) and pack_id not in SUBSCRIPTION_PACKS
@@ -601,6 +624,7 @@ async def buy_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 discounted,
                 None,
                 order_id,
+                user_email,
             )
             url = result["payment_url"]
             db = await get_db()
