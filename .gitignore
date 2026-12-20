@@ -42,7 +42,13 @@ deploy/*
 !deploy/backup_pull.py
 !deploy/homotext-api.service
 !deploy/homotext-bot.service
+!deploy/homotext-detector.service
+!deploy/deploy_detector.py
 !deploy/setup_server.sh
+
+# Модель детектора ИИ скачивается с HuggingFace (detector/download_model.py),
+# в репозитории не хранится.
+detector/model/
 
 # Разовые admin/test скрипты с захардкоженными данными
 grant_admin.py
