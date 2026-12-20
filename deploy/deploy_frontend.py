@@ -21,9 +21,11 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 load_dotenv(os.path.join(BASE, ".env"))
 
-HOST = os.environ.get("SSH_HOST", "155.212.168.5")
+HOST = os.environ.get("SSH_HOST", "")
 USER = os.environ.get("SSH_USER", "root")
 PASSWORD = os.environ.get("SSH_PASSWORD", "")
+if not HOST:
+    sys.exit("SSH_HOST не задан — добавь его в .env (см. .env.example)")
 if not PASSWORD:
     sys.exit("SSH_PASSWORD не задан — добавь его в .env (см. .env.example)")
 
