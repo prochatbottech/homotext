@@ -72,6 +72,26 @@ TOKEN_PACKS = {
 # Все пакеты (подписка + доппакеты) для API
 ALL_PACKS = {**SUBSCRIPTION_PACKS, **TOKEN_PACKS}
 
+# --- RouterAI: единый OpenAI-совместимый шлюз (тариф PRO+) ---
+ROUTERAI_BASE_URL = os.getenv("ROUTERAI_BASE_URL", "https://routerai.ru/api/v1")
+ROUTERAI_API_KEY = os.getenv("ROUTERAI_API_KEY", "")
+
+# Модели тарифа PRO+ (точные слаги RouterAI; меняются без правки кода).
+PRO_PLUS_MODEL_EXTRACT = os.getenv("PRO_PLUS_MODEL_EXTRACT", "deepseek/deepseek-v4-pro")
+PRO_PLUS_MODEL_PRIMARY = os.getenv("PRO_PLUS_MODEL_PRIMARY", "anthropic/claude-sonnet-4.6")
+PRO_PLUS_MODEL_FALLBACK = os.getenv("PRO_PLUS_MODEL_FALLBACK", "qwen/qwen4-max")
+
+# Параметры пайплайна и детектора PRO+.
+PRO_PLUS_CHUNK_MIN_CHARS = int(os.getenv("PRO_PLUS_CHUNK_MIN_CHARS", "900"))
+PRO_PLUS_CHUNK_MAX_CHARS = int(os.getenv("PRO_PLUS_CHUNK_MAX_CHARS", "1200"))
+PRO_PLUS_DETECTOR_THRESHOLD = float(os.getenv("PRO_PLUS_DETECTOR_THRESHOLD", "0.62"))
+PRO_PLUS_MAX_FALLBACK_RATIO = float(os.getenv("PRO_PLUS_MAX_FALLBACK_RATIO", "0.40"))
+LOCAL_DETECTOR_URL = os.getenv("LOCAL_DETECTOR_URL", "http://localhost:8005/score").strip() or "http://localhost:8005/score"
+
+# Квоты знаков тарифа PRO+.
+PRO_PLUS_MONTHLY_CHARS = int(os.getenv("PRO_PLUS_MONTHLY_CHARS", "250000"))
+PRO_PLUS_MIN_BILLABLE = int(os.getenv("PRO_PLUS_MIN_BILLABLE", "300"))
+
 # Партнёрская программа
 AFFILIATE_L1_RATE = float(os.getenv("AFFILIATE_L1_RATE", "0.20"))
 AFFILIATE_L2_RATE = float(os.getenv("AFFILIATE_L2_RATE", "0.10"))

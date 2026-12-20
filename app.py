@@ -54,6 +54,7 @@ from lib.config import (
     ROBOKASSA_IP_NETWORKS,
     VK_APP_ID,
     VK_CLIENT_SECRET,
+    PRO_PLUS_MONTHLY_CHARS,
     pack_price_rub,
     robokassa_configured,
 )
@@ -61,6 +62,8 @@ from lib.yookassa_client import create_payment, handle_webhook, RECURRING_ENABLE
 from lib import robokassa_client
 from lib import humantext_rules
 from lib.orders import reserve_order, mark_order_created, mark_order_paid
+from lib import quota
+from lib import pro_plus
 from lib.auth import hash_password, verify_password, new_session_token, new_api_key, hash_api_key, verify_telegram_auth, verify_telegram_init_data, verify_vk_launch_params
 from lib.users import (
     get_user_id_from_token,
@@ -319,6 +322,17 @@ class SetAdminRequest(BaseModel):
 
 class GrantProRequest(BaseModel):
     user_id: str
+    days: int = Field(default=30, ge=1, le=365)
+
+
+class ProPlusHumanizeRequest(BaseModel):
+    text: str
+
+
+class GrantProPlusRequest(BaseModel):
+    user_id: str
+    monthly_limit: int = Field(default=250_000, ge=0)
+    addon_balance: int = Field(default=0, ge=0)
     days: int = Field(default=30, ge=1, le=365)
 
 
@@ -1994,6 +2008,111 @@ async def api_admin_grant_pro(
             "sub_expires_at": row["expires_at"],
             "tokens_balance": row["tokens_balance"],
         }
+    finally:
+        await db.close()
+
+
+async def _pro_plus_access(db, user_id: str) -> bool:
+    """PRO+ на этапе 1 доступен только админу или вручную выданному уровню."""
+    row = await get_user(db, user_id)
+    if row and row["is_admin"]:
+        return True
+    q = await quota.get_quota(db, user_id)
+    return bool(q and q["tier"] in ("pro_plus", "elite"))
+
+
+@app.post("/api/pro-plus/humanize")
+async def api_pro_plus_humanize(req: ProPlusHumanizeRequest, request: Request):
+    """Глубокое очеловечивание длинного текста (тариф PRO+)."""
+    db = await get_db()
+    task_id = uuid.uuid4().hex
+    try:
+        user_id = await require_user_id(request, db)
+        if not await _pro_plus_access(db, user_id):
+            raise HTTPException(status_code=403, detail="Тариф PRO+ недоступен")
+
+        billable = await quota.reserve(db, user_id, task_id, req.text)
+
+        try:
+            result = await pro_plus.ProPlusPipeline().process(req.text)
+        except Exception as exc:
+            await quota.release(db, task_id, f"{type(exc).__name__}: {str(exc)[:300]}")
+            raise HTTPException(status_code=502, detail="Обработка PRO+ не удалась")
+
+        await quota.commit(db, task_id, len(result["text"]), {
+            "chunks_total": result["chunks_total"],
+            "fallback_chunks": result["fallback_chunks"],
+            "models_used": result["models_used"],
+            "estimated_cost_rub": result["estimated_cost_rub"],
+        })
+
+        return {
+            "text": result["text"],
+            "chunks_total": result["chunks_total"],
+            "fallback_chunks": result["fallback_chunks"],
+            "estimated_cost_rub": result["estimated_cost_rub"],
+            "anchors_missing": result["anchors_missing"],
+            "input_chars": billable,
+            "available_chars": await quota.available_chars(db, user_id),
+        }
+    except quota.QuotaExceeded as exc:
+        raise HTTPException(status_code=402, detail=f"Не хватает знаков: {exc.deficit}")
+    finally:
+        await db.close()
+
+
+@app.get("/api/pro-plus/status")
+async def api_pro_plus_status(request: Request):
+    db = await get_db()
+    try:
+        user_id = await require_user_id(request, db)
+        row = await quota.get_quota(db, user_id)
+        if not row:
+            await quota.ensure_quota_row(db, user_id)
+            row = await quota.get_quota(db, user_id)
+        return {
+            "tier": row["tier"],
+            "monthly_limit": row["monthly_limit"],
+            "monthly_used": row["monthly_used"],
+            "addon_balance": row["addon_balance"],
+            "reserved_chars": row["reserved_chars"],
+            "available_chars": await quota.available_chars(db, user_id),
+            "period_ends_at": row["period_ends_at"],
+            "has_access": await _pro_plus_access(db, user_id),
+        }
+    finally:
+        await db.close()
+
+
+@app.post("/api/admin/grant-pro-plus")
+async def api_admin_grant_pro_plus(
+    req: GrantProPlusRequest, authorization: str | None = Header(default=None)
+):
+    """Выдать уровень PRO+ без оплаты (админская ручная выдача для тестов)."""
+    db = await get_db()
+    try:
+        await require_admin_session(db, authorization)
+        cursor = await db.execute("SELECT id FROM users WHERE id = ?", (req.user_id,))
+        if not await cursor.fetchone():
+            raise HTTPException(status_code=404, detail="Пользователь не найден")
+
+        shift = f"+{req.days} days"
+        await db.execute(
+            """INSERT INTO user_quotas
+                   (user_id, tier, monthly_limit, monthly_used, addon_balance, reserved_chars, period_ends_at, updated_at)
+               VALUES (?, 'pro_plus', ?, 0, ?, 0, datetime('now', ?), CURRENT_TIMESTAMP)
+               ON CONFLICT(user_id) DO UPDATE SET
+                 tier = 'pro_plus',
+                 monthly_limit = excluded.monthly_limit,
+                 addon_balance = user_quotas.addon_balance + excluded.addon_balance,
+                 period_ends_at = excluded.period_ends_at,
+                 updated_at = CURRENT_TIMESTAMP""",
+            (req.user_id, req.monthly_limit, req.addon_balance, shift),
+        )
+        await db.commit()
+
+        row = await quota.get_quota(db, req.user_id)
+        return {"ok": True, "quota": row}
     finally:
         await db.close()
 

@@ -6,3 +6,4 @@ aiosqlite
 python-telegram-bot==22.8
 yookassa==3.11.0
 python-multipart
+razdel

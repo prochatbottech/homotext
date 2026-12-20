@@ -205,6 +205,43 @@ async def init_db():
         "CREATE INDEX IF NOT EXISTS idx_orders_payment ON orders(payment_id)"
     )
 
+    # Тариф PRO+: учёт квот знаков и аудит расходов (SQLite-вариант ТЗ).
+    await db.execute("""
+        CREATE TABLE IF NOT EXISTS user_quotas (
+            user_id TEXT PRIMARY KEY,
+            tier TEXT NOT NULL DEFAULT 'free',
+            monthly_limit INTEGER NOT NULL DEFAULT 0,
+            monthly_used INTEGER NOT NULL DEFAULT 0,
+            addon_balance INTEGER NOT NULL DEFAULT 0,
+            reserved_chars INTEGER NOT NULL DEFAULT 0,
+            period_ends_at TIMESTAMP NOT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    await db.execute("""
+        CREATE TABLE IF NOT EXISTS usage_logs (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            task_id TEXT NOT NULL UNIQUE,
+            tier TEXT NOT NULL,
+            input_chars INTEGER NOT NULL,
+            output_chars INTEGER,
+            chunks_total INTEGER NOT NULL DEFAULT 0,
+            fallback_chunks INTEGER NOT NULL DEFAULT 0,
+            models_used TEXT NOT NULL DEFAULT '{}',
+            estimated_cost_rub REAL,
+            status TEXT NOT NULL DEFAULT 'reserved',
+            error_message TEXT,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    await db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_usage_logs_user_id ON usage_logs(user_id)"
+    )
+    await db.execute(
+        "CREATE INDEX IF NOT EXISTS idx_usage_logs_status ON usage_logs(status)"
+    )
+
     # Уникальность referral_code через индекс (ALTER ADD COLUMN не поддерживает UNIQUE).
     await db.execute(
         "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_referral_code ON users(referral_code)"
